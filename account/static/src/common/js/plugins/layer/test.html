@@ -1,0 +1,57 @@
+
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>layer-更懂你的web弹窗解决方案</title>
+
+  
+  <script src="http://cdn.bootcss.com/jquery/1.12.3/jquery.min.js"></script>
+  <script src="layer.js"></script>
+  
+</head>
+<body>
+
+
+<script>
+;!function(){
+
+
+//页面一打开就执行，放入ready是为了layer所需配件（css、扩展模块）加载完毕
+layer.ready(function(){ 
+
+
+  layer.prompt(
+    {
+      title: '输入短信验证码，并确认', 
+      formType: 1,
+      closeBtn:0,
+      yes: function(index, layero){
+       alert(1);
+       
+        layer.close(index); //如果设定了yes回调，需进行手工关闭
+      },
+      cancel: function(index, layero){ 
+        alert(2);
+        // if(confirm('确定要关闭么')){ //只有当点击confirm框的确定时，该层才会关闭
+        //   layer.close(index)
+        // }
+        return false; 
+      },
+      end:function(){
+        alert(3)
+      }
+    }
+  );
+});
+
+//关于
+$('#about').on('click', function(){
+  layer.alert(layer.v + ' - 贤心出品 sentsin.com');
+});
+
+}();
+</script>
+</body>
+</html>

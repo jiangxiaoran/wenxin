@@ -1,0 +1,128 @@
+.store_index a{
+    color: #333 !important;
+}
+
+.header-right {
+    float: right
+}
+
+.header-right li {
+    display: inline-block;
+    margin-left: 10px;
+    height: 30px;
+    line-height: 30px
+}
+
+.store-header {
+    height: 30px;
+    background: #eee
+}
+
+.store-coupon-list {
+    background: url(../images/store/tickets_bg.png) no-repeat;
+    height: 163px
+}
+
+.store-coupon-list .coupon-list {
+    width: 1210px;
+    margin: 0 auto;
+    padding: 30px 0
+}
+
+.store-coupon-list .coupon-list li {
+    padding: 0 5px;
+    float: left;
+    width: 232px;
+    height: 100px;
+    background: url(../images/store/tickets_item_bg.png) no-repeat;
+    margin-right: 3px
+}
+
+.store-coupon-list .coupon-list li .coupon-detail {
+    padding: 16px 10px 16px 3px;
+    overflow: hidden
+}
+
+.store-coupon-list .coupon-list li .coupon-detail .left-box {
+    float: left;
+    width: 131px
+}
+
+.store-coupon-list .coupon-list li .coupon-detail .right-box {
+    float: left
+}
+
+.store-coupon-list .coupon-list li .left-box .con .top {
+    overflow: hidden
+}
+
+.store-coupon-list .coupon-list li .left-box .con .top .price {
+    width: 65px;
+    float: left;
+    color: #ff2832;
+    font-size: 40px;
+    font-weight: 700;
+    padding-right: 6px;
+    text-align: right;
+    line-height: 58px;
+    margin: 0
+}
+
+.store-coupon-list .coupon-list li .left-box .con .top .right {
+    float: left
+}
+
+.store-coupon-list .coupon-list li .left-box .con .top .right p {
+    color: #333;
+    font-size: 25px;
+    line-height: 25px;
+    margin-bottom: 4px
+}
+
+.store-coupon-list .coupon-list li .left-box .con .top .right span {
+    color: #666;
+    font-size: 18px;
+    line-height: 18px;
+    font-weight: 700
+}
+
+.store-coupon-list .coupon-list li .left-box .con .bottom .detail {
+    color: #666;
+    font-size: 16px;
+    line-height: 16px;
+    text-align: center;
+    font-weight: 700
+}
+
+.store-coupon-list .coupon-list li .right-box {
+    width: 66px
+}
+
+.store-coupon-list .coupon-list li .right-box .con p {
+    font-size: 29px;
+    margin: 0;
+    width: 74px;
+    color: #666;
+    line-height: 32px;
+    padding: 7px 0 7px 14px
+}
+.navbar-nav .activity_list_btn  {
+    margin-left: -1px;
+}
+.store_index.l1 a {
+    width: 100%;
+    border: none !important;
+}
+.navbar-nav .l1.active1 {
+     background: #ff6700;
+
+}
+.navbar-nav .l1.active1 a{
+    color: #fff !important;
+
+}
+
+.navbar-nav .l1:hover  a{
+    color: #fff !important;
+    background: transparent !important;
+}

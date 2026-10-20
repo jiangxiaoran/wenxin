@@ -1,0 +1,24 @@
+CACHE MANIFEST
+# version 1.0314350000001
+CACHE:
+./common/css/bootstrap.css
+./common/js/common.js
+./default/css/default.css
+./default/js/config.js
+./default/js/default.js
+
+
+#需要注意一点是，载有这个manifest文件的HTML文档将一定会缓存，这个会在后面再次提到
+NETWORK:
+*
+
+
+#同样可以定义多条记录，每条记录列出两个URI，一个表示资源，一个表示后备页面。需要注意的是两个资源文件都需要使用相对路径切与manifest文件同源
+FALLBACK:
+/ ../../../404.html
+
+
+
+
+
+#。如果所有资源文件都被成功下载，浏览器将会把这些资源文件以及引用manifest文件的HTML文档移动到永久离线缓存中

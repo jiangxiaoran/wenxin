@@ -1,0 +1,297 @@
+<template>
+	<view class="container">
+		<!-- #ifdef APP-PLUS -->
+		<uni-status-bar/>
+		<!-- #endif -->
+		<image :src="bgImg" class="background" v-if="records>0"/>
+		<view class="headerBox">
+			<image :src="bgImg" class="background2" mode="widthFix"/>
+			<xzw-topSearch word="搜索店铺名" @toSearch="toSearch" outColor="transparent" rightColor="#fff" color="#fff"/>
+			<xzw-tab  v-model="current" :tabs="items"  @change="change" activeColor="#fff" color="#fff" lineColor="#fff" v-if="show" scroll bgColor="transparent"/>
+		</view>
+		<view class="main">
+			<view class="content" v-for="(item,index) in list" :key="index">
+				<view class="header" @click="jump('/seller/store?store_id='+item.store_id)">
+					<view class="left">
+						<image :src="toImgSize(item.store_logo)" mode="aspectFill"/>
+						<view class="info">
+							<view class="name">{{item.store_name}}</view>
+							<view class="number">粉丝数{{item.store_favorite_num}}</view>
+						</view>
+					</view>
+					<view class="right">进店<uni-icons color="#fff" size="16" type="forward"/></view>
+				</view>
+				<view class="img">
+					<image :src="toImgSize(item2.product_image,200)"  v-if="index2<3" mode="aspectFill" v-for="(item2,index2) in item.products" :key="index2" @click="jump('/seller/goodDetail?product_id='+item2.product_id)"/>
+				</view>
+			</view>
+			<uni-load-more :status="more" v-if="records>0" />
+			<view v-if="records==0" class="empty">
+				<image src="/static/icon/store2.png" mode="aspectFit"/>
+				<view>这里还没有店铺~</view>
+			</view>
+		</view>
+	</view>
+</template>
+
+<script>
+	export default {
+		data() {
+			return {
+				show: false,
+				list: [],
+				page: 1,
+				total: 1,
+				store_category_id:'',
+				keyword: '',
+				current: 0,
+				items: ['全部'],
+				itemsList:[['','全部']],
+				storeCate: [],
+				bgImg:'',
+				more:'',
+				records:1,
+				subsite_id:''
+			};
+		},
+		methods: {
+			toSearch(keyword){
+				if(keyword!==''){
+					this.keyword=keyword
+					this.list=[]
+					this.page=1
+					this.getList()
+				}
+			},
+			change(e) {
+				if(this.current!== e){
+					this.current = e
+					this.store_category_id=this.itemsList[e][0]
+					this.page=1
+					this.list=[]
+					this.getList()
+				}
+			},
+			getList() {
+				this.more="loading"
+				this.$post('index.php?mdu=supplier&ctl=Store&met=lists&typ=json', {
+					page: this.page,
+					store_category_id:this.store_category_id,
+					keyword:this.keyword,
+					subsite_id:this.subsite_id
+				}).then(res => {
+					this.list = this.list.concat(res.data.items)
+					this.total = res.data.total
+					this.records = res.data.records
+					if (this.page == this.total) {
+						this.more = "no"
+					} else {
+						this.more = "more"
+					}
+				})
+			},
+			getLocal() {
+				var that=this
+				uni.getStorage({
+					key: that.$md5('storeCate'),
+					success: function(res) {
+						if (new Date().getTime() > res.data.endTime) {
+							uni.removeStorage({
+								key: that.$md5('storeCate'),
+							})
+							that.getStoreCate()
+						} else {
+							that.solveCate(res.data.value)
+						}
+					},
+					fail: function(res) {
+						that.getStoreCate()
+					}
+				})
+			},
+			getStoreCate(){
+				this.$post('index.php?ctl=Store&met=category&typ=json', {
+					page: this.page
+				}).then(res => {
+					this.solveCate(res.data.items)
+					uni.setStorage({
+						key: this.$md5('storeCate'),
+						data: {
+							value: res.data.items,
+							endTime: (new Date()).getTime() + this.cacheTime
+						}
+					})
+				})
+			},
+			solveCate(storeCate){
+				for (var i in storeCate) {
+					this.itemsList.push([storeCate[i].store_category_id,storeCate[i].store_category_name])
+					this.items.push(storeCate[i].store_category_name)
+				}
+				this.show = true
+			}
+		},
+		onReachBottom() {
+			if (this.page < this.total) {
+				this.page++
+				this.getList()
+			}
+		},
+		onLoad() {
+			if(this.$state.hasLogin){
+				var that=this
+				this.bgImg=this.staticPath+'/static/icon/background7.png'
+				this.getLocal()
+				uni.getStorage({
+					key: 'selectCity',
+					success: function(res) {
+						that.subsite_id=res.data.subsite_id
+						that.getList()
+					},
+					fail: function(err) {
+						that.getList()
+					}
+				})
+				// #ifdef H5
+				this.wechatShare()
+				// #endif
+			}else{
+				this.jump('/index/login')
+			}
+		}
+	}
+</script>
+
+<style lang="scss">
+	.container {
+		padding: 100upx 0 0 0;
+		.background {
+			width: 100%;
+			height: 472upx;
+			position: fixed;
+			z-index: -1;
+			/* #ifndef MP-WEIXIN */
+			top:var(--status-bar-height);
+			/* #endif */
+			/* #ifdef MP-WEIXIN */
+			top:0;
+			/* #endif */
+		}
+		.headerBox {
+			background-size: 100% auto;
+			position: fixed;
+			/* #ifndef MP-WEIXIN */
+			top:var(--status-bar-height);
+			/* #endif */
+			/* #ifdef MP-WEIXIN */
+			top:0;
+			/* #endif */
+			left: 0;
+			width: 100%;
+			height: 200upx;
+			z-index: 50;
+			overflow: hidden;
+			.background2{
+				width: 100%;
+				height: 200upx ;
+				position: absolute;	
+				top:-var(--status-bar-height);
+			}
+			.tabLine{
+				margin-top: 100upx;
+			}
+		}
+
+		.main {
+			margin: 100upx 20upx 0;
+			z-index: 10;
+			.content {
+				background-color: #fff;
+				border-radius: 20upx;
+				margin: 0 0 24upx 0;
+				padding: 22upx 28upx 22upx;
+				.header{
+					width: 100%;
+					display: flex;
+					justify-content: space-between;
+					align-items: center;
+					margin: 0 0 16upx 0;
+					.left{
+						display: flex;
+						align-items: center;
+						image{
+							border-radius: 50%;
+							width: 90upx;
+							height: 90upx;
+						}
+						.info{
+							margin: 0upx 0 0 15upx;
+							font-size: 32upx;
+							.number{
+								margin:5upx 0 0 0;
+								font-size: 22upx;
+								color: #999999;
+							}
+						}
+					}
+					.right{
+						position: relative;
+						padding: 0 14upx 0 0;
+						display: flex;
+						align-items: center;
+						justify-content: center;
+						font-size: 24upx;
+						color: #fff;
+						width:100upx;
+						height:50upx;
+						background:linear-gradient(270deg,rgba(255,182,0,1) 0%,rgba(255,203,0,1) 100%);
+						border-radius:28upx;
+						.uni-icons{
+							position: absolute;
+							top:52%;
+							right: 10upx;
+							transform: translateY(-50%);
+						}
+					}
+				}
+				.address{	
+					display: flex;
+					align-items: center;
+					margin: 0 0 15upx 0;
+					color: #999999;
+					image{
+						width: 22upx;
+						height: 26upx;
+						margin: 0 10upx 0 0;
+					}
+					view{
+						font-size: 24upx;
+						width: 600upx;
+					}
+				}
+				.img{
+					display: flex;
+					image{
+						margin: 0 12upx 0 0;
+						width: 214upx;
+						height: 214upx;
+						border-radius:10upx;
+					}
+				}
+			}
+		}
+		.empty {
+			text-align: center;
+			image {
+				width: 90upx;
+				height: 90upx;
+				margin: 300upx 0 0 0;
+			}
+			view {
+				margin: 20upx 0 12upx;
+				font-size: 28upx;
+				font-weight: bold;
+			}
+		}
+	}
+</style>

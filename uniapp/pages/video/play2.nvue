@@ -1,0 +1,913 @@
+<template>
+	<div class="container">
+		<div class="play-content" v-if="show">
+			<video
+				:src="mp4"
+				preload="none"
+				controls="true"
+				:style="'height:'+pageHeight"
+				class="video"
+				loop="true"
+				autoplay="true"
+				@click="tapVideo"
+				ref="video"
+			></video>
+			<div class="stopTouch"></div>
+			
+			<!-- 头部 -->
+			<div class="top">
+				<div class="zhubo-box">
+					<div class="top-left">
+						<div class="header-bg" @click="zpUp">
+							<image :src="list.head" mode="aspectFill" class="zhubo-avatar"></image>
+						</div>
+						<div class="zhubo-info">
+							<text class="zhubo-name">{{list.name}}</text>
+							<text class="zhubo-watcher">{{on_online}}观看</text>
+						</div>
+					</div>
+					<div class="guanzhu-1-box" v-if="list.is_follow==0" @click="focus(1)">
+						<image src="/static/icon/heart4.png" mode="" style="width: 26rpx;height: 22rpx;margin-right: 5rpx;"></image>
+						<text class="guanzhu-text">关注</text>
+					</div>
+					<div class="guanzhu-2-box" v-if="list.is_follow==1" @click="focus(2)">
+						<text class="guanzhu-text">已关注</text>
+					</div>
+				</div>
+			</div>
+			
+			<!-- 弹幕 -->
+			<div class="danmu_box" ref="test2" :style="danmuCss">
+				<list class="view-list" ref="lastCell" :show-scrollbar="false" alwaysScrollableVertical>
+					<cell v-for="(item,kkk) in msgList" :key="'list_'+kkk" ref="refMsg">
+						<view class="danmu-cell" @click="onClick(item)" :ref="'text_'+index">
+							<view class="danmu-content">
+								<image :src="item.img" mode="aspectFill" class="danmu_avatar"></image>
+								<uni-play-text @click="onClick(item)"  @navigate="navigate" :nodes="getHtmlArray(item.content)" class="dm-content"/>
+							</view>
+						</view>
+					</cell>
+				</list>
+			</div>
+			
+			<!-- 底部 -->
+			<div class="bottom" :style="bottomCss">
+				<div class="icon-bg mess-bg" @click="trunOn">
+					<image src="/static/icon/message2.png" class="input-icon"></image>
+				</div>
+				<div style="width: 260rpx;height: 100rpx;flex-direction: row;justify-content: flex-end;align-items: center;margin-right: 30rpx;">
+					<image src="/static/icon/good8.png" class="store-icon" @click="store" v-if="goodsList.length>0"/>
+<!-- 					<div class="icon-bg">
+						<image src="/static/icon/more.png" class="more-icon"></image>
+					</div> -->
+					<div class="icon-bg" >
+						<image src="/static/icon/close.png"  class="close-icon" @click="back"/>
+					</div>
+				</div>
+			</div>
+			
+			<!-- 输入框 -->
+			<div class="input-box" :style="inputCss" v-if="inShow">
+				<input type="text" value="" placeholder="说点什么吧" class="input" @input="input" v-model="inputValue" @confirm="confirm" confirm-type="done" adjust-position="false" ref="inputB"/>
+				<div class="send-btn" @touchend.prevent="send">
+					<text class="send-text">发送</text>
+				</div>
+			</div>
+			
+			<!-- 商品信息 -->
+			<div class="mask" v-if="maskCss.show" @click="close" :style="maskCss"></div>	
+			<div class="goods-box" ref="goods" :style="goodsCss">
+				<list bounce="true" scrollable="true">
+					<cell class="goods-cell" v-for="(v,k) in goodsList" @click="goGoods(v.product_id)" :key="k">
+						<div class="goods-content">
+							<div class="goods-left">
+								<div class="goods-bg">
+									<image :src="v.product_image"  class="goods-img"></image>
+								</div>
+								<div class="goods-num-box">
+									<text class="goods-num-text">{{k+1}}</text>
+								</div>
+							</div>
+							<div class="goods-right">
+								<text class="goods-name">{{v.product_name}}</text>
+								<div class="goods-right-bottom">
+									<text class="goods-price">￥{{v.product_market_price}}</text>
+									<div class="qiang-btn">
+										<text class="qiang-text">马上抢</text>
+									</div>
+								</div>
+							</div>
+						</div>
+						<div class="split-line"></div>
+					</cell>
+				</list>
+				<div class="ios-safe-box" :style="safeArea"></div>
+			</div>
+		</div>
+		
+		<!-- 主播详情 -->
+		<div class="zpMask" v-if="zpShow" @click="closeZp" :style="zpMaskCss"></div>
+		<div class="zhubo-popup" :style="zpCss" ref="zp">
+			<div class="zp-avatar-bg"><image :src="list.head" mode="aspectFill" class="zp-avatar"></image></div>
+			<text class="zp-name">{{list.name}}</text>
+			<div class="zp-fans-bg">
+				<div class="zp-part">
+					<text class="fans-num">{{list.fensi_num}}</text>
+					<text class="zp-title">粉丝</text>
+				</div>
+			</div>
+			<div class="zp-bottom" :style="zpBotCss" v-if="zpShow">
+				<div class="zp-bottom-left">
+					<text class="bottom-guanzhu" @click="focus(1)" v-if="list.is_follow==0">+关注</text>
+					<text class="bottom-guanzhu" @click="focus(2)" v-if="list.is_follow==1">取消关注</text>
+				</div>
+				<text>|</text>
+				<div class="zp-bottom-right">
+					<text class="bottom-dianpu" @click="goShop(goodsList[0].store_id)">逛店铺</text>
+				</div>
+			</div>
+		</div>
+	</div>
+</template>
+
+<script>
+	import parseHtml from '@/components/uni-play-text/uni-play-text.js';
+	const animation = weex.requireModule('animation')
+	const modal = weex.requireModule('modal')
+	const dom = weex.requireModule('dom');
+	export default {
+		data(){
+			return{
+				show:true,
+				pageHeight:'',
+				header:'',
+				list:[],
+				on_online:1,
+				inShow:false,
+				zpShow:false,
+				storeId:'',
+				roomId:'',
+				sysRoomId:'',
+				mp4:'',
+				jpg:'',
+				type:'',
+				sysInfo:[],
+				inputValue:'',
+				msgList: [],
+				goodsList:[],
+				danmuCss:{
+					bottom:0
+				},
+				goodsCss:{
+					height:0,
+					bottom:0
+				},
+				bottomCss:{
+					bottom:0
+				},
+				maskCss:{
+					height:0,
+					show:false
+				},
+				inputCss:{
+					bottom:0
+				},
+				safeArea:{
+					height:0
+				},
+				zpCss:{
+					height:0,
+					bottom:0
+				},
+				zpBotCss:{
+					bottom:0
+				},
+				zpMaskCss:{
+					height:0
+				}
+			}
+		},
+		onBackPress() {
+			uni.closeSocket();
+		},
+		onUnload() {
+			uni.closeSocket();
+		},
+		onLoad(e) {
+			uni.closeSocket();
+			let that = this;
+			const res = uni.getSystemInfoSync();
+			this.sysInfo = res;
+			/*页面配置*/
+			this.pageHeight 	  = this.sysInfo.windowHeight;
+			this.goodsCss.height  = this.sysInfo.windowHeight*0.6;
+			this.goodsCss.bottom  = -this.sysInfo.windowHeight*0.6;
+			this.maskCss.height   = this.sysInfo.windowHeight*0.4;
+			this.zpMaskCss.height   = this.sysInfo.windowHeight*0.6;
+			this.bottomCss.bottom = this.sysInfo.safeAreaInsets.bottom+40;
+			this.danmuCss.bottom  = this.sysInfo.safeAreaInsets.bottom+90;
+			this.safeArea.height  = this.sysInfo.safeAreaInsets.bottom;
+			this.zpCss.height	  = this.sysInfo.windowHeight*0.4;
+			this.zpCss.bottom	  = -this.sysInfo.windowHeight*0.4;
+			this.zpBotCss.bottom  = this.sysInfo.safeAreaInsets.bottom;
+			this.inputCss.bottom  = '-100rpx';
+			
+			/*监听键盘高度*/
+			uni.onKeyboardHeightChange(
+				function(res){
+					if(res.height>0){
+						that.inputCss.bottom = res.height;
+					}else{
+						that.inputCss.bottom = '-100rpx';
+					}
+				}
+			);
+			setTimeout(()=>{
+				this.toBottom();
+			},100);
+			
+			this.header = getApp().staticPath+'/static/icon/header2.png'
+			this.storeId = e.storeId
+			this.roomId = e.roomId
+			this.sysRoomId = e.sysRoomId
+			this.jpg = e.jpg
+			if(e.type){
+				this.type=e.type
+			}
+			if (e.invite) {
+				if(!getApp().$state.hasLogin){
+					uni.setStorage({
+						key: "invite",
+						data: e.invite
+					})
+				}
+			} 
+			this.getVideo()
+			this.getGoods()
+		},
+		onReady() {
+			setTimeout(()=>{
+				this.getConfig()
+			},1000)
+		},
+		methods:{
+			toBottom(){
+				let len = this.msgList.length-1;
+				if(len>1){
+					const lastItem = this.$refs.refMsg[len];
+					dom.scrollToElement(lastItem,{
+						offset: 0
+					})
+				}
+			},
+			//关注
+			focus(e){
+				if (getApp().$state.hasLogin) {
+					getApp().$get('index.php?ctl=Zhibo&met=guanzhu2&typ=json', {
+						storeId: this.storeId,
+						roomId: this.roomId,
+						sysRoomId: this.sysRoomId
+					}).then(res => {
+						this.list.is_follow = res
+					})
+				} else {
+					getApp().toast('请登录')
+					getApp().jump('/index/login')
+					setTimeout(()=>{
+						getApp().jump('/index/login')
+					},2000)
+				}
+			},
+			goShop(e){
+				getApp().jump('/store/store?store_id='+e);
+			},
+			goGoods(e){
+				getApp().jump('/goods/detail?product_id='+e);
+			},
+			back(){
+				getApp().goback()
+			},
+			trunOn(){
+				this.inShow = true;
+				setTimeout(()=>{
+					this.$refs.inputB.focus();
+				},10)
+				
+			},
+			close(){
+				let goodsRef = this.$refs.goods;
+				animation.transition(goodsRef,{  
+					styles:{
+						transform: 'translate(0, 0)'
+					},
+					duration: 280, //ms
+					timingFunction: 'ease',  
+					delay: 0 //ms  
+				});
+				this.maskCss.show = false;
+			},
+			closeZp(){
+				let zpRef = this.$refs.zp;
+				animation.transition(zpRef,{
+					styles:{
+						transform: 'translate(0, 0)'
+					},
+					duration: 280, //ms
+					timingFunction: 'ease',  
+					delay: 0 //ms  
+				});
+				this.zpShow = false;
+			},
+			zpUp(){
+				let zpRef = this.$refs.zp;
+				animation.transition(zpRef,{
+					styles:{
+						transform: 'translate(0, -'+this.zpCss.height+')'
+					},
+					duration: 280, //ms
+					timingFunction: 'ease',  
+					delay: 0 //ms  
+				});
+				setTimeout(()=>{
+					this.zpShow = true;
+				},300);
+				// this.maskCss.show = false;
+			},
+			tapVideo(){
+				uni.hideKeyboard();
+			},
+			//处理富文本内点击事件
+			navigate(href) {
+				return
+				if (href.indexOf('https://app?') == 0) {
+					let {name,sysNo} = this.getRequestParameters(href);
+					uni.showModal({
+						content:'点击了'+name
+					});
+				}
+			},
+			//转义html
+			getHtmlArray(html){
+				let nodes = parseHtml(html);
+				return nodes;
+			},
+			onClick(item) {
+				return
+				uni.showModal({
+					content:'点击列表普通内容'
+				});
+			},
+			getRequestParameters(locationhref) {
+				let href = locationhref || "";
+				let theRequest = new Object();
+				let str = href.split("?")[1];
+				if (str != undefined) {
+					let strs = str.split("&");
+					for (let i = 0; i < strs.length; i++) {
+						theRequest[strs[i].split("=")[0]] = (strs[i].split("=")[1]);
+					}
+				}
+				return theRequest;
+			},
+			store(){
+				setTimeout(()=>{
+					this.maskCss.show = true;
+				},280)
+				var goodsRef = this.$refs.goods;
+				animation.transition(goodsRef,{
+					styles:{
+						transform: 'translate(0, -'+this.goodsCss.height+')'
+					},
+					duration: 280, //ms
+					timingFunction: 'ease',  
+					delay: 0 //ms
+				})  
+			},
+			input(e){
+				this.inputValue = e.detail.value;
+			},
+			confirm(e){
+				// this.$refs.inputB.focus();
+			},
+			send(){
+				if(this.inputValue){
+					var send_data={
+						type:'say',
+						to_client_id:"all",
+						to_client_name:"所有人",
+						content:this.inputValue.replace(/"/g,'\\"').replace(/\n/g, '\\n').replace(/\r/g, '\\r')
+					}
+					uni.sendSocketMessage({
+						data:JSON.stringify(send_data)
+					})
+
+					uni.hideKeyboard();
+					this.inputValue = ''
+					this.toBottom();
+				}
+			},
+			
+			/*同步play页面*/
+			getGoods() {
+				getApp().$get('index.php?ctl=Zhibo&met=getRoomPro&typ=json', {
+					storeId: this.storeId,
+					roomId: this.roomId,
+					sysRoomId: this.sysRoomId
+				}).then(res => {
+					for (let i in res.data) {
+						this.goodsList.push(res.data[i]);
+					}
+				})
+			},
+			getVideo() {
+				getApp().$get('index.php?ctl=Zhibo&met=sdkInt2&typ=json', {
+					storeId: this.storeId,
+					roomId: this.roomId,
+					sysRoomId: this.sysRoomId
+				}).then(res => {	
+					this.list = res.data
+					if(this.list.play_url.indexOf("http")>=0){
+						this.mp4 = this.list.play_url;
+					}else{
+						this.mp4 = 'http:'+this.list.play_url;
+					}
+					if(this.list.name){
+						this.list.name = this.list.name.slice(0, 5)
+					}
+					if(this.list.play_url==''){
+						this.$refs.centerPopup.open()
+						this.videoShow=false
+					}else{
+						this.on_online=this.list.on_online?this.list.on_online:1
+						this.show = true
+					}
+			
+					if (this.$state.hasLogin) {
+						var path = this.localUrl+'/pages/video/play?type=2&storeId='+this.storeId+'&roomId='+this.roomId+'&sysRoomId='+this.sysRoomId+'&invite='+this.$state.userInfo.user_id
+					} else {
+						var path = this.localUrl+'/pages/video/play?type=2&storeId='+this.storeId+'&roomId='+this.roomId+'&sysRoomId='+this.sysRoomId
+					}
+					var info={
+						title:this.baseName,
+						desc:this.list.activity_desc||this.baseDesc,
+						link:path,
+						imgUrl:this.staticPath+'/static/icon/app_logo2.png'
+					}
+				})
+			},
+			getConfig(){
+				let wss = getApp().baseWs;
+				if(getApp().$state.hasLogin){
+					var client_header = getApp().$state.userInfo.user_avator
+					var client_name   = getApp().$state.userInfo.user_nickname
+				}else{
+					var client_header = '/static/icon/header.png'
+					var client_name   = "游客"
+				}
+				
+				var send_data={
+					type:'login',
+					client_name:client_name,
+					room_id:this.sysRoomId+this.storeId+this.roomId,
+					client_header:client_header
+				}
+				
+				uni.connectSocket({
+				    url: wss,
+				    complete: (res)=> {
+						console.log('WebSocket创建成功！');
+					}
+				})	
+				uni.onSocketOpen(()=>{
+					console.log('WebSocket连接已打开！');
+					uni.sendSocketMessage({
+						data:JSON.stringify(send_data)
+					})
+				})
+				uni.onSocketClose(()=>{
+					console.log('WebSocket连接已关闭！');
+				})
+				uni.onSocketError(()=>{
+					console.log('WebSocket连接打开失败');
+				})
+				//监听消息
+				uni.onSocketMessage((res)=>{
+					let that = this;
+					let mess = JSON.parse(res.data);
+					if(mess.type=="ping"){
+						uni.sendSocketMessage({
+							data: "pong"
+						})
+					}
+					if(mess.type=='login'){
+						this.on_online++;
+						mess.client_name = mess.client_name == ''?'游客':mess.client_name;
+						let content = '<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://app?type=user&amp;name=那个谁&amp;sysNo=1000" rel="noopener noreferrer" target="_blank" style="text-decoration: none;">'+mess.client_name+'</a>&nbsp;'+'来了'+'</p>';
+						that.msgList.push({
+							'img':mess.client_header,
+							'content':content
+						});
+						setTimeout(()=>{
+							this.toBottom();
+						},100)
+					}
+					if(mess.type=='say'){
+						mess.from_client_name = mess.from_client_name==''?'游客':mess.from_client_name;
+						let content = '<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://app?type=user&amp;name=那个谁&amp;sysNo=1000" rel="noopener noreferrer" target="_blank" style="text-decoration: none;">'+mess.from_client_name+'</a>&nbsp;'+mess.content+'</p>';
+						that.msgList.push({
+							'img':mess.from_client_header,
+							'content':content
+						});
+						setTimeout(()=>{
+							this.toBottom();
+						},100)
+					}
+					if(mess.type=="logout"){
+						this.on_online--;
+						if(this.on_online<1){
+							this.on_online=1
+						}
+						return
+						let content = '<p>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<a href="https://app?type=user&amp;name=那个谁&amp;sysNo=1000" rel="noopener noreferrer" target="_blank" style="text-decoration: none;">'+mess.from_client_name+'</a>&nbsp;'+'离开了'+'</p>';
+						that.msgList.push({
+							'img':mess.from_client_header,
+							'content':content
+						});
+						setTimeout(()=>{
+							this.toBottom();
+						},100)
+					}
+					if(mess.type=="zbout"){
+						getApp().toast('主播已下线!')
+					}
+					if(mess.type=="zbin"){
+						getApp().toast('主播已上线!')
+						getApp().getVideo()
+					}
+				});
+			}
+		}
+	}
+</script>
+
+<style lang="scss">
+	.video{
+		width: 750rpx;
+		// object-fit:cover;
+	}
+	.stopTouch{
+		position: fixed;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		left: 0;
+	}
+	.bottom{
+		width: 750rpx;
+		height: 100rpx;
+		position: fixed;
+		flex-direction: row;
+		align-items: center;
+		justify-content: space-between;
+		
+	}
+	.input-icon{
+		width: 45rpx;
+		height: 45rpx;
+	}
+	.store-icon{
+		width: 60rpx;
+		height: 60rpx;
+	}
+	.icon-bg{
+		width: 70rpx;
+		height: 70rpx;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		background-color: rgba($color: #333333, $alpha: 0.5);
+		margin: 0 0 0 30upx;
+	}
+	.mess-bg{
+		margin-left: 20rpx;
+	}
+	.more-icon{
+		width: 30rpx;
+		height: 30rpx;
+	}
+	.close-icon{
+		width: 30rpx;
+		height: 30rpx;
+	}
+	.top{
+		width: 750rpx;
+		height: 250rpx;
+		position: fixed;
+		top: 0;
+		flex-direction: row;
+		align-items: center;
+	}
+	.top-left{
+		// width: 250rpx;
+		// height: 70rpx;
+		// background-color: rgba($color: #333333, $alpha: 0.5);
+		flex-direction: row;
+		align-items: center;
+		border-radius: 50rpx;
+		// margin-left: 20rpx;
+	}
+	.zhubo-box{
+		width: 300rpx;
+		height: 70rpx;
+		background-color: rgba($color: #333333, $alpha: 0.5);
+		flex-direction: row;
+		align-items: center;
+		border-radius: 50%;
+		margin-left: 20rpx;
+		justify-content: space-between;
+	}
+	.guanzhu-1-box{
+		width: 100rpx;
+		height: 40rpx;
+		background-color: #E50F41;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		margin-right: 10rpx;
+		flex-direction: row;
+	}
+	.guanzhu-2-box{
+		width: 100rpx;
+		height: 40rpx;
+		background-color: #b8b8b8;
+		align-items: center;
+		justify-content: center;
+		border-radius: 50%;
+		margin-right: 10rpx;
+		flex-direction: row;
+	}
+	.guanzhu-text{
+		color: #ffffff;
+		font-size: 26rpx;
+		padding-top: 5rpx;
+	}
+	.header-bg{
+		width: 70rpx;
+		height: 70rpx;
+		background-color: #777777;
+		border-radius: 50%;
+	}
+	.zhubo-avatar{
+		width: 70rpx;
+		height:70rpx;
+		border-radius: 50%;
+	}
+	.zhubo-info{
+		margin-left: 10rpx;
+	}
+	.zhubo-name{
+		color: #FFFFFF;
+		font-size: 26rpx;
+	}
+	.zhubo-watcher{
+		color: #FFFFFF;
+		font-size: 22rpx;
+	}
+	.zhubo-info{
+		flex-direction: column;
+	}
+	
+	/*弹幕start*/
+	.danmu_box{
+		position: fixed;
+		width: 550rpx;
+		/* #ifdef APP-NVUE */
+		max-height: 550rpx;
+		/* #endif */
+		bottom: 60;
+		margin-left: 15rpx;
+	}
+	.danmu-cell{
+		margin: 5rpx 0;
+		border-radius: 20rpx;
+	}
+	
+	.danmu-content{
+		margin-top: 5rpx;
+		margin-bottom: 5rpx;
+	}
+
+	.danmu_avatar{
+		width: 42rpx;
+		height: 42rpx;
+		border-radius: 50%;
+	}
+	/*弹幕end*/
+	.dm-content{
+		margin-top: -44rpx;
+	}
+	.mask{
+		position: fixed;
+		top: 0;
+		width: 750rpx;
+	}
+	.zpMask{
+		position: fixed;
+		top: 0;
+		width: 750rpx;
+	}
+	.goods-box{
+		width: 750rpx;
+		background-color: #FFFFFF;
+		position: fixed;
+		border-top-left-radius: 20rpx;
+		border-top-right-radius: 20rpx;
+		align-items: center;
+		justify-content: center;
+	}
+	.goods-cell{
+		width: 750rpx;
+		height: 303rpx;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+	}
+	.goods-content{
+		width: 750rpx;
+		height: 300rpx;
+		flex-direction: row;
+		align-items: center;
+	}
+	.goods-left{
+		width: 250rpx;
+		height: 250rpx;
+		border-radius: 15rpx;
+		margin-left: 20rpx;
+	}
+	.goods-bg{
+		width: 250rpx;
+		height: 250rpx;
+		border-radius: 15rpx;
+		height: 250rpx;
+		position:absolute;
+	}
+	.goods-num-box{
+		width: 60rpx;
+		height: 30rpx;
+		background-color: rgba($color: #333333, $alpha: 0.4);
+		flex-direction: row;
+		justify-content: center;
+		border-top-left-radius: 15rpx;
+		border-bottom-right-radius: 15rpx;
+	}
+	.goods-num-text{
+		color: #FFFFFF;
+		font-size: 24rpx;
+	}
+	.goods-right{
+		width: 450rpx;
+		height: 230rpx;
+		flex-direction: column;
+		justify-content: space-between;
+		padding-left: 20rpx;
+	}
+	.goods-img{
+		width: 250rpx;
+		height: 250rpx;
+		border-radius: 20rpx;
+	}
+	.goods-name{
+		color: #333333;
+		font-size: 34rpx;
+		height: 124rpx;
+		overflow: hidden;
+	}
+	.goods-price{
+		color: #E50F41;
+	}
+	.goods-right-bottom{
+		height: 60rpx;
+		flex-direction: row;
+		justify-content: space-between;
+		align-items: center;
+	}
+	.qiang-btn{
+		width: 120rpx;
+		height: 60rpx;
+		background-color: #E50F41;
+		justify-content: center;
+		align-items: center;
+		border-radius: 20%;
+	}
+	.qiang-text{
+		color: #FFFFFF;
+		font-size: 30rpx;
+	}
+	.split-line{
+		width: 720rpx;
+		height: 3rpx;
+		background-color: #f9f9f9;
+	}
+	.input{
+		width: 630rpx;
+		height: 100rpx;
+		background-color: #FFFFFF;
+		
+		font-size: 30rpx;
+		color: #333333;
+		padding-left: 20rpx;
+	}
+	.input-box{
+		position: fixed;
+		width: 750rpx;
+		height: 100rpx;
+		flex-direction: row;
+	}
+	.send-btn{
+		width: 122rpx;
+		height: 100rpx;
+		background-color: #E50F41;
+		align-items: center;
+		justify-content: center;
+	}
+	.send-text{
+		color: #ffffff;
+		font-size: 30rpx;
+	}
+	.ios-safe-box{
+		width: 750rpx;
+		background-color: #ffffff;
+	}
+	// 封面遮罩
+	.cover-start{
+		position: fixed;
+		top: 0;
+		right: 0;
+		left: 0;
+		bottom: 0;
+	}
+	.zhubo-popup{
+		position: fixed;
+		bottom: 0;
+		width: 750rpx;
+		height: 700rpx;
+		background-color: #fff;
+		align-items: center;
+		border-top-left-radius: 20rpx;
+		border-top-right-radius: 20rpx;
+
+	}
+	.zp-avatar-bg{
+		width: 160rpx;
+		height: 160rpx;
+		border-radius: 50%;
+		background-color: #777777;
+		margin: 20rpx 0;
+	}
+	.zp-avatar{
+		width: 160rpx;
+		height: 160rpx;
+		border-radius: 50%;
+	}
+	.zp-name{
+		color: #333333;
+		font-size: 40rpx;
+	}
+	.zp-fans-bg{
+		width: 710rpx;
+		height: 140rpx;
+		background-color: rgba($color:#E50F41, $alpha: 0.7);
+		border-radius: 10%;
+		align-items: center;
+		justify-content: center;
+		margin-top: 20rpx;
+	}
+	.zp-part{
+		height: 160rpx;
+		align-items: center;
+		justify-content: center;
+	}
+	.fans-num{
+		color: #fff;
+	}
+	.zp-title{
+		color: #fff;
+	}
+	.zp-bottom{
+		flex-direction: row;
+		width: 750rpx;
+		height: 100rpx;
+		align-items: center;
+		justify-content: space-between;
+		position: fixed;
+	}
+	.zp-bottom-left,.zp-bottom-right{
+		width: 375rpx;
+		height: 100rpx;
+		align-items: center;
+		justify-content: center;
+	}
+	.bottom-guanzhu{
+		color: #E50F41;
+	}
+</style>

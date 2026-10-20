@@ -1,0 +1,271 @@
+{
+    "name" : "文心科技",
+    "appid" : "__UNI__A50473A",
+    "description" : "文心科技",
+    "versionName" : "1.6.1",
+    "versionCode" : 211108,
+    "transformPx" : false,
+    "sassImplementationName" : "node-sass",
+    "app-plus" : {
+        /* 5+App特有相关 */
+        "usingComponents" : true,
+        "safearea" : {
+            "bottom" : {
+                "offset" : "none"
+            }
+        },
+        "compatible" : {
+            "ignoreVersion" : true
+        },
+        "optimization" : {
+            "subPackages" : true
+        },
+        "runmode" : "liberate",
+        "splashscreen" : {
+            "alwaysShowBeforeRender" : true,
+            "waiting" : true,
+            "autoclose" : true,
+            "delay" : 0
+        },
+        "modules" : {
+            "Maps" : {},
+            "Payment" : {},
+            "VideoPlayer" : {},
+            "OAuth" : {},
+            "Share" : {},
+            "Geolocation" : {},
+            "Camera" : {}
+        },
+        "privacy" : {
+            "prompt" : "template",
+            "template" : {
+                "title" : "温馨提示",
+                "message" : "您好，感谢您对文心科技一直以来的信任！我们依据最新的监管要求更新了文心科技《服务协议》与《隐私政策》，特向您说明如下：<br/>1. 为向您提供交易相关基本功能，我们会收集、使用必要的信息。<br/>2. 基于您的明示授权，我们可能会获取您的位置（为您提供商品优惠信息及物流信息等）、设备号信息（以保障您账号与交易安全）等信息，您有权拒绝或取消授权。<br/>3. 我们会采取业界先进的安全措施保护您的信息安全。<br/>请你务必审慎阅读、充分理解<a href='https://www.xunyoutest.com/wap/#/pages/index/about?show=1'>《服务协议》</a>和<a href='https://www.xunyoutest.com/wap/#/pages/index/privacy?show=1'>《隐私政策》</a>各条款，包括但不限于：为了更好的向你提供服务，我们需要收集你的设备标识、操作日志等信息用于分析、优化应用性能。",
+                "buttonAccept" : "同意",
+                "buttonRefuse" : "不同意"
+            }
+        },
+        /* 模块配置 */
+        "distribute" : {
+            /* 应用发布信息 */
+            "android" : {
+                /* android打包配置 */
+                "packagename" : "com.xunyoutest.shop",
+                "permissions" : [
+                    "<uses-feature android:name=\"android.hardware.camera\"/>",
+                    "<uses-feature android:name=\"android.hardware.camera.autofocus\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_COARSE_LOCATION\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_FINE_LOCATION\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_NETWORK_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.ACCESS_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.CALL_PHONE\"/>",
+                    "<uses-permission android:name=\"android.permission.CAMERA\"/>",
+                    "<uses-permission android:name=\"android.permission.CHANGE_WIFI_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.INTERNET\"/>",
+                    "<uses-permission android:name=\"android.permission.MODIFY_AUDIO_SETTINGS\"/>",
+                    "<uses-permission android:name=\"android.permission.MOUNT_UNMOUNT_FILESYSTEMS\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_LOGS\"/>",
+                    "<uses-permission android:name=\"android.permission.READ_PHONE_STATE\"/>",
+                    "<uses-permission android:name=\"android.permission.RECORD_AUDIO\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_EXTERNAL_STORAGE\"/>",
+                    "<uses-permission android:name=\"android.permission.WRITE_SETTINGS\"/>"
+                ],
+                "autoSdkPermissions" : false,
+                "permissionExternalStorage" : {
+                    "request" : "once",
+                    "prompt" : "应用保存运行状态等信息，需要获取读写手机存储（系统提示为访问设备上的照片、媒体内容和文件）权限，请允许。"
+                },
+                "permissionPhoneState" : {
+                    "request" : "none",
+                    "prompt" : "您是否允许拨打电话和平台客服或管理联系"
+                },
+                "abiFilters" : [ "armeabi-v7a", "arm64-v8a" ]
+            },
+            /* ios打包配置 */
+            "sdkConfigs" : {
+                "ad" : {},
+                "payment" : {
+                    "alipay" : {
+                        "__platform__" : [ "ios", "android" ]
+                    },
+                    "weixin" : {
+                        "__platform__" : [ "ios", "android" ],
+                        "appid" : "wxd78f30c51be648e0",
+                        "UniversalLinks" : "https://www.xunyoutest.com/"
+                    },
+                    "appleiap" : {}
+                },
+                "share" : {
+                    "weixin" : {
+                        "appid" : "wxd78f30c51be648e0",
+                        "UniversalLinks" : "https://www.xunyoutest.com/"
+                    }
+                },
+                "push" : {
+                    "unipush" : {}
+                },
+                "maps" : {
+                    "amap" : {
+                        "appkey_ios" : "432ef1d04007ea35e40ae418ae48b214",
+                        "appkey_android" : "5ffabcac09d67e121ff4ac6ff5bd4a19"
+                    }
+                },
+                "oauth" : {
+                    "weixin" : {
+                        "appid" : "wxd78f30c51be648e0",
+                        "appsecret" : "4d5c57658e98713c65eb0b9fc10b2d51",
+                        "UniversalLinks" : "https://www.xunyoutest.com/"
+                    }
+                },
+                "geolocation" : {
+                    "amap" : {
+                        "__platform__" : [ "ios", "android" ],
+                        "appkey_ios" : "432ef1d04007ea35e40ae418ae48b214",
+                        "appkey_android" : "5ffabcac09d67e121ff4ac6ff5bd4a19"
+                    }
+                }
+            },
+            "splashscreen" : {
+                "androidStyle" : "common",
+                "iosStyle" : "common",
+                "android" : {
+                    "hdpi" : "D:/客户项目/01文心科技/app_start.png",
+                    "xhdpi" : "D:/客户项目/01文心科技/app_start.png",
+                    "xxhdpi" : "D:/客户项目/01文心科技/app_start.png"
+                },
+                "ios" : {
+                    "iphone" : {
+                        "portrait-896h@3x" : "D:/客户项目/01文心科技/app_start.png",
+                        "landscape-896h@3x" : "D:/客户项目/01文心科技/app_start.png",
+                        "portrait-896h@2x" : "D:/客户项目/01文心科技/app_start.png",
+                        "landscape-896h@2x" : "D:/客户项目/01文心科技/app_start.png",
+                        "iphonex" : "D:/客户项目/01文心科技/app_start.png",
+                        "iphonexl" : "D:/客户项目/01文心科技/app_start.png",
+                        "retina55" : "D:/客户项目/01文心科技/app_start.png",
+                        "retina55l" : "D:/客户项目/01文心科技/app_start.png",
+                        "retina47" : "D:/客户项目/01文心科技/app_start.png",
+                        "retina47l" : "D:/客户项目/01文心科技/app_start.png",
+                        "retina40" : "D:/客户项目/01文心科技/app_start.png",
+                        "retina35" : "D:/客户项目/01文心科技/app_start.png",
+                        "retina40l" : "D:/客户项目/01文心科技/app_start.png"
+                    },
+                    "ipad" : {
+                        "landscape7" : "D:/客户项目/01文心科技/app_start.png",
+                        "portrait7" : "D:/客户项目/01文心科技/app_start.png",
+                        "landscape-retina7" : "D:/客户项目/01文心科技/app_start.png",
+                        "portrait-retina7" : "D:/客户项目/01文心科技/app_start.png",
+                        "landscape-1112h@2x" : "D:/客户项目/01文心科技/app_start.png",
+                        "portrait-1112h@2x" : "D:/客户项目/01文心科技/app_start.png",
+                        "landscape-1194h@2x" : "D:/客户项目/01文心科技/app_start.png",
+                        "portrait-1194h@2x" : "D:/客户项目/01文心科技/app_start.png",
+                        "landscape-1366h@2x" : "D:/客户项目/01文心科技/app_start.png",
+                        "portrait-1366h@2x" : "D:/客户项目/01文心科技/app_start.png"
+                    }
+                }
+            },
+            "icons" : {
+                "android" : {
+                    "hdpi" : "unpackage/res/icons/72x72.png",
+                    "xhdpi" : "unpackage/res/icons/96x96.png",
+                    "xxhdpi" : "unpackage/res/icons/144x144.png",
+                    "xxxhdpi" : "unpackage/res/icons/192x192.png"
+                },
+                "ios" : {
+                    "appstore" : "unpackage/res/icons/1024x1024.png",
+                    "ipad" : {
+                        "app" : "unpackage/res/icons/76x76.png",
+                        "app@2x" : "unpackage/res/icons/152x152.png",
+                        "notification" : "unpackage/res/icons/20x20.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "proapp@2x" : "unpackage/res/icons/167x167.png",
+                        "settings" : "unpackage/res/icons/29x29.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "spotlight" : "unpackage/res/icons/40x40.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png"
+                    },
+                    "iphone" : {
+                        "app@2x" : "unpackage/res/icons/120x120.png",
+                        "app@3x" : "unpackage/res/icons/180x180.png",
+                        "notification@2x" : "unpackage/res/icons/40x40.png",
+                        "notification@3x" : "unpackage/res/icons/60x60.png",
+                        "settings@2x" : "unpackage/res/icons/58x58.png",
+                        "settings@3x" : "unpackage/res/icons/87x87.png",
+                        "spotlight@2x" : "unpackage/res/icons/80x80.png",
+                        "spotlight@3x" : "unpackage/res/icons/120x120.png"
+                    }
+                }
+            },
+            "ios" : {
+                "privacyDescription" : {
+                    "NSPhotoLibraryUsageDescription" : "您可以添加相册中的图片，以及将图片保存到相册",
+                    "NSPhotoLibraryAddUsageDescription" : "您可以添加相册中的图片，以及将图片保存到相册",
+                    "NSCameraUsageDescription" : "是否支持读取摄像头",
+                    "NSMicrophoneUsageDescription" : "是否支持读取麦克风",
+                    "NSLocationWhenInUseUsageDescription" : "是否支持定位当前位置",
+                    "NSLocationAlwaysUsageDescription" : "是否支持定位当前位置",
+                    "NSLocationAlwaysAndWhenInUseUsageDescription" : "是否支持定位当前位置",
+                    "NSContactsUsageDescription" : "是否支持访问通讯录",
+                    "NSBluetoothPeripheralUsageDescription" : "是否支持访问蓝牙",
+                    "NSBluetoothAlwaysUsageDescription" : "是否支持访问蓝牙",
+                    "NSLocalNetworkUsageDescription" : "是否支持访问网络"
+                },
+                "idfa" : false,
+                "dSYMs" : false
+            }
+        }
+    },
+    /* SDK配置 */
+    "quickapp" : {},
+    /* 快应用特有相关 */
+    "mp-weixin" : {
+        /* 小程序特有相关 */
+        "usingComponents" : true,
+        "appid" : "wx334b909f5300c622",
+        "setting" : {
+            "urlCheck" : true,
+            "es6" : false,
+            "minified" : true,
+            "postcss" : true
+        },
+        "permission" : {
+            "scope.userLocation" : {
+                "desc" : "你的位置信息将用于小程序位置接口的效果展示"
+            }
+        }
+    },
+    "h5" : {
+        "devServer" : {
+            "port" : 9000,
+            "disableHostCheck" : true,
+            "proxy" : {
+                "/api" : {
+                    "target" : "https://www.xunyoutest.com",
+                    "changeOrigin" : true,
+                    "secure" : true,
+                    "pathRewrite" : {
+                        "^/api" : ""
+                    }
+                }
+            }
+        },
+        "router" : {
+            "mode" : "hash",
+            "base" : "./"
+        },
+        "optimization" : {
+            "treeShaking" : {
+                "enable" : true
+            }
+        },
+        "sdkConfigs" : {
+            "maps" : {
+                "qqmap" : {
+                    "key" : "3PPBZ-KXUY4-4RSUD-DJPN6-VRCEQ-Z3BIS"
+                }
+            }
+        },
+        "template" : "",
+        "domain" : "https://www.xunyoutest.com",
+        "title" : "文心科技"
+    }
+}

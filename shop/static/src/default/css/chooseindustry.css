@@ -1,0 +1,201 @@
+*{
+    margin:0;
+    padding:0;
+    font-family: arial, 'Hiragino Sans GB', 'Microsoft Yahei', 微软雅黑, 宋体, 宋体, Tahoma, Arial, Helvetica, STHeiti;
+}
+ul,li{
+    list-style: none;
+}
+.industry-bg{
+    min-width: 952px;
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 100%;
+    background-position: center 0;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+    background-size: cover;
+    -webkit-background-size: cover;
+    -o-background-size: cover;
+    zoom: 1;
+    background-color: rgb(64, 64, 64);
+    background-image: url("../images/chooseindustry/chooseIndustryBg.jpg");
+}
+.head-wrap{
+    width: 952px;
+    margin:0 auto;
+}
+.head-wrap .title{
+    padding-top: 135px;
+    color: #3b9fb4;
+    /* font-size: 55px; */
+    font-weight: normal;
+    z-index: 5;
+    position: relative;
+    text-align: center;
+    height: 72px;
+}
+.industry-type{
+    width: 945px;
+    background-color: #f0f0f0;
+    height: 340px;
+    z-index: 5;
+    position: relative;
+    margin:0 auto;
+    margin-top: 40px;
+}
+
+
+.industry-type li{
+    float: left;
+    background-color:#FFFFFF ;
+    border-top: 1px solid #f0f0f0;
+    border-left: 1px solid #f0f0f0;
+    height: 170px;
+    width: 135px;
+    cursor: pointer;
+    padding-top: 33px;
+
+}
+.industry-type li em{
+    width: 60px;
+    height: 60px;
+    display: block;
+    margin:0 auto;
+    background: url(../images/chooseindustry/chooseIndustryIcon.png) no-repeat;
+}
+.industry-type li span{
+    color: #555555;
+    text-align: center;
+    display: block;
+    margin-top: 20px;
+    font-size: 16px;
+}
+.industry-type li.type-item-1 em{
+    background-position: 0 0;
+}
+.industry-type li.type-item-1:hover em{
+    background-position: 0 -60px;
+}
+.industry-type li.type-item-2 em{
+    background-position: -60px 0;
+}
+.industry-type li.type-item-2:hover em{
+    background-position: -60px -60px;
+}
+.industry-type li.type-item-3 em{
+    background-position: -120px 0;
+}
+.industry-type li.type-item-3:hover em{
+    background-position: -120px -60px;
+}
+.industry-type li.type-item-4 em{
+    background-position: -180px 0;
+}
+.industry-type li.type-item-4:hover em{
+    background-position: -180px -60px;
+}
+.industry-type li.type-item-5 em{
+    background-position: -240px 0;
+}
+.industry-type li.type-item-5:hover em{
+    background-position: -240px -60px;
+}
+.industry-type li.type-item-6 em{
+    background-position: -300px 0;
+}
+.industry-type li.type-item-6:hover em{
+    background-position: -300px -60px;
+}
+.industry-type li.type-item-7 em{
+    background-position: -360px 0;
+}
+.industry-type li.type-item-7:hover em{
+    background-position: -360px -60px;
+}
+.industry-type li.type-item-8 em{
+    background-position: -420px 0;
+}
+.industry-type li.type-item-8:hover em{
+    background-position: -420px -60px;
+}
+.industry-type li.type-item-9 em{
+    background-position: 0 -120px;
+}
+.industry-type li.type-item-9:hover em{
+    background-position: 0 -180px;
+}
+.industry-type li.type-item-10 em{
+    background-position: -60px -120px;
+}
+.industry-type li.type-item-10:hover em{
+    background-position: -60px -180px;
+}
+.industry-type li.type-item-11 em{
+    background-position: -120px -120px;
+}
+.industry-type li.type-item-11:hover em{
+    background-position: -120px -180px;
+}
+.industry-type li.type-item-12 em{
+    background-position: -180px -120px;
+}
+.industry-type li.type-item-12:hover em{
+    background-position: -180px -180px;
+}
+.industry-type li.type-item-13 em{
+    background-position: -240px -120px;
+}
+.industry-type li.type-item-13:hover em{
+    background-position: -240px -180px;
+}
+.industry-type li.type-item-14 em{
+    background-position: -300px -120px;
+}
+.industry-type li.type-item-14{
+    cursor: default;
+}
+.industry-type li:hover{
+    background-color: #f6f6f6;
+    transition:  .5s;
+    -moz-transition:  .5s; /* Firefox 4 */
+    -webkit-transition:  .5s; /* Safari 和 Chrome */
+    -o-transition:  .5s; /* Opera */
+}
+.industry-type li:hover em{
+    background-color: #f6f6f6;
+    transition:  .5s;
+    -moz-transition:  .5s; /* Firefox 4 */
+    -webkit-transition:  .5s; /* Safari 和 Chrome */
+    -o-transition:  .5s; /* Opera */
+}
+
+@media all and (max-height: 780px) {
+    .head-wrap .title{
+        padding-top: 135px;
+        font-size: 50px;
+    }
+    .industry-type{
+        margin-top: 40px;
+    }
+}
+@media all and  (min-height:780px) and (max-height:880px) {
+    .head-wrap .title{
+        padding-top: 165px;
+        font-size: 52px;
+    }
+    .industry-type{
+        margin-top: 70px;
+    }
+}
+@media all and (min-height: 880px) {
+    .head-wrap .title{
+        padding-top: 195px;
+        font-size: 55px;
+    }
+    .industry-type{
+        margin-top: 100px;
+    }
+}

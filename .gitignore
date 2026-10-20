@@ -1,0 +1,41 @@
+# IDE / OS
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Runtime logs & caches
+**/data/logs/
+**/data/**/cache/
+**/data/**/lock/
+**/data/runtime/
+*.log
+
+# User uploads & generated assets (keep structure elsewhere if needed)
+shop/data/upload/
+thumb/
+**/qrcode_*.png
+
+# Local / secrets — do not push credentials
+shop/configs/db.ini.php
+shop/configs/redis.ini.php
+shop/configs/cache.ini.php
+shop/configs/passport.ini.php
+.env
+.env.*
+*.pem
+*.key
+
+# Large DB dump (keep offline / object storage)
+wfwx.sql
+*.sql.gz
+
+# Node / uniapp build junk if present
+node_modules/
+unpackage/
+dist/
+
+# Office lock files
+~$*

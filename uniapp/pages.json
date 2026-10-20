@@ -1,0 +1,1681 @@
+{
+	"pages": [{
+			"path": "pages/index/index",
+			"style": {
+				"enablePullDownRefresh": true,
+				"navigationBarTitleText": "",
+				"navigationBarBackgroundColor": "#fff",
+				"navigationBarTextStyle": "black",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/login",
+			"style": {
+				"navigationBarTitleText": "登录",
+				"app-plus": {
+					"titleNView": false,
+					"softinputMode": "adjustResize"
+				}
+			}
+		},
+		{
+			"path": "pages/index/register",
+			"style": {
+				"navigationBarTitleText": "注册",
+				"app-plus": {
+					"titleNView": false,
+					"softinputMode": "adjustResize"
+				}
+			}
+		},
+		{
+			"path": "pages/index/forget",
+			"style": {
+				"navigationBarTitleText": "忘记密码",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/document",
+			"style": {
+				"navigationBarTitleText": "用户协议",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/helpDetail",
+			"style": {
+				"navigationBarTitleText": "公告详情",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/helpList",
+			"style": {
+				"navigationBarTitleText": "公告中心",
+				"navigationBarTextStyle": "white",
+				"navigationBarBackgroundColor": "#FF6700",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/bind",
+			"style": {
+				"navigationBarTitleText": "账号绑定",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/url",
+			"style": {
+				"navigationBarTitleText": ""
+			}
+		},
+		{
+			"path": "pages/index/privacy",
+			"style": {
+				"navigationBarTitleText": "隐私政策",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/special",
+			"style": {
+				"navigationBarTitleText": "未来生活",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/about",
+			"style": {
+				"navigationBarTitleText": "服务协议",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/index/us",
+			"style": {
+				"navigationBarTitleText": "关于我们",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/activity/killIndex",
+			"style": {
+				"navigationBarTitleText": "秒杀",
+				"navigationBarTextStyle": "white",
+				"navigationBarBackgroundColor": "#C446DC",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/activity/limitIndex",
+			"style": {
+				"navigationBarTitleText": "限时折扣",
+				"navigationBarTextStyle": "white",
+				"navigationBarBackgroundColor": "#F7744F",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/activity/hotIndex",
+			"style": {
+				"navigationBarTitleText": "热销排行",
+				"navigationBarTextStyle": "white",
+				"navigationBarBackgroundColor": "#231942",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/activity/newIndex",
+			"style": {
+				"navigationBarTitleText": "每日上新",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/activity/presale",
+			"style": {
+				"navigationBarTitleText": "预售",
+				"navigationBarTextStyle": "white",
+				"navigationBarBackgroundColor": "#CF14F3",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/address/location",
+			"style": {
+				"navigationBarTitleText": "地址选择",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/address/address",
+			"style": {
+				"navigationBarTitleText": "收货地址",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/address/addressEdit",
+			"style": {
+				"navigationBarTitleText": "收货地址",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/address/orderAddress",
+			"style": {
+				"navigationBarTitleText": "编辑地址",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		//#ifndef MP-WEIXIN 
+		{
+			"path": "pages/find/find",
+			"style": {
+				"enablePullDownRefresh": true,
+				"navigationBarTitleText": "发现",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/findDetail",
+			"style": {
+				"navigationBarTitleText": "动态详情",
+				"app-plus": {
+					"softinputMode": "adjustResize",
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/person",
+			"style": {
+				"navigationBarTitleText": "个人主页",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/search",
+			"style": {
+				"navigationBarTitleText": "搜索",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/message",
+			"style": {
+				"navigationBarTitleText": "消息",
+				"app-plus": {
+					"titleNView": false,
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/find/write",
+			"style": {
+				"navigationBarTitleText": "发布动态",
+				"app-plus": {
+					"titleNView": false,
+					"softinputMode": "adjustResize"
+				}
+			}
+		},
+		{
+			"path": "pages/find/fansList",
+			"style": {
+				"navigationBarTitleText": "粉丝",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/focusList",
+			"style": {
+				"navigationBarTitleText": "关注",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/likeMessage",
+			"style": {
+				"navigationBarTitleText": "点赞消息",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/focusMessage",
+			"style": {
+				"navigationBarTitleText": "新增关注",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/commentMessage",
+			"style": {
+				"navigationBarTitleText": "评论消息",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/focusRecommend",
+			"style": {
+				"navigationBarTitleText": "关注",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/find/topic",
+			"style": {
+				"navigationBarTitleText": "话题",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		//#endif
+		{
+			"path": "pages/goods/cate",
+			"style": {
+				"navigationBarTitleText": "分类",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/goods/car",
+			"style": {
+				"navigationBarTitleText": "购物车",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false,
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/goods/evaluate",
+			"style": {
+				"navigationBarTitleText": "评价",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/goods/evaluateDetail",
+			"style": {
+				"navigationBarTitleText": "评价详情",
+				"app-plus": {
+					"softinputMode": "adjustResize",
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/goods/searchList",
+			"style": {
+				"navigationBarTitleText": "搜索结果",
+				"onReachBottomDistance": 200,
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/goods/detail",
+			"style": {
+				"navigationBarTitleText": "商品详情",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/goods/search",
+			"style": {
+				"navigationBarTitleText": "商品搜索",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/goods/shopAddress",
+			"style": {
+				"navigationBarTitleText": "门店列表",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/goods/shop",
+			"style": {
+				"navigationBarTitleText": "门店详情",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/orderList",
+			"style": {
+				"navigationBarTitleText": "我的订单",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/orderTransport",
+			"style": {
+				"navigationBarTitleText": "物流",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/return",
+			"style": {
+				"navigationBarTitleText": "退换/售后",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/returnDetail",
+			"style": {
+				"navigationBarTitleText": "退款详情",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/returnSubmit",
+			"style": {
+				"navigationBarTitleText": "申请退款",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/returnTransport",
+			"style": {
+				"navigationBarTitleText": "填写物流信息",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/evaluate",
+			"style": {
+				"navigationBarTitleText": "订单评价",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/orderDetail",
+			"style": {
+				"navigationBarTitleText": "订单详情",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/invoiceApply",
+			"style": {
+				"navigationBarTitleText": "开具发票",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/orderConfirm",
+			"style": {
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"navigationBarTitleText": "确认订单",
+				"app-plus": {
+					"titleNView": false,
+					"bounce": "none",
+					"softinputMode": "adjustResize"
+				}
+			}
+		},
+		{
+			"path": "pages/order/evaluateList",
+			"style": {
+				"navigationBarTitleText": "评价中心",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/orderFinish",
+			"style": {
+				"navigationBarTitleText": "成功",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/order/virtualList",
+			"style": {
+				"navigationBarTitleText": "虚拟订单",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/together/together",
+			"style": {
+				"navigationBarTitleText": "拼团活动",
+				"navigationBarTextStyle": "white",
+				"navigationBarBackgroundColor": "#E50F41",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/together/being",
+			"style": {
+				"navigationBarTitleText": "",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/together/explain",
+			"style": {
+				"navigationBarTitleText": "拼团规则",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/together/myself",
+			"style": {
+				"navigationBarTitleText": "我的拼团",
+				"navigationBarTextStyle": "white",
+				"navigationBarBackgroundColor": "#E50F41",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/user",
+			"style": {
+				"navigationBarTitleText": "个人中心",
+				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarTextStyle": "white",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/set",
+			"style": {
+				"navigationBarTitleText": "设置",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},{
+			"path": "pages/user/survey",
+			"style": {
+				"navigationBarTitleText": "问卷调查",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/shareGif",
+			"style": {
+				"navigationBarTitleText": "分享有礼",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/fenzhang",
+			"style": {
+				"navigationBarTitleText": "分账配置",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/message",
+			"style": {
+				"navigationBarTitleText": "消息",
+				"app-plus": {
+					"titleNView": false,
+					"bounce": "none"
+				}
+			}
+		},
+		// #ifndef MP-WEIXIN
+		{
+			"path": "pages/user/message2",
+			"style": {
+				"navigationBarTitleText": "消息",
+				"app-plus": {
+					"titleNView": false,
+					"bounce": "none"
+				}
+			}
+		},
+		// #endif
+		{
+			"path": "pages/user/chat",
+			"style": {
+				"navigationBarTitleText": "聊天",
+				"enablePullDownRefresh": true,
+				"app-plus": {
+					"softinputMode": "adjustResize",
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/webChat",
+			"style": {
+				"navigationBarTitleText": "聊天",
+				"enablePullDownRefresh": true,
+				"app-plus": {
+					/* "softinputMode": "adjustResize", */
+					"titleNView": false
+				}
+			}
+		},
+		// #ifndef MP-WEIXIN
+		{
+			"path": "pages/user/chatInfo",
+			"style": {
+				"navigationBarTitleText": "举报",
+
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		// #endif
+		{
+			"path": "pages/user/history",
+			"style": {
+				"navigationBarTitleText": "浏览记录",
+				"app-plus": {
+					"titleNView": false,
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/user/favorite",
+			"style": {
+				"navigationBarTitleText": "关注",
+				"app-plus": {
+					"titleNView": false,
+					"bounce": "none"
+				}
+			}
+		},
+		{
+			"path": "pages/user/userInfo",
+			"style": {
+				"navigationBarTitleText": "基本信息",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/feedback",
+			"style": {
+				"navigationBarTitleText": "用户反馈",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/changePassword",
+			"style": {
+				"navigationBarTitleText": "设置密码",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/changeMode",
+			"style": {
+				"navigationBarTitleText": "选择修改密码方式",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/verify",
+			"style": {
+				"navigationBarTitleText": "实名认证",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/verifyPhone",
+			"style": {
+				"navigationBarTitleText": "手机验证",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/account",
+			"style": {
+				"navigationBarTitleText": "账号绑定",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		},
+		{
+			"path": "pages/user/transportMessage",
+			"style": {
+				"navigationBarTitleText": "交易物流",
+				"app-plus": {
+					"titleNView": false
+				}
+			}
+		}
+	],
+	"subPackages": [
+		{
+			"root": "pages/store",
+			"pages": [{
+				"path": "store",
+				"style": {
+					"navigationBarTitleText": "店铺",
+					"app-plus": {
+						"titleNView": false
+					}
+				}
+				},
+				{
+					"path": "detail",
+					"style": {
+						"navigationBarTitleText": "店铺详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "list",
+					"style": {
+						"navigationBarTitleText": "店铺街",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "storeSearch",
+					"style": {
+						"navigationBarTitleText": "店铺搜索",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "apply",
+					"style": {
+						"navigationBarTitleText": "商家入驻",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "goodSearch",
+					"style": {
+						"navigationBarTitleText": "商品搜索",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},{
+			"root": "pages/bargain",
+			"pages": [{
+					"path": "index",
+					"style": {
+						"navigationBarTitleText": "砍价",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "rule",
+					"style": {
+						"navigationBarTitleText": "砍价规则",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "detail",
+					"style": {
+						"navigationBarTitleText": "砍价免费拿",
+						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarTextStyle": "white",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/distribution",
+			"pages": [{
+					"path": "distribution",
+					"style": {
+						"navigationBarTitleText": "我的分销",
+						"navigationBarTextStyle": "white",
+						"navigationBarBackgroundColor": "#2d2f3e",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "update",
+					"style": {
+						"navigationBarTitleText": "分销会员",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "share",
+					"style": {
+						"navigationBarBackgroundColor": "#FF3123",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "推广二维码",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "bag",
+					"style": {
+						"navigationBarTitleText": "超值大礼包",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "withdraw",
+					"style": {
+						"navigationBarTitleText": "提现",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "withdrawDetail",
+					"style": {
+						"navigationBarTitleText": "提现详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "withdrawList",
+					"style": {
+						"navigationBarTitleText": "提现列表",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "predict",
+					"style": {
+						"navigationBarTitleText": "预估收入",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "predictDetail",
+					"style": {
+						"navigationBarTitleText": "收入详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "fansList",
+					"style": {
+						"navigationBarTitleText": "我的粉丝",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "underFans",
+					"style": {
+						"navigationBarTitleText": "推广收入",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/property",
+			"pages": [{
+					"path": "property",
+					"style": {
+						"navigationBarTitleText": "账户余额",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "card",
+					"style": {
+						"navigationBarTitleText": "充值卡",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "coupon",
+					"style": {
+						"navigationBarTitleText": "优惠券",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "point",
+					"style": {
+						"navigationBarTitleText": "积分明细",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "recharge",
+					"style": {
+						"navigationBarTitleText": "充值",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "withdraw",
+					"style": {
+						"navigationBarTitleText": "提现",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "bank",
+					"style": {
+						"navigationBarTitleText": "银行卡管理",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "addBank",
+					"style": {
+						"navigationBarTitleText": "添加银行卡",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "couponCenter",
+					"style": {
+						"navigationBarTitleText": "领券中心",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "couponHistory",
+					"style": {
+						"navigationBarTitleText": "优惠券使用记录",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "propertyDetail",
+					"style": {
+						"navigationBarTitleText": "账单详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "cardRecharge",
+					"style": {
+						"navigationBarTitleText": "充值卡充值",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/note",
+			"pages": [{
+					"path": "info",
+					"style": {
+						"navigationBarTitleText": "我的白条",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "detail",
+					"style": {
+						"navigationBarTitleText": "白条账单",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "apply",
+					"style": {
+						"navigationBarTitleText": "申请白条",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/vip",
+			"pages": [{
+					"path": "vip",
+					"style": {
+						"navigationBarTitleText": "PLUS会员",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "history",
+					"style": {
+						"navigationBarTitleText": "购买记录",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "buy",
+					"style": {
+						"navigationBarTitleText": "购买PLUS会员",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "list",
+					"style": {
+						"navigationBarTitleText": "PLUS商品",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "member",
+					"style": {
+						"navigationBarTitleText": "会员升级",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "submitOrder",
+					"style": {
+						"navigationBarTitleText": "会员升级",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/point",
+			"pages": [{
+					"path": "point",
+					"style": {
+						"navigationBarTitleText": "积分商城",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "pointHistory",
+					"style": {
+						"navigationBarTitleText": "积分记录",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "pointConfirm",
+					"style": {
+						"navigationBarTitleText": "确认订单",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "finish",
+					"style": {
+						"navigationBarTitleText": "订单完成",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "goodDetail",
+					"style": {
+						"navigationBarTitleText": "商品详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "orderDetail",
+					"style": {
+						"navigationBarTitleText": "订单详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/seller",
+			"pages": [{
+					"path": "seller",
+					"style": {
+						"navigationBarTitleText": "商家中心",
+						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarTextStyle": "white",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "goods",
+					"style": {
+						"navigationBarTitleText": "商品管理",
+						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarTextStyle": "white",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "order",
+					"style": {
+						"navigationBarTitleText": "订单管理",
+						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarTextStyle": "white",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "money",
+					"style": {
+						"navigationBarTitleText": "账户余额",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "income",
+					"style": {
+						"navigationBarTitleText": "我的收入",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "incomeDay",
+					"style": {
+						"navigationBarTitleText": "每日收入",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "address",
+					"style": {
+						"navigationBarTitleText": "发货地址",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "history",
+					"style": {
+						"navigationBarTitleText": "历史订单",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "sale",
+					"style": {
+						"navigationBarTitleText": "扫码核销",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "set",
+					"style": {
+						"navigationBarTitleText": "店铺设置",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "market",
+					"style": {
+						"navigationBarTitleText": "批发市场",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "info",
+					"style": {
+						"navigationBarTitleText": "入驻信息",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "orderReturn",
+					"style": {
+						"navigationBarTitleText": "退款详情",
+						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarTextStyle": "white",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "sendGoods",
+					"style": {
+						"navigationBarTitleText": "发货",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "addressEdit",
+					"style": {
+						"navigationBarTitleText": "发货地址",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "saleResult",
+					"style": {
+						"navigationBarTitleText": "扫码核销",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "saleCode",
+					"style": {
+						"navigationBarTitleText": "取货码核销",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "saleList",
+					"style": {
+						"navigationBarTitleText": "核销记录",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "saleManage",
+					"style": {
+						"navigationBarTitleText": "核销管理",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "saleDetail",
+					"style": {
+						"navigationBarTitleText": "核销详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "orderDetail",
+					"style": {
+						"navigationBarTitleText": "订单详情",
+						"navigationBarTextStyle": "white",
+						"navigationBarBackgroundColor": "#E50F41",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "store",
+					"style": {
+						"navigationBarTitleText": "店铺详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "storeList",
+					"style": {
+						"navigationBarTitleText": "找店铺",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "goodSearch",
+					"style": {
+						"navigationBarTitleText": "找商品",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "goodDetail",
+					"style": {
+						"navigationBarTitleText": "商品详情",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "goodList",
+					"style": {
+						"navigationBarTitleText": "找商品",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "already",
+					"style": {
+						"navigationBarTitleText": "已分销",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+
+		{
+			"root": "pages/shop",
+			"pages": [{
+					"path": "commission",
+					"style": {
+						"navigationBarTitleText": "佣金收入",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "goods",
+					"style": {
+						"navigationBarTitleText": "找商品",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "store",
+					"style": {
+						"navigationBarTitleText": "店铺",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "storeList",
+					"style": {
+						"navigationBarTitleText": "找店铺",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "index",
+					"style": {
+						"navigationBarTitleText": "我的小店",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "search",
+					"style": {
+						"navigationBarTitleText": "店铺内搜索",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "shopOrder",
+					"style": {
+						"navigationBarTitleText": "订单",
+						"navigationBarTextStyle": "white",
+						"navigationBarBackgroundColor": "#E50F41",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "userOrder",
+					"style": {
+						"navigationBarTitleText": "订单",
+						"navigationBarTextStyle": "white",
+						"navigationBarBackgroundColor": "#E50F41",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		},
+		{
+			"root": "pages/video",
+			"pages": [
+				//#ifdef H5
+				{
+					"path": "play",
+					"style": {
+						"navigationBarTitleText": "在线直播",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				//#endif
+				//#ifdef APP-PLUS
+				{
+					"path": "play2",
+					"style": {
+						"navigationBarTitleText": "在线直播",
+						"backgroundColor": "#000000",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				//#endif
+				{
+					"path": "video",
+					"style": {
+						"navigationBarTitleText": "在线直播",
+						"navigationBarBackgroundColor": "#FF8599",
+						"navigationBarTextStyle": "white",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				},
+				{
+					"path": "search",
+					"style": {
+						"navigationBarTitleText": "在线直播",
+						"app-plus": {
+							"titleNView": false
+						}
+					}
+				}
+			]
+		}
+	],
+	"globalStyle": {
+		"navigationStyle": "default",
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "讯有商城",
+		"navigationBarBackgroundColor": "#ffffff",
+		"backgroundColor": "#fff"
+	},
+	"tabBar": {
+		"color": "#333333",
+		"selectedColor": "#E50F41",
+		"borderStyle": "white",
+		"backgroundColor": "#ffffff",
+		"list": [{
+				"pagePath": "pages/index/index",
+				"iconPath": "static/icon/tab_home.png",
+				"selectedIconPath": "static/icon/tab_home_select.png",
+				"text": "首页"
+			},
+			{
+				"pagePath": "pages/goods/cate",
+				"iconPath": "static/icon/tab_cate.png",
+				"selectedIconPath": "static/icon/tab_cate_select.png",
+				"text": "分类"
+			},
+			//#ifndef MP-WEIXIN
+			{
+				"pagePath": "pages/find/find",
+				"iconPath": "static/icon/tab_find.png",
+				"selectedIconPath": "static/icon/tab_find_select.png",
+				"text": "发现"
+			},
+			//#endif
+			{
+				"pagePath": "pages/goods/car",
+				"iconPath": "static/icon/tab_car.png",
+				"selectedIconPath": "static/icon/tab_car_select.png",
+				"text": "购物车"
+			},
+			{
+				"pagePath": "pages/user/user",
+				"iconPath": "static/icon/tab_my.png",
+				"selectedIconPath": "static/icon/tab_my_select.png",
+				"text": "我的"
+			}
+		]
+	}
+}

@@ -1,0 +1,520 @@
+var $data_detail ={},$data_stock={};$data_payment={fund:{}};
+
+$(function () {
+    var t = Public.urlParam();
+    var warehouse_default_id = null;
+    var warehouseCombo = null;
+    {
+        var $col_model = [{
+            field: "item_name",
+            title: __("商品名称"),
+            classes: "",
+            align: "center",
+            visible: true,
+            formatter: function (val, row, index) {
+                var r = {
+                    "0": __("无"),
+                    "1101": __("加价购"),
+                    "1102": __("店铺满赠"),
+                    "1103": __("限时折扣"),
+                    "1104": __("优惠套装"),
+                    "1105": __("店铺优惠券"),
+                    "1106": __("拼团"),
+                    "1107": __("满减")
+                };
+
+                if (row.activity_type_id)
+                {
+                    return sprintf('%s <span class="label label_success">%s</span>', val, r[row.activity_type_id]);
+                }
+                else
+                {
+                    return val;
+                }
+            }
+        },{
+            field: "unit_name",
+            title: __("单位"),
+            classes: "",
+            align: "center",
+            visible: true
+        }, {
+            field: "order_item_unit_price",
+            title: __("单价"),
+            classes: "",
+            align: "center",
+            visible: true
+        }, {
+            field: "order_item_quantity",
+            title: __("数量"),
+            classes: "",
+            align: "center",
+            visible: true
+        },{
+            field: "order_item_amount",
+            title: __("金额小计"),
+            classes: "",
+            align: "center",
+            visible: true
+        }];
+    }
+
+
+    {
+        var $col_model_stock =[];
+    }
+    {
+        var $col_model_fund = [];
+    }
+
+
+    orderDetail = {
+        loadOrderDetail:function (url,  data) {
+            data = $.extend({'typ':'json'}, data);
+
+            Public.ajaxPost(url, data, function (res)
+            {
+                if (res && res.status == 200)
+                {
+                    $data_detail.delivery_row =  res.data.delivery;
+                    $data_detail.shipping_row =  res.data.shipping;
+                    $data_detail.order_base_row =  res.data;
+                    $data_detail.order_invoice  = res.data.invoice;
+                    $data_detail.state_log =  res.data.state_log_items;
+                    $data_detail.logistics =  res.data.logistics;
+
+
+                    console.log( $data_detail.order_base_row.shipping );
+                    console.log('订单详情',$data_detail.order_base_row);
+                }
+                else
+                {
+                    parent.Public.tips({type: 1, content: res.msg});
+                }
+            });
+
+
+        },
+
+        loadStockDetail:function (url, data) {
+
+            data = $.extend({'typ':'json'}, data);
+            Public.ajaxPost(url, data, function (res)
+            {
+                if (res && res.status == 200)
+                {
+                    
+                   //$data_stock.stock_base_row = res.data.order_detail;
+                   //$data_stock.delivery_row = res.data.order_detail.delivery;
+                   //$data_stock.shipping_row = res.data.order_detail.shipping;
+                   // $data_stock.stock_bill = res.data.stock_bill;
+                   // warehouse_default_id = res.data.warehouse_id;
+                    $data_detail.delivery_row =  res.data.delivery;
+                    $data_detail.shipping_row =  res.data.shipping;
+                    $data_detail.order_base_row =  res.data;
+                    $data_detail.state_log =  res.data.state_log_items;
+                    $data_detail.logistics =  res.data.logistics;
+
+                }
+                else
+                {
+                    parent.Public.tips({type: 1, content: res.msg});
+                }
+            });
+
+        },
+
+        loadFundDetail:function (url, data) {
+
+            data = $.extend({'typ':'json'}, data);
+
+            Public.ajaxPost(url, data, function (res)
+            {
+                if (res && res.status == 200)
+                {
+                    $data_payment.fund = res.data;
+                }
+                else
+                {
+                    parent.Public.tips({type: 1, content: res.msg});
+                }
+            });
+        },
+
+        config: {
+            urlParam:Public.urlParam()
+        },
+        init: function () {
+            var t = this;
+            t.runMethod();
+        },
+        runMethod: function () {
+            var t = this;
+
+            t.initEvent();
+        },
+
+        initEvent: function () {
+
+            $('body').on('click', '#J_showDetail', function () {
+                if ($('#J_OrderStateLog').hasClass('hide')){
+                    $('#J_OrderStateLog').removeClass('hide').slideDown('slow');
+                } else {
+                    $('#J_OrderStateLog').slideUp('slow').addClass('hide');
+                }
+            });
+            $('body').on('click', '#J_confirmEditFee',function () {
+
+                $.dialog.confirm(__('确定修改邮费？'), function () {
+
+                    Public.ajax({
+                        url: SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=editFee&typ=json', // 请求的URL
+                        dataType: 'json',
+                        cache: false,
+                        data: {fee_amount: $('#modal_fee').val(), order_id: orderDetail.config.urlParam['order_id']},
+                        success: function (response) {
+                            if (response.status == 200) {
+                                $data_detail.order_base_row.order_shipping_fee += response.data.order_shipping_fee_diff;
+                                $data_detail.order_base_row.order_payment_amount += response.data.order_shipping_fee_diff;
+                                $('#modal_fee_amount').modal('hide');
+                                parent.Public.tips({content: __('邮费修改成功！')});
+                                orderDetail.loadOrderDetail($('a[href="#tab-detail"]').data('url'));
+                            }else
+                            {
+                                parent.Public.tips({type: 1, content: __(response.msg)});
+                            }
+                        }
+                    });
+                });
+            });
+
+
+
+
+
+            //删除无效的物流信息
+            $('body').on('click', '.J_deleteLogistics', function () {
+                var data = {
+                    'order_id' : orderDetail.config.urlParam['order_id'],
+                    'order_logistics_id':$(this).data('order_logistics_id')
+                };
+                var url= SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=removeOrderLogistics&typ=json';// 请求的URL
+                Public.ajaxPost(url, data, function (res)
+                {
+                    if (res && res.status == 200)
+                    {
+                        parent.Public.tips({content: __('删除成功！')});
+                        orderDetail.loadStockDetail($('a[href="#tab-stock"]').data('url'));
+                    }
+                    else
+                    {
+                        parent.Public.tips({type: 1, content: res.msg});
+                    }
+                });
+            });
+
+            
+
+            $('body').on('click', '#J_editFeeAmount', function () {
+                $('#modal_fee').val($('#fee').html());
+                $('#modal_fee_amount').modal('show');
+            });
+
+
+            $('body').on('click', '#J_post', function () {
+                var that = $(this);
+                var  order_id = "";
+                try{
+
+                    var  order_id = $data_detail.order_base_row.order_id ;
+                    if(order_id.length >0){
+
+                    }else{
+                        parent.Public.tips({type: 1, content: "订单号不存在"});
+                        return true ;
+                    }
+
+                }catch(err){
+                    
+                    parent.Public.tips({type: 1, content: "订单号不存在"});
+                    return true ;
+                }
+
+            
+                var param = {};
+                param.order_id = order_id ;
+
+                $.dialog({
+                    title: __('发货确认'),
+                    content: 'url:' + SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=logisticsManage&typ=e',
+                    data: {
+                        'oper':'add', rowData:param,
+                        callback : function(data, oper, $handle, dialogWin){
+                            $handle.$api.close();
+                            // 数据重新加载刷新
+                            var url = SYS.CONFIG.index_url + "?mdu=seller&ctl=Order_Base&met=getOrderDetail&order_id="+order_id;
+                            orderDetail.loadStockDetail(url);
+                        }
+                    },
+                    width: 600,
+                    height: 400,
+                    max: true,
+                    min: false,
+                    cache: false,
+                    lock: true
+                });
+            });
+
+            $('body').on('click', '.J_editDelivery', function () {
+
+                var that = $(this);
+
+                var row_data = {
+                    'stock_bill_id':that.parent('div').data('stock_bill_id'),
+                    'order_id':that.parent('div').data('order_id'),
+                    'order_logistics_id':that.parent('div').data('order_logistics_id'),
+                    'logistics_explain':that.parent('div').data('logistics_explain'),
+                    'logistics_number':that.parent('div').data('logistics_number'),
+                    'logistics_time':that.parent('div').data('logistics_time'),
+                    'logistics_name':that.parent('div').data('logistics_name'),
+                    'logistics_id':that.parent('div').data('logistics_id')
+                };
+
+                $.dialog({
+                    title: __('发货确认'),
+                    content: 'url:' + SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=logisticsManage&typ=e',
+                    data: {'oper':'edit', rowData:row_data,
+
+                        callback : function(data, oper, $handle, dialogWin){
+                            $handle.$api.close();
+
+                            orderDetail.loadStockDetail($('a[href="#tab-stock"]').data('url'));
+                        }
+                    },
+                    width: 600,
+                    height: 400,
+                    max: true,
+                    min: false,
+                    cache: false,
+                    lock: true
+                });
+
+            });
+
+            $('body').on('click', '#payment_btn', function () {
+                var user_id = $(this).data('user_id');
+                var url = SYS.CONFIG.index_url + '?mdu=pay&ctl=Consume_Trade&met=offlinePay&typ=e&user_id=' + user_id;
+                var data = {
+                    order_id:orderDetail.config.urlParam['order_id'],
+                    payment:$data_payment.fund,
+                    callback : function(data, oper, $handle, dialogWin){
+                        $handle.$api.close();
+                        orderDetail.loadFundDetail($('a[href="#tab-fund"]').data('url'));
+                        $('.nav-tabs a[href="#tab-stock"]').data('loaded', false);
+                        $('.nav-tabs a[href="#tab-detail"]').data('loaded', false);
+                        //
+                    }}
+
+                $.dialog({
+                    title: __('添加收款记录'),
+                    content: 'url:' + url,
+                    data: data,
+                    width: $(window).width() * 0.90,
+                    height: 450,
+                    max: true,
+                    min: false,
+                    cache: false,
+                    lock: true,
+                    ok11: function(){
+                        var dialogCtn = this.content;
+                        orderDetail.loadFundDetail($('a[href="#tab-fund"]').data('url'));
+                        $('.nav-tabs a[href="#tab-stock"]').data('loaded', false);
+                        $('.nav-tabs a[href="#tab-detail"]').data('loaded', false);
+                    },
+                    cancel11: function(){
+                        return true;
+                    }
+                });
+            });
+
+            $('body').on("change", '#J_showGtZeroStock' ,function () {
+                if ($(this).is(':checked')) {
+                    $('.sell_out').parent('tr.item_list').addClass('hide');
+                } else {
+                    $('.sell_out').parent('tr.item_list').removeClass('hide');
+                }
+            });
+
+            //打印订单
+            $('body').on('click','#btn-print',function () {
+                window.open(SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=push&typ=e&export=0&order_id=' + orderDetail.config.urlParam['order_id']);
+            });
+            //订单EXCEL导出
+            $('body').on('click','#btn-export',function () {
+                window.open(SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=push&typ=e&export=1&order_id=' + orderDetail.config.urlParam['order_id']);
+            });
+
+            //打印发货单/出库单
+            $('body').on('click','.J_print',function () {
+                if ($(this).parent('div').data('order_logistics_id') == undefined){
+                    window.open(SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=outStock&typ=e&export=0&stock_bill_id=' + $(this).parent('div').data('stock_bill_id'));
+                } else {
+                    window.open(SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=outLogistics&typ=e&export=0&stock_bill_id=' + $(this).parent('div').data('stock_bill_id'));
+                }
+            });
+            //发货单/出库单EXCEL导出
+            $('body').on('click','.J_export',function () {
+                if ($(this).parent('div').data('order_logistics_id') == undefined) {
+                    window.open(SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=outStock&typ=e&export=1&stock_bill_id=' + $(this).parent('div').data('stock_bill_id'));
+                } else {
+                    window.open(SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=outLogistics&typ=e&export=1&stock_bill_id=' + $(this).parent('div').data('stock_bill_id'));
+                }
+            });
+
+            //打印发货单/出库单
+            $('body').on('click','.E_print',function () {
+                if( $(this).data('logistics_eorder_id') ){
+                    window.open(SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=eorderPrint&typ=e&order_id=' + orderDetail.config.urlParam['order_id'] + '&logistics_code=' + $(this).data('logistics_eorder_id'));
+                }
+                
+            });
+            //发货单/出库
+            
+            // 订单审核
+            // 20201126
+            
+             $('body').on('click', '#btn-verify-order', function () {
+
+                 var that = $(this);
+                var  order_id = "";
+                try{
+
+                    var  order_id = $data_detail.order_base_row.order_id ;
+                    if(order_id.length >0){
+
+                    }else{
+                        parent.Public.tips({type: 1, content: "订单号不存在"});
+                        return true ;
+                    }
+
+                }catch(err){
+                    
+                    parent.Public.tips({type: 1, content: "订单号不存在"});
+                    return true ;
+                }
+
+            
+                var param = {};
+                param.order_id = order_id ;
+
+                $.dialog({
+                    title: __('订单审核'),
+                    content: 'url:' + SYS.CONFIG.index_url + '?mdu=seller&ctl=Order_Base&met=verifyOrderManage&typ=e&order_id='+order_id,
+                    data: {
+                        'oper':'add', rowData:param,
+                        callback : function(data, oper, $handle, dialogWin){
+                            $handle.$api.close();
+                            // 数据重新加载刷新
+                            var url = SYS.CONFIG.index_url + "?mdu=seller&ctl=Order_Base&met=getOrderDetail&order_id="+order_id;
+                            orderDetail.loadStockDetail(url);
+                        }
+                    },
+                    width: 600,
+                    height: 400,
+                    max: true,
+                    min: false,
+                    cache: false,
+                    lock: true
+                });
+
+
+                
+
+            });
+            
+
+
+
+
+
+
+        }
+
+    };
+
+    $(function () {
+
+        $data_stock = {
+            delivery_row: {},
+            stock_base_row: {items:[]},
+            stock_bill: {},
+            warehouse_rows: {}
+        };
+
+
+        $data_detail = {
+            delivery_row: {},
+            shipping_row: {},
+            order_base_row: {},
+            order_invoice:{},
+            state_log:{},
+            logistics:[]
+        };
+
+        var detailCallback = new Vue({
+            el: '#tab-detail',
+            data: $data_detail,
+        });
+
+        var vueCallback = new Vue({
+            el: '#tab-stock',
+            data: $data_stock
+        });
+    
+
+        var fundCallback = new Vue({
+            el: '#tab-fund',
+            data: $data_payment,
+            methods:{
+            }
+        });
+
+        orderDetail.init();
+        $('a[data-toggle="tab"]').on('show.bs.tab', function (e) {
+            $(e.target).parent().addClass('active') // 激活的标签页
+            $(e.relatedTarget).parent().removeClass('active') // 前一个激活的标签页
+
+            if ($(e.target).attr('href') == "#tab-detail" && !$(e.target).data('loaded'))
+            {
+                orderDetail.loadOrderDetail($(e.target).data('url'));
+
+                $(e.target).data('loaded', true);
+            }
+
+
+            if ($(e.target).attr('href') == "#tab-stock" && !$(e.target).data('loaded'))
+            {
+                orderDetail.loadStockDetail($(e.target).data('url'));
+
+                $(e.target).data('loaded', true);
+            }
+
+
+            if ($(e.target).attr('href') == "#tab-fund" && !$(e.target).data('loaded'))
+            {
+                orderDetail.loadFundDetail($(e.target).data('url'));
+
+                $(e.target).data('loaded', true);
+                if (orderDetail.config.urlParam['tab'] == 'fund'){
+                    $('#payment_btn').trigger('click');
+                }
+            }
+
+
+            $($(e.target).attr('href')).addClass('active');
+        })
+
+        $('.nav-tabs li.active').find('a').trigger('show.bs.tab');
+
+    })
+});
