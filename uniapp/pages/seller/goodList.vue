@@ -519,7 +519,7 @@
 					height: 222upx;
 					margin: 12upx 0 10upx 20upx;
 					.tip{
-						background:linear-gradient(270deg,rgba(255,108,142,1) 0%,rgba(229,15,65,1) 100%);
+						background:linear-gradient(270deg,$lightColor 0%,$mainColor 100%);
 						border-radius:10upx 0 10upx 0;
 						font-size:24upx;
 						position: absolute;
@@ -585,7 +585,7 @@
 					margin: 0 0 -5upx;
 					position: relative;
 					.tip{
-						background:linear-gradient(270deg,rgba(255,108,142,1) 0%,rgba(229,15,65,1) 100%);
+						background:linear-gradient(270deg,$lightColor 0%,$mainColor 100%);
 						border-radius:10upx 0 10upx 0;
 						font-size:26upx;
 						position: absolute;

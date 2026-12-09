@@ -426,7 +426,7 @@
 							.product_price{
 								margin-top: 5px;
 								font-size: 14px;
-								color:#E50F41
+								color:$mainColor
 							}
 							.product_select{
 								display: flex;

@@ -11,8 +11,11 @@ Vue.use(vueJsonp)
 // #endif
 
 function jump(url) {
-	var arr=['/index/index','/goods/cate','/find/find','/goods/car','/user/user']
-	if(arr.toString().indexOf(url)>-1){
+	// tabBar 页面（家乡模块：家乡 / 商城 / 购物车 / 我的；分类、发现改为商城内入口）
+	var arr=['/index/hometown','/index/index','/goods/car','/user/user']
+	url = String(url)
+	var path = url.split('?')[0]
+	if(arr.indexOf(path)>-1){
 		uni.reLaunch({
 			url: '/pages' + url
 		})
@@ -266,15 +269,7 @@ function appCheck(){
 		if(res.data[0]){
 			var appShow=res.data[0]?1:2
 			Vue.prototype.appShow =  appShow
-			if(appShow==2){
-				uni.setTabBarItem({
-					index:2,
-					text: "消息",
-					pagePath: "/pages/user/message2",
-					iconPath: "static/icon/tab_message.png",
-					selectedIconPath: "static/icon/tab_message_select.png",
-				})
-			}
+			// 家乡模块：「发现」已不在 tabBar（下标 2 现为购物车），不再把下标 2 替换成「消息」
 		}else{
 			Vue.prototype.appShow = 1
 		}
@@ -334,18 +329,15 @@ Vue.prototype.baseUrl = http.baseUrl
 Vue.prototype.baseName ='未来生活'
 Vue.prototype.baseDesc ='未来生活'
 Vue.prototype.baseWs ='wss://shop.xunyoutest.com:7272'
-Vue.prototype.$mainColor ='#E50F41'
-Vue.prototype.$lightColor ='#FF7495'
-Vue.prototype.$lowColor ='#FCE4E9'
-Vue.prototype.$redColor ='#E50F41'
+// 主题色（家乡模块 P0 全站改绿，与 uni.scss 保持一致）
+Vue.prototype.$mainColor ='#2EA353'
+Vue.prototype.$lightColor ='#5CBF78'
+Vue.prototype.$lowColor ='#E2EDE3'
+Vue.prototype.$redColor ='#16913F'
 Vue.prototype.$foodMain ='#FF6400'
 Vue.prototype.$foodLight ='#ffa200'
-// #ifndef MP-WEIXIN
-Vue.prototype.carIndex =3
-// #endif
-// #ifdef MP-WEIXIN
+// 购物车在 tabBar 中的下标（家乡 0 / 商城 1 / 购物车 2 / 我的 3）
 Vue.prototype.carIndex =2
-// #endif
 
 Vue.prototype.$state = store.state
 Vue.prototype.$login = store._mutations.login[0]
@@ -367,6 +359,8 @@ Vue.prototype.appCheck = appCheck
 Vue.prototype.blurBack = blurBack
 Vue.prototype.$get = http.get
 Vue.prototype.$post = http.post
+Vue.prototype.$authFields = http.authFields
+Vue.prototype.$withAuthQuery = http.withAuthQuery
 Vue.prototype.previewImg=previewImg
 Vue.prototype.newDate=newDate
 Vue.prototype.checkPhone=checkPhone

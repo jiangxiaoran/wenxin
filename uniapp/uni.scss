@@ -1,6 +1,43 @@
-$mainColor:#E50F41;
-$lightColor:#FF7495;
-$lowColor:#FCE4E9;
-$redColor:#E50F41;
+/* 全站主题（家乡模块 P0：全站改绿，原红色 #E50F41 / #FF7495 / #FCE4E9）。改色只改这里 + main.js 同名变量 + pages.json 导航/tabBar 色 */
+$mainColor:#2EA353;
+$lightColor:#5CBF78;
+$lowColor:#E2EDE3;
+$redColor:#16913F;
 $foodMain:#FF6400;
-$foodLight:#ffa200
+$foodLight:#ffa200;
+
+/* ---------- 家乡模块设计变量（见《家乡模块-产品与技术设计》15.2/15.3） ---------- */
+$hx-nav-start:#4CAA66;
+$hx-nav-end:#3B9656;
+$hx-green-dark:#2F7436;
+$hx-green-text:#1F6B35;
+$hx-green-price:#16913F;
+$hx-green-tag-bg:#E2EDE3;
+$hx-stat-green:#3E9B57;
+$hx-page-bg:#F2F1EE;
+$hx-card-bg:rgba(255,255,255,0.88);
+$hx-culture-bg:#F5EFE3;
+$hx-text-1:#1A1A1A;
+$hx-text-2:#666666;
+$hx-text-3:#999999;
+$hx-gold:#C88729;
+$hx-silver:#9EA3A8;
+$hx-bronze:#B4693A;
+$hx-orange:#C9541A;
+$hx-blue:#3F79C7;
+$hx-red:#DF583A;
+
+/* 字号（推荐方案：版式同效果图、字号放大到标准；若改「严格按截图」只改这里） */
+$hx-fs-h0:48rpx;
+$hx-fs-h1:36rpx;
+$hx-fs-h2:34rpx;
+$hx-fs-h3:32rpx;
+$hx-fs-body:28rpx;
+$hx-fs-caption:24rpx;
+$hx-fs-tab:30rpx;
+
+/* 尺寸 */
+$hx-gap:24rpx;
+$hx-radius:24rpx;
+$hx-card-pad:28rpx;
+$hx-shadow:0 4rpx 16rpx rgba(0,0,0,.05);

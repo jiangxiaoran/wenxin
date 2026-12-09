@@ -132,7 +132,7 @@
 						}else{
 							this.list = this.deliver.deliver_info.reverse()
 							this.list.forEach((item, i) => {
-								item.context2=item.context.replace(/\d{11}/g, "<a style='color:#E50F41;'>$&</a>")
+								item.context2=item.context.replace(/\d{11}/g, "<a style='color:#2EA353;'>$&</a>")
 							})
 							this.moreButton=1
 						}
@@ -159,7 +159,7 @@
 						}else{
 							this.list = this.deliver.deliver_info.reverse()
 							this.list.forEach((item, i) => {
-								item.context2=item.context.replace(/\d{11}/g, "<a style='color:#E50F41;'>$&</a>")
+								item.context2=item.context.replace(/\d{11}/g, "<a style='color:#2EA353;'>$&</a>")
 							})
 							this.moreButton=1
 						}

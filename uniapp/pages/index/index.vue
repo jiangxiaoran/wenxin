@@ -21,6 +21,17 @@
 					<uni-icons type="mic-filled" color="#999" class="voiceIcon" @click="$refs.voice.open()" />
 					<!-- #endif -->
 				</view>
+				<!-- 家乡模块：分类、发现不再占底部 Tab，入口并入商城页顶部 -->
+				<view class="shopEntry" @click="jump('/goods/cate')">
+					<uni-icons type="bars" size="20" color="#fff" />
+					<text>分类</text>
+				</view>
+				<!-- #ifndef MP-WEIXIN -->
+				<view class="shopEntry" @click="jump('/find/find')">
+					<uni-icons type="pyq" size="20" color="#fff" />
+					<text>发现</text>
+				</view>
+				<!-- #endif -->
 				<view class="right">
 					<image src="/static/icon/message2.png" @click="navTo('/user/message')" class="message" />
 					<text v-if="number>0" :class="{num:number<10}">{{number}}</text>
@@ -63,6 +74,16 @@
 				</view>
 			</swiper-item>
 		</swiper>
+
+		<!-- 第三行：到家服务（风格同产品分类 icon） -->
+		<view class="iconBox serviceIconRow" v-if="serviceIconList.length">
+			<view class="icon" v-for="(item,index) in serviceIconList" :key="index"
+				style="width:20%" @click="goServiceIcon(item)">
+				<image v-if="item.image" :src="item.image" mode="aspectFit" />
+				<view v-else class="svc-emoji">{{ item.emoji }}</view>
+				<view>{{ item.name }}</view>
+			</view>
+		</view>
 
 		<view class="tipBox" v-if="notice.length>0">
 			<view class="left">公告</view>
@@ -330,6 +351,7 @@
 </template>
 
 <script>
+	import { captureChannelFromOptions, bootstrapPropertyEntry, shouldSilentJump } from '@/common/propertyChannel.js'
 	export default {
 		data() {
 			return {
@@ -371,6 +393,7 @@
 				videoListShow: false,
 				lineScale: 0.4,
 				iconList: [],
+				serviceIconList: [],
 				aa: '',
 				iconArr: [{
 						name: '店铺街',
@@ -537,10 +560,62 @@
 					this.goIcon(url)
 				}
 			},
+			goServiceIcon(item) {
+				var q = item && item.id ? ('?category_id=' + item.id) : ''
+				this.jump('/service/list' + q)
+			},
+			loadServiceIcons() {
+				var TOP_EMOJI = ['🧰', '🧺', '🪣', '🏠', '🪠', '❄️', '🔌', '🧹']
+				var NAME_EMOJI = [
+					[/空调/, '❄️'], [/洗衣/, '🫧'], [/冰箱/, '🧊'], [/热水/, '🚿'], [/油烟/, '🍳'],
+					[/燃气|灶/, '🔥'], [/电视/, '📺'], [/保洁|清洁|清洗/, '🧹'], [/疏通|马桶/, '🚽'],
+					[/打孔/, '🛠️'], [/安装/, '🧰'], [/维修/, '🔧'], [/防水|补漏/, '🛡️'], [/门/, '🚪']
+				]
+				var isUrl = function(s) {
+					return !!(s && (/^https?:\/\//.test(s) || String(s).indexOf('/') === 0))
+				}
+				var mapOne = function(c, idx) {
+					var emoji = TOP_EMOJI[idx % TOP_EMOJI.length]
+					var name = (c && c.name) || ''
+					for (var i = 0; i < NAME_EMOJI.length; i++) {
+						if (NAME_EMOJI[i][0].test(name)) {
+							emoji = NAME_EMOJI[i][1]
+							break
+						}
+					}
+					return {
+						id: c.id,
+						name: name,
+						image: (c.icon && isUrl(c.icon)) ? c.icon : '',
+						emoji: emoji
+					}
+				}
+				this.$get('index.php?ctl=Service_Catalog&met=categories&typ=json', {})
+					.then((res) => {
+						var tree = (res && res.data && res.data.tree) || []
+						var tops = tree
+						if (!tops.length) {
+							var flat = (res && res.data && res.data.items) || []
+							tops = flat.filter(function(c) {
+								return !c.parent_id || Number(c.parent_id) === 0
+							})
+						}
+						var mapped = tops.slice(0, 5).map(mapOne)
+						if (!mapped.length) {
+							this.serviceIconList = [{ id: 0, name: '到家服务', image: '', emoji: '🧰' }]
+						} else {
+							this.serviceIconList = mapped
+						}
+					})
+					.catch(() => {
+						this.serviceIconList = [{ id: 0, name: '到家服务', image: '', emoji: '🧰' }]
+					})
+			},
 			getList() {
 				var that = this
 				this.getNotice()
 				this.getIndex(1)
+				this.loadServiceIcons()
 				
 				/* uni.getStorage({
 					key: that.$md5("indexRes" + that.subsite_id),
@@ -823,6 +898,7 @@
 			this.current = 0
 		},
 		onPullDownRefresh() {
+		  this.loadServiceIcons()
 		  this.getIndex(1).then(res => {
 				
 		    }).catch(err => {
@@ -834,6 +910,30 @@
 		onLoad(e) {
 			var that = this
 			this.mainColor = this.$mainColor
+			// 物业渠道：支持 query.channel_code 与小程序码 scene=c_{code}；入口 A 带 mobile 则静默登录+bind
+			try {
+				const code = captureChannelFromOptions(e || {})
+				if (code) {
+					this.channel_code = code
+				}
+				// 安全猫五参包走旧第三方登录；勿与物业静默入口并行
+				var isAqmaoPack = !!(e && e.channel_code && e.mobile && e.points && e.sign && e.timestamp)
+				if (!isAqmaoPack && shouldSilentJump()) {
+					var thatVue = this
+					bootstrapPropertyEntry(
+						function(url, data) {
+							return thatVue.$post(url, data || {})
+						},
+						function(user) {
+							if (user) thatVue.$login(user)
+						},
+						!!(thatVue.$state && thatVue.$state.hasLogin),
+						function(msg) {
+							if (msg) thatVue.toast ? thatVue.toast(msg) : uni.showToast({ title: String(msg).slice(0, 40), icon: 'none' })
+						}
+					)
+				}
+			} catch (err) {}
 			// #ifndef APP-PLUS
 			/* setTimeout(() => {
 				if (this.systemInfo.name) {
@@ -1099,12 +1199,25 @@
 					}
 				}
 
+				.shopEntry {
+					display: flex;
+					flex-direction: column;
+					align-items: center;
+					margin: 0 18upx 0 0;
+					color: #fff;
+					font-size: 18upx;
+					line-height: 22upx;
+				}
+
 				.center2 {
-					width: 530upx;
+					/* 家乡模块：顶部加了分类/发现入口，搜索框改为自适应宽度 */
+					width: auto;
+					min-width: 0;
 				}
 
 				.center3 {
-					width: 500upx;
+					width: auto;
+					min-width: 0;
 				}
 
 				.right {
@@ -1195,7 +1308,23 @@
 					border-radius: 50%;
 					background-color:#EDF7F4;
 				}
+
+				.svc-emoji {
+					display: flex;
+					align-items: center;
+					justify-content: center;
+					height: 120upx;
+					width: 120upx;
+					border-radius: 50%;
+					background-color: #EDF7F4;
+					font-size: 52upx;
+					line-height: 1;
+				}
 			}
+		}
+
+		.serviceIconRow {
+			padding-bottom: 16upx;
 		}
 
 		.iconBoxOut {

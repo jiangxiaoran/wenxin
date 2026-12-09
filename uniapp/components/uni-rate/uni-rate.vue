@@ -37,7 +37,7 @@
 			activeColor: {
 				// 星星选中状态颜色
 				type: String,
-				default: "#E50F41"
+				default: "#2EA353"
 			},
 			size: {
 				// 星星的大小

@@ -1,0 +1,154 @@
+/**
+ * 家乡模块前端公共方法（主包）。
+ * 接口：shop/controllers/Hometown/*Ctl.php，统一返回 {status:200|250, msg, data}
+ */
+import http from '@/public/http.js'
+
+const API = 'index.php?typ=json&ctl=Hometown_'
+const HOME_KEY = 'hx_home_region_id'
+
+/** GET 接口；status!=200 时 reject {msg, code} */
+export function hxGet(path, data) {
+	return http.get(API + path, Object.assign({}, data || {})).then(res => {
+		if (res && res.status == 200) {
+			return res.data
+		}
+		const err = { msg: (res && res.msg) || '加载失败，请稍后重试', code: res && res.data && res.data.error_code }
+		return Promise.reject(err)
+	})
+}
+
+export function hxPost(path, data) {
+	return http.post(API + path, Object.assign({}, data || {})).then(res => {
+		if (res && res.status == 200) {
+			return res.data
+		}
+		return Promise.reject({ msg: (res && res.msg) || '操作失败', code: res && res.data && res.data.error_code })
+	})
+}
+
+/** 未登录用户的「我的家乡」存在本地 */
+export function localHome() {
+	return parseInt(uni.getStorageSync(HOME_KEY) || 0) || 0
+}
+
+export function saveLocalHome(regionId) {
+	uni.setStorageSync(HOME_KEY, parseInt(regionId) || 0)
+}
+
+const TAB_PAGES = ['/pages/index/hometown', '/pages/index/index', '/pages/goods/car', '/pages/user/user']
+
+/** 打开站内页面（自动区分 tabBar 页） */
+export function openPage(url) {
+	if (!url) return
+	const path = String(url).split('?')[0]
+	if (TAB_PAGES.indexOf(path) > -1) {
+		uni.reLaunch({ url })
+	} else {
+		uni.navigateTo({
+			url,
+			fail: () => uni.redirectTo({ url })
+		})
+	}
+}
+
+export function regionUrl(id) {
+	return '/pages/hometown/region?region_id=' + id
+}
+
+export function contentUrl(id, crumb) {
+	return '/pages/hometown/content?id=' + id + (crumb ? '&crumb=' + encodeURIComponent(crumb) : '')
+}
+
+export function listUrl(regionId, column, title) {
+	return '/pages/hometown/list?region_id=' + regionId + '&column=' + column + (title ? '&title=' + encodeURIComponent(title) : '')
+}
+
+/**
+ * 按后台配置的跳转类型打开：PAGE 站内页 / MALL 商城商品或页面 / MINIAPP 其他小程序 / H5 网页 / TEL 拨号
+ * @param vm 当前页面实例（用于登录判断、toast）
+ */
+export function openLink(vm, type, value, needLogin) {
+	value = value || ''
+	if (needLogin && vm && vm.$state && !vm.$state.hasLogin) {
+		uni.navigateTo({ url: '/pages/index/login?type=1' })
+		return
+	}
+	switch (type) {
+		case 'PAGE':
+			openPage(value)
+			break
+		case 'MALL':
+			if (/^\d+$/.test(value)) {
+				openPage('/pages/goods/detail?product_id=' + value)
+			} else {
+				openPage(value.indexOf('/pages') === 0 ? value : '/pages' + value)
+			}
+			break
+		case 'MINIAPP': {
+			const parts = value.split('|')
+			// #ifdef MP-WEIXIN
+			uni.navigateToMiniProgram({ appId: parts[0], path: parts[1] || '' })
+			// #endif
+			// #ifndef MP-WEIXIN
+			uni.showToast({ title: '请在微信小程序中打开', icon: 'none' })
+			// #endif
+			break
+		}
+		case 'H5':
+			if (!/^https:\/\//.test(value)) {
+				uni.showToast({ title: '链接无效', icon: 'none' })
+				break
+			}
+			// #ifdef H5
+			window.location.href = value
+			// #endif
+			// #ifndef H5
+			// 与商城 goIcon 一致：url 页直接读取原始参数
+			openPage('/pages/index/url?url=' + value)
+			// #endif
+			break
+		case 'TEL':
+			if (value) uni.makePhoneCall({ phoneNumber: value })
+			break
+		default:
+			break
+	}
+}
+
+/** 面包屑点击：县及以上没有首页，进入区域选择；镇/村进入区域首页 */
+export function openCrumb(item) {
+	if (!item) return
+	if (item.region_id > 0) {
+		openPage(regionUrl(item.region_id))
+	} else {
+		openPage('/pages/hometown/picker')
+	}
+}
+
+/** 频道（P0 只开放「我的家乡」） */
+export function openChannel(ch) {
+	if (!ch || ch.code === 'HOME') return
+	if (!ch.open) {
+		uni.showToast({ title: ch.name + '即将开放', icon: 'none' })
+	}
+}
+
+export function toast(msg) {
+	uni.showToast({ title: String(msg || '').slice(0, 40) || '加载失败', icon: 'none' })
+}
+
+export default {
+	hxGet,
+	hxPost,
+	localHome,
+	saveLocalHome,
+	openPage,
+	openLink,
+	openCrumb,
+	openChannel,
+	regionUrl,
+	contentUrl,
+	listUrl,
+	toast
+}

@@ -991,7 +991,7 @@
 						position: absolute;
 						width: 130upx;
 						height: 40upx;
-						background: linear-gradient(270deg, rgba(255, 87, 154, 1) 0%, rgba(229, 15, 65, 1) 100%);
+						background: linear-gradient(270deg, $lightColor 0%, $mainColor 100%);
 						border-radius: 10upx 0 10upx 0;
 						color: #fff;
 						line-height: 40upx;
@@ -1278,7 +1278,7 @@
 							background:linear-gradient(270deg,rgba(193,172,255,1) 0%,rgba(164,112,255,1) 100%);
 						}
 						.tip7{
-							background:linear-gradient(270deg,rgba(255,108,142,1) 0%,rgba(229,15,65,1) 100%);
+							background:linear-gradient(270deg,$lightColor 0%,$mainColor 100%);
 						}
 						.tip8{
 							background:linear-gradient(270deg,rgba(255,157,149,1) 0%,rgba(240,97,85,1) 100%);
@@ -1392,7 +1392,7 @@
 							background:linear-gradient(270deg,rgba(193,172,255,1) 0%,rgba(164,112,255,1) 100%);
 						}
 						.tip7{
-							background:linear-gradient(270deg,rgba(255,108,142,1) 0%,rgba(229,15,65,1) 100%);
+							background:linear-gradient(270deg,$lightColor 0%,$mainColor 100%);
 						}
 						.tip8{
 							background:linear-gradient(270deg,rgba(255,157,149,1) 0%,rgba(240,97,85,1) 100%);

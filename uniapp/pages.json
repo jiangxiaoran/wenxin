@@ -1,5 +1,15 @@
 {
 	"pages": [{
+			"path": "pages/index/hometown",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
+				"navigationBarTitleText": "家乡",
+				"enablePullDownRefresh": true,
+				"backgroundColor": "#F2F1EE"
+			}
+		},
+		{
 			"path": "pages/index/index",
 			"style": {
 				"enablePullDownRefresh": true,
@@ -115,59 +125,6 @@
 			"path": "pages/index/us",
 			"style": {
 				"navigationBarTitleText": "关于我们",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/activity/killIndex",
-			"style": {
-				"navigationBarTitleText": "秒杀",
-				"navigationBarTextStyle": "white",
-				"navigationBarBackgroundColor": "#C446DC",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/activity/limitIndex",
-			"style": {
-				"navigationBarTitleText": "限时折扣",
-				"navigationBarTextStyle": "white",
-				"navigationBarBackgroundColor": "#F7744F",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/activity/hotIndex",
-			"style": {
-				"navigationBarTitleText": "热销排行",
-				"navigationBarTextStyle": "white",
-				"navigationBarBackgroundColor": "#231942",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/activity/newIndex",
-			"style": {
-				"navigationBarTitleText": "每日上新",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/activity/presale",
-			"style": {
-				"navigationBarTitleText": "预售",
-				"navigationBarTextStyle": "white",
-				"navigationBarBackgroundColor": "#CF14F3",
 				"app-plus": {
 					"titleNView": false
 				}
@@ -345,7 +302,7 @@
 			"path": "pages/goods/car",
 			"style": {
 				"navigationBarTitleText": "购物车",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false,
@@ -422,7 +379,7 @@
 			"path": "pages/order/orderList",
 			"style": {
 				"navigationBarTitleText": "我的订单",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false
@@ -442,7 +399,7 @@
 			"path": "pages/order/return",
 			"style": {
 				"navigationBarTitleText": "退换/售后",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false
@@ -453,7 +410,7 @@
 			"path": "pages/order/returnDetail",
 			"style": {
 				"navigationBarTitleText": "退款详情",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false
@@ -491,7 +448,7 @@
 			"path": "pages/order/orderDetail",
 			"style": {
 				"navigationBarTitleText": "订单详情",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false
@@ -502,7 +459,7 @@
 			"path": "pages/order/invoiceApply",
 			"style": {
 				"navigationBarTitleText": "开具发票",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false
@@ -512,7 +469,7 @@
 		{
 			"path": "pages/order/orderConfirm",
 			"style": {
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"navigationBarTitleText": "确认订单",
 				"app-plus": {
@@ -535,7 +492,7 @@
 			"path": "pages/order/orderFinish",
 			"style": {
 				"navigationBarTitleText": "成功",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false
@@ -546,48 +503,8 @@
 			"path": "pages/order/virtualList",
 			"style": {
 				"navigationBarTitleText": "虚拟订单",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/together/together",
-			"style": {
-				"navigationBarTitleText": "拼团活动",
-				"navigationBarTextStyle": "white",
-				"navigationBarBackgroundColor": "#E50F41",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/together/being",
-			"style": {
-				"navigationBarTitleText": "",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/together/explain",
-			"style": {
-				"navigationBarTitleText": "拼团规则",
-				"app-plus": {
-					"titleNView": false
-				}
-			}
-		},
-		{
-			"path": "pages/together/myself",
-			"style": {
-				"navigationBarTitleText": "我的拼团",
-				"navigationBarTextStyle": "white",
-				"navigationBarBackgroundColor": "#E50F41",
 				"app-plus": {
 					"titleNView": false
 				}
@@ -597,7 +514,7 @@
 			"path": "pages/user/user",
 			"style": {
 				"navigationBarTitleText": "个人中心",
-				"navigationBarBackgroundColor": "#E50F41",
+				"navigationBarBackgroundColor": "#2EA353",
 				"navigationBarTextStyle": "white",
 				"app-plus": {
 					"titleNView": false
@@ -790,6 +707,86 @@
 	],
 	"subPackages": [
 		{
+			// 家乡模块分包（Tab 页 pages/index/hometown 在主包）
+			"root": "pages/hometown",
+			"pages": [
+				{
+					"path": "region",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "家乡",
+						"backgroundColor": "#F2F1EE",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
+					"path": "content",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "详情",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "list",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "列表",
+						"backgroundColor": "#F2F1EE",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
+					"path": "record",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "村史村志",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "chronicle",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "大事记",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "search",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "搜索结果",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "picker",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "选择家乡",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "soon",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "建设中",
+						"backgroundColor": "#F2F1EE"
+					}
+				}
+			]
+		},
+		{
 			"root": "pages/store",
 			"pages": [{
 				"path": "store",
@@ -870,7 +867,7 @@
 					"path": "detail",
 					"style": {
 						"navigationBarTitleText": "砍价免费拿",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"navigationBarTextStyle": "white",
 						"app-plus": {
 							"titleNView": false
@@ -1251,7 +1248,7 @@
 					"path": "seller",
 					"style": {
 						"navigationBarTitleText": "商家中心",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"navigationBarTextStyle": "white",
 						"app-plus": {
 							"titleNView": false
@@ -1262,7 +1259,7 @@
 					"path": "goods",
 					"style": {
 						"navigationBarTitleText": "商品管理",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"navigationBarTextStyle": "white",
 						"app-plus": {
 							"titleNView": false
@@ -1273,7 +1270,7 @@
 					"path": "order",
 					"style": {
 						"navigationBarTitleText": "订单管理",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"navigationBarTextStyle": "white",
 						"app-plus": {
 							"titleNView": false
@@ -1365,7 +1362,7 @@
 					"path": "orderReturn",
 					"style": {
 						"navigationBarTitleText": "退款详情",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"navigationBarTextStyle": "white",
 						"app-plus": {
 							"titleNView": false
@@ -1440,7 +1437,7 @@
 					"style": {
 						"navigationBarTitleText": "订单详情",
 						"navigationBarTextStyle": "white",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"app-plus": {
 							"titleNView": false
 						}
@@ -1564,7 +1561,7 @@
 					"style": {
 						"navigationBarTitleText": "订单",
 						"navigationBarTextStyle": "white",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"app-plus": {
 							"titleNView": false
 						}
@@ -1575,13 +1572,151 @@
 					"style": {
 						"navigationBarTitleText": "订单",
 						"navigationBarTextStyle": "white",
-						"navigationBarBackgroundColor": "#E50F41",
+						"navigationBarBackgroundColor": "#2EA353",
 						"app-plus": {
 							"titleNView": false
 						}
 					}
 				}
 			]
+		},
+		{
+			"root": "pages/activity",
+			"pages": [{
+				"path": "killIndex",
+				"style": {
+					"navigationBarTitleText": "秒杀",
+					"navigationBarTextStyle": "white",
+					"navigationBarBackgroundColor": "#C446DC",
+					"app-plus": { "titleNView": false }
+				}
+			}, {
+				"path": "limitIndex",
+				"style": {
+					"navigationBarTitleText": "限时折扣",
+					"navigationBarTextStyle": "white",
+					"navigationBarBackgroundColor": "#F7744F",
+					"app-plus": { "titleNView": false }
+				}
+			}, {
+				"path": "hotIndex",
+				"style": {
+					"navigationBarTitleText": "热销排行",
+					"navigationBarTextStyle": "white",
+					"navigationBarBackgroundColor": "#231942",
+					"app-plus": { "titleNView": false }
+				}
+			}, {
+				"path": "newIndex",
+				"style": {
+					"navigationBarTitleText": "每日上新",
+					"app-plus": { "titleNView": false }
+				}
+			}, {
+				"path": "presale",
+				"style": {
+					"navigationBarTitleText": "预售",
+					"navigationBarTextStyle": "white",
+					"navigationBarBackgroundColor": "#CF14F3",
+					"app-plus": { "titleNView": false }
+				}
+			}]
+		},
+		{
+			"root": "pages/together",
+			"pages": [{
+				"path": "together",
+				"style": {
+					"navigationBarTitleText": "拼团活动",
+					"navigationBarTextStyle": "white",
+					"navigationBarBackgroundColor": "#2EA353",
+					"app-plus": { "titleNView": false }
+				}
+			}, {
+				"path": "being",
+				"style": {
+					"navigationBarTitleText": "",
+					"app-plus": { "titleNView": false }
+				}
+			}, {
+				"path": "explain",
+				"style": {
+					"navigationBarTitleText": "拼团规则",
+					"app-plus": { "titleNView": false }
+				}
+			}, {
+				"path": "myself",
+				"style": {
+					"navigationBarTitleText": "我的拼团",
+					"navigationBarTextStyle": "white",
+					"navigationBarBackgroundColor": "#2EA353",
+					"app-plus": { "titleNView": false }
+				}
+			}]
+		},
+		{
+			"root": "pages/service",
+			"pages": [{
+				"path": "list",
+				"style": {
+					"navigationBarTitleText": "到家服务",
+					"navigationBarBackgroundColor": "#FFF5E7",
+					"navigationBarTextStyle": "black"
+				}
+			}, {
+				"path": "detail",
+				"style": {
+					"navigationBarTitleText": "服务详情",
+					"navigationBarBackgroundColor": "#FFFFFF",
+					"navigationBarTextStyle": "black"
+				}
+			}, {
+				"path": "orders",
+				"style": {
+					"navigationBarTitleText": "服务订单",
+					"navigationBarBackgroundColor": "#FFFFFF",
+					"navigationBarTextStyle": "black"
+				}
+			}, {
+				"path": "orderDetail",
+				"style": {
+					"navigationBarTitleText": "订单详情",
+					"navigationBarBackgroundColor": "#FFFFFF",
+					"navigationBarTextStyle": "black"
+				}
+			}]
+		},
+		{
+			"root": "pages/technician",
+			"pages": [{
+				"path": "index",
+				"style": {
+					"navigationBarTitleText": "技师工作台",
+					"navigationBarBackgroundColor": "#E8FAF4",
+					"navigationBarTextStyle": "black"
+				}
+			}, {
+				"path": "order",
+				"style": {
+					"navigationBarTitleText": "履约订单",
+					"navigationBarBackgroundColor": "#FFFFFF",
+					"navigationBarTextStyle": "black"
+				}
+			}, {
+				"path": "settings",
+				"style": {
+					"navigationBarTitleText": "接单设置",
+					"navigationBarBackgroundColor": "#FFFFFF",
+					"navigationBarTextStyle": "black"
+				}
+			}, {
+				"path": "wallet",
+				"style": {
+					"navigationBarTitleText": "技师钱包",
+					"navigationBarBackgroundColor": "#FFFFFF",
+					"navigationBarTextStyle": "black"
+				}
+			}]
 		},
 		{
 			"root": "pages/video",
@@ -1632,6 +1767,12 @@
 			]
 		}
 	],
+	"preloadRule": {
+		"pages/index/hometown": {
+			"network": "all",
+			"packages": ["pages/hometown"]
+		}
+	},
 	"globalStyle": {
 		"navigationStyle": "default",
 		"navigationBarTextStyle": "black",
@@ -1641,39 +1782,31 @@
 	},
 	"tabBar": {
 		"color": "#333333",
-		"selectedColor": "#E50F41",
+		"selectedColor": "#2EA353",
 		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
 		"list": [{
+				"pagePath": "pages/index/hometown",
+				"iconPath": "static/icon/tab_hometown.png",
+				"selectedIconPath": "static/icon/tab_hometown_select.png",
+				"text": "家乡"
+			},
+			{
 				"pagePath": "pages/index/index",
 				"iconPath": "static/icon/tab_home.png",
-				"selectedIconPath": "static/icon/tab_home_select.png",
-				"text": "首页"
+				"selectedIconPath": "static/icon/tab_home_select_green.png",
+				"text": "商城"
 			},
-			{
-				"pagePath": "pages/goods/cate",
-				"iconPath": "static/icon/tab_cate.png",
-				"selectedIconPath": "static/icon/tab_cate_select.png",
-				"text": "分类"
-			},
-			//#ifndef MP-WEIXIN
-			{
-				"pagePath": "pages/find/find",
-				"iconPath": "static/icon/tab_find.png",
-				"selectedIconPath": "static/icon/tab_find_select.png",
-				"text": "发现"
-			},
-			//#endif
 			{
 				"pagePath": "pages/goods/car",
 				"iconPath": "static/icon/tab_car.png",
-				"selectedIconPath": "static/icon/tab_car_select.png",
+				"selectedIconPath": "static/icon/tab_car_select_green.png",
 				"text": "购物车"
 			},
 			{
 				"pagePath": "pages/user/user",
 				"iconPath": "static/icon/tab_my.png",
-				"selectedIconPath": "static/icon/tab_my_select.png",
+				"selectedIconPath": "static/icon/tab_my_select_green.png",
 				"text": "我的"
 			}
 		]

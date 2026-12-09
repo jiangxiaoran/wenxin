@@ -69,7 +69,7 @@
 					<uni-countdown @timeup="timeup" color="#FFFFFF" background-color="#FF5B3D" :day="day" :hour="hour" :minute="minute" :second="second" :show-day="day>0?true:false" splitor-color="#FF5B3D" v-if="activity_type==1103"/>
 					<uni-countdown @timeup="timeup" color="#FFFFFF" background-color="#FFC300" :day="day" :hour="hour" :minute="minute" :second="second" :show-day="day>0?true:false" splitor-color="#FFC300" v-if="activity_type==1109"/>
 					<uni-countdown @timeup="timeup" color="#FFFFFF" background-color="#C544D7" :day="day" :hour="hour" :minute="minute" :second="second" :show-day="day>0?true:false" splitor-color="#C544D7" v-if="activity_type==1122||activity_type==1142"/>
-					<uni-countdown @timeup="timeup" color="#FFFFFF" background-color="#E50F41" :day="day" :hour="hour" :minute="minute" :second="second" :show-day="day>0?true:false" splitor-color="#E50F41" v-if="activity_type==1101||activity_type==1102||activity_type==1107||activity_type==1123||activity_type==1124"/>
+					<uni-countdown @timeup="timeup" color="#FFFFFF" background-color="#2EA353" :day="day" :hour="hour" :minute="minute" :second="second" :show-day="day>0?true:false" splitor-color="#2EA353" v-if="activity_type==1101||activity_type==1102||activity_type==1107||activity_type==1123||activity_type==1124"/>
 				</view>
 			</view>
 		</view>
@@ -604,7 +604,7 @@
 								left: '30rpx',
 								top: '678rpx',
 								fontSize: '40rpx',
-								color: '#E50F41'
+								color: '#2EA353'
 							}
 						},
 						{
@@ -1358,7 +1358,7 @@
 						width: 130upx;
 						height: 50upx;
 						line-height: 50upx;
-						background-color: #E50F41;
+						background-color: $mainColor;
 						color: #FFFFFF;
 						text-align: center;
 						border-radius: 25upx;
@@ -1832,7 +1832,7 @@
 					display: flex;
 					align-items: center;
 					width: 70%;
-					background:linear-gradient(270deg,#E50F41 0%,#FF7495 100%);
+					background:linear-gradient(270deg,$mainColor 0%,$lightColor 100%);
 					.text{
 						width:88upx;
 						height:88upx;
@@ -1893,7 +1893,7 @@
 					padding: 15upx 0 0 0;
 					background-color: #ffb5c7;
 					text-align: center;
-					color: #E50F41;
+					color: $mainColor;
 					font-size: 24upx;
 					width: 30%;
 					.uni-countdown{
@@ -2190,7 +2190,7 @@
 
 				text {
 					.label {
-						color: #E50F41;
+						color: $mainColor;
 						background-color: #FFE9E9;
 						width: 54upx;
 						
@@ -2403,7 +2403,7 @@
 								text-align: center;
 								line-height: 34upx;
 								text{
-									color: #E50F41;
+									color: $mainColor;
 								}
 							}
 

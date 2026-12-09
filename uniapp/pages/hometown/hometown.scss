@@ -1,0 +1,206 @@
+/* 家乡分包页面公共样式（变量来自 uni.scss） */
+.hx-page {
+	min-height: 100vh;
+	background: $hx-page-bg;
+	font-size: $hx-fs-body;
+	color: $hx-text-1;
+}
+
+.hx-state {
+	padding: 200rpx 0;
+	text-align: center;
+}
+
+.hx-state-text {
+	display: block;
+	color: $hx-text-2;
+	margin-bottom: 30rpx;
+}
+
+.hx-btn-line {
+	display: inline-block;
+	padding: 0 48rpx;
+	height: 72rpx;
+	line-height: 72rpx;
+	border-radius: 36rpx;
+	border: 2rpx solid $mainColor;
+	color: $mainColor;
+}
+
+.hx-body {
+	padding: 20rpx $hx-gap 60rpx;
+}
+
+.hx-card {
+	margin-bottom: 20rpx;
+	padding: $hx-card-pad;
+	border-radius: $hx-radius;
+	background: $hx-card-bg;
+	box-shadow: $hx-shadow;
+}
+
+.hx-beige {
+	background: $hx-culture-bg;
+}
+
+.hx-sec-title {
+	position: relative;
+	padding-left: 20rpx;
+	margin-bottom: 18rpx;
+	font-size: $hx-fs-h2;
+	font-weight: bold;
+	color: $hx-text-1;
+
+	&::before {
+		content: '';
+		position: absolute;
+		left: 0;
+		top: 50%;
+		width: 8rpx;
+		height: 32rpx;
+		margin-top: -16rpx;
+		border-radius: 4rpx;
+		background: linear-gradient(180deg, $hx-nav-start, $hx-green-text);
+	}
+}
+
+.hx-text {
+	display: block;
+	font-size: $hx-fs-body;
+	line-height: 1.8;
+	color: #333;
+	text-align: justify;
+}
+
+.hx-rich {
+	display: block;
+	margin-top: 12rpx;
+	font-size: $hx-fs-body;
+	line-height: 1.8;
+	color: #333;
+}
+
+.hx-caption {
+	display: block;
+	margin: 6rpx 0 14rpx;
+	font-size: $hx-fs-caption;
+	color: $hx-text-2;
+}
+
+.hx-tag {
+	display: inline-block;
+	height: 40rpx;
+	line-height: 40rpx;
+	padding: 0 14rpx;
+	margin-right: 10rpx;
+	border-radius: 6rpx;
+	font-size: $hx-fs-caption;
+	color: $hx-green-text;
+	background: $hx-green-tag-bg;
+
+	&.gray {
+		color: $hx-text-2;
+		background: #EFEFEF;
+	}
+}
+
+.hx-hscroll {
+	width: 100%;
+	white-space: nowrap;
+}
+
+.hx-grid2 {
+	display: flex;
+	flex-wrap: wrap;
+	justify-content: space-between;
+}
+
+.hx-timeline {
+	position: relative;
+	padding-left: 36rpx;
+
+	&::before {
+		content: '';
+		position: absolute;
+		left: 6rpx;
+		top: 18rpx;
+		bottom: 18rpx;
+		width: 4rpx;
+		background: $hx-green-dark;
+		opacity: .6;
+	}
+
+	&.detail .hx-tl-node {
+		padding: 16rpx 0 20rpx;
+	}
+}
+
+.hx-tl-node {
+	position: relative;
+	padding: 10rpx 0;
+}
+
+.hx-tl-dot {
+	position: absolute;
+	left: -38rpx;
+	top: 24rpx;
+	width: 16rpx;
+	height: 16rpx;
+	border-radius: 50%;
+	background: $hx-green-dark;
+}
+
+.hx-tl-title {
+	display: block;
+	font-size: $hx-fs-body;
+	font-weight: bold;
+	color: $hx-text-1;
+}
+
+.hx-tl-text {
+	display: block;
+	margin: 6rpx 0 10rpx;
+	font-size: $hx-fs-caption;
+	line-height: 1.6;
+	color: $hx-text-2;
+}
+
+.hx-tip {
+	display: flex;
+	align-items: flex-start;
+	padding: 20rpx 24rpx;
+	margin-bottom: 20rpx;
+	border-radius: 16rpx;
+	background: $hx-culture-bg;
+	font-size: $hx-fs-caption;
+	color: #8A7A5C;
+	line-height: 1.6;
+
+	text {
+		margin-left: 10rpx;
+	}
+}
+
+.hx-main-btn {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	height: 88rpx;
+	margin: 30rpx 0 10rpx;
+	border-radius: 44rpx;
+	background: $mainColor;
+	color: #fff;
+	font-size: $hx-fs-h3;
+	font-weight: bold;
+
+	text {
+		margin-left: 10rpx;
+	}
+}
+
+.hx-empty {
+	padding: 120rpx 0;
+	text-align: center;
+	color: $hx-text-3;
+	font-size: $hx-fs-caption;
+}

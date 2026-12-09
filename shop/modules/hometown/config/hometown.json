@@ -1,0 +1,11 @@
+{
+  "_comment": "家乡模块运行参数。不放任何密钥：AI Key、身份证 HMAC 密钥等放 hometown.local.json（不入库、不入仓库）。",
+  "default_region_code": "370783001000",
+  "page_cache_ttl": 300,
+  "content_cache_ttl": 120,
+  "search_group_limit": 5,
+  "search_rate_per_minute": 60,
+  "view_flush_every": 10,
+  "max_follow_regions": 5,
+  "image_list_size": 400
+}

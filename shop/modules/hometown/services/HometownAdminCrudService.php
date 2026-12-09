@@ -1,0 +1,1108 @@
+<?php
+if (!defined('ROOT_PATH'))
+{
+    exit('No Permission');
+}
+
+/**
+ * 后台通用增删改查（元数据见 HometownAdminSchema）。
+ * 所有写操作：字段白名单 + 类型校验 → 区域数据权限 → 事务写入 → hx_admin_log 留痕 → 缓存换代。
+ */
+class HometownAdminCrudService
+{
+    // ======================================================================
+    // 元数据与选项
+    // ======================================================================
+
+    public static function meta($entity, $adminId)
+    {
+        $def = HometownAdminSchema::get($entity);
+        $platform = HometownAuth::isPlatform($adminId);
+        $regionOpts = self::regionOptions($adminId);
+        $fields = array();
+        foreach ($def['fields'] as $f)
+        {
+            if ($f['type'] === 'region')
+            {
+                $f['options'] = self::filterRegionOptions($regionOpts, isset($f['levels']) ? $f['levels'] : null);
+                if (!$platform)
+                {
+                    unset($f['empty']); // 非平台不能选「全局默认」
+                }
+            }
+            elseif ($f['type'] === 'column')
+            {
+                $f['options'] = self::columnOptions();
+            }
+            elseif ($f['type'] === 'tags')
+            {
+                $f['options'] = self::tagOptions($f['tag_scope']);
+            }
+            elseif ($f['type'] === 'items')
+            {
+                $f['item_types'] = HometownConstants::itemTypes();
+            }
+            $fields[] = $f;
+        }
+        $filters = isset($def['filters']) ? $def['filters'] : array();
+        foreach ($filters as &$flt)
+        {
+            if ($flt['type'] === 'column')
+            {
+                $flt['type'] = 'select';
+                $flt['options'] = self::columnOptions();
+            }
+        }
+        unset($flt);
+        return array(
+            'entity'        => $entity,
+            'title'         => $def['title'],
+            'scope'         => $def['scope'],
+            'delete'        => $def['delete'],
+            'tips'          => isset($def['tips']) ? $def['tips'] : array(),
+            'columns'       => $def['columns'],
+            'filters'       => $filters,
+            'fields'        => $fields,
+            'dialog'        => isset($def['dialog']) ? $def['dialog'] : array(560, 480),
+            'region_filter' => $def['scope'] === 'region' || $def['scope'] === 'self' || $entity === 'admin',
+            'regions'       => $regionOpts,
+            'is_platform'   => $platform,
+            'readonly'      => !empty($def['readonly']) || ($def['scope'] === 'platform' && !$platform),
+        );
+    }
+
+    /** 当前管理员可管理的区域（含镇村层级缩进） */
+    public static function regionOptions($adminId)
+    {
+        $rows = HometownDb::fetchAll(
+            'SELECT `id`,`name`,`level`,`parent_id`,`status` FROM `hx_region` WHERE `deleted_at` IS NULL AND '
+            . HometownAuth::sqlFilter($adminId, '`id`') . ' ORDER BY `level` ASC, `sort_order` ASC, `id` ASC'
+        );
+        $towns = array();
+        $villages = array();
+        foreach ($rows as $r)
+        {
+            $o = array('id' => intval($r['id']), 'name' => $r['name'], 'level' => intval($r['level']), 'parent_id' => intval($r['parent_id']), 'status' => $r['status']);
+            if ($o['level'] === HometownConstants::LEVEL_TOWN)
+            {
+                $towns[] = $o;
+            }
+            else
+            {
+                $villages[] = $o;
+            }
+        }
+        $out = array();
+        $placed = array();
+        foreach ($towns as $t)
+        {
+            $t['label'] = $t['name'];
+            $out[] = $t;
+            foreach ($villages as $v)
+            {
+                if ($v['parent_id'] === $t['id'])
+                {
+                    $v['label'] = '　└ ' . $v['name'];
+                    $out[] = $v;
+                    $placed[$v['id']] = 1;
+                }
+            }
+        }
+        foreach ($villages as $v)
+        {
+            if (!isset($placed[$v['id']]))
+            {
+                $v['label'] = $v['name'];
+                $out[] = $v;
+            }
+        }
+        return $out;
+    }
+
+    private static function filterRegionOptions($opts, $levels)
+    {
+        if (!$levels)
+        {
+            return $opts;
+        }
+        $out = array();
+        foreach ($opts as $o)
+        {
+            if (in_array($o['level'], $levels, true))
+            {
+                $o['label'] = $o['name'];
+                $out[] = $o;
+            }
+        }
+        return $out;
+    }
+
+    public static function columnOptions()
+    {
+        $out = array();
+        foreach (HometownDb::fetchAll("SELECT `id`,`code`,`name`,`template` FROM `hx_column` WHERE `status`='ENABLED' ORDER BY `sort_order` ASC, `id` ASC") as $r)
+        {
+            $out[strval($r['id'])] = $r['name'] . '（' . $r['code'] . '）';
+        }
+        return $out;
+    }
+
+    public static function tagOptions($scope)
+    {
+        $out = array();
+        foreach (HometownRegionService::tagMap($scope) as $t)
+        {
+            $out[strval($t['id'])] = $t['name'];
+        }
+        return $out;
+    }
+
+    // ======================================================================
+    // 列表 / 详情
+    // ======================================================================
+
+    public static function listRows($entity, $adminId, $params, $page, $rows)
+    {
+        $def = HometownAdminSchema::get($entity);
+        $t = HometownDb::ident($def['table']);
+        $where = array('1=1');
+        if (self::hasSoftDelete($def))
+        {
+            $where[] = '`deleted_at` IS NULL';
+        }
+        // 区域数据权限
+        if ($def['scope'] === 'self')
+        {
+            $where[] = HometownAuth::sqlFilter($adminId, '`id`');
+        }
+        elseif ($def['scope'] === 'region')
+        {
+            $f = HometownAuth::sqlFilter($adminId, '`region_id`');
+            if (!empty($def['allow_global']) && $f !== '1=1')
+            {
+                $f = '(' . $f . ' OR `region_id`=0)';
+            }
+            $where[] = $f;
+        }
+        // 区域筛选
+        $regionId = isset($params['region_id']) ? intval($params['region_id']) : 0;
+        if ($regionId > 0)
+        {
+            if ($def['scope'] === 'self')
+            {
+                $where[] = '(`id`=' . $regionId . ' OR `parent_id`=' . $regionId . ')';
+            }
+            else
+            {
+                $where[] = '`region_id`=' . $regionId;
+            }
+        }
+        // 下拉筛选（只接受元数据声明的字段与选项）
+        if (!empty($def['filters']))
+        {
+            foreach ($def['filters'] as $flt)
+            {
+                $v = isset($params[$flt['name']]) ? trim(strval($params[$flt['name']])) : '';
+                if ($v === '')
+                {
+                    continue;
+                }
+                $where[] = HometownDb::ident($flt['name']) . '=' . HometownDb::str($v);
+            }
+        }
+        // 关键词
+        $kw = isset($params['keyword']) ? trim(strval($params['keyword'])) : '';
+        if ($kw !== '' && !empty($def['search']))
+        {
+            $likes = array();
+            foreach ($def['search'] as $col)
+            {
+                $likes[] = HometownDb::ident($col) . " LIKE '%" . HometownDb::likeEscape($kw) . "%'";
+            }
+            $where[] = '(' . implode(' OR ', $likes) . ')';
+        }
+        $w = implode(' AND ', $where);
+        $total = HometownDb::count('SELECT COUNT(*) FROM ' . $t . ' WHERE ' . $w);
+        $list = HometownDb::fetchAll(
+            'SELECT * FROM ' . $t . ' WHERE ' . $w . ' ORDER BY ' . $def['order'] . ' LIMIT ' . (($page - 1) * $rows) . ',' . $rows
+        );
+        $list = self::enrich($entity, $list);
+        return array(
+            'items'   => $list,
+            'page'    => $page,
+            'total'   => $total ? intval(ceil($total / $rows)) : 0,
+            'records' => $total,
+        );
+    }
+
+    /** 列表补充显示字段：区域名、上级名、栏目名、子项数、会员账号 */
+    private static function enrich($entity, $list)
+    {
+        if (!$list)
+        {
+            return $list;
+        }
+        $regionIds = array();
+        $columnIds = array();
+        $ids = array();
+        $userIds = array();
+        foreach ($list as $r)
+        {
+            $ids[] = $r['id'];
+            if (isset($r['region_id']))
+            {
+                $regionIds[] = $r['region_id'];
+            }
+            if (isset($r['parent_id']))
+            {
+                $regionIds[] = $r['parent_id'];
+            }
+            if (isset($r['column_id']))
+            {
+                $columnIds[] = $r['column_id'];
+            }
+            if (isset($r['user_id']))
+            {
+                $userIds[] = $r['user_id'];
+            }
+        }
+        $regionNames = array();
+        if ($regionIds)
+        {
+            foreach (HometownDb::fetchAll('SELECT `id`,`name` FROM `hx_region` WHERE `id` IN (' . HometownDb::ids($regionIds) . ')') as $x)
+            {
+                $regionNames[intval($x['id'])] = $x['name'];
+            }
+        }
+        $columnNames = array();
+        if ($columnIds)
+        {
+            foreach (HometownDb::fetchAll('SELECT `id`,`name` FROM `hx_column` WHERE `id` IN (' . HometownDb::ids($columnIds) . ')') as $x)
+            {
+                $columnNames[intval($x['id'])] = $x['name'];
+            }
+        }
+        $itemCounts = array();
+        if ($entity === 'content')
+        {
+            foreach (HometownDb::fetchAll('SELECT `content_id`, COUNT(*) AS c FROM `hx_content_item` WHERE `content_id` IN (' . HometownDb::ids($ids) . ') GROUP BY `content_id`') as $x)
+            {
+                $itemCounts[intval($x['content_id'])] = intval($x['c']);
+            }
+        }
+        $accounts = array();
+        if ($entity === 'admin' && $userIds)
+        {
+            foreach (HometownDb::fetchAll('SELECT `user_id`,`user_account` FROM `account_user_base` WHERE `user_id` IN (' . HometownDb::ids($userIds) . ')') as $x)
+            {
+                $accounts[intval($x['user_id'])] = $x['user_account'];
+            }
+        }
+        foreach ($list as &$r)
+        {
+            if (isset($r['region_id']))
+            {
+                $rid = intval($r['region_id']);
+                $r['region_name'] = $rid === 0 ? '全局默认' : (isset($regionNames[$rid]) ? $regionNames[$rid] : ('#' . $rid));
+            }
+            if (isset($r['parent_id']))
+            {
+                $pid = intval($r['parent_id']);
+                $r['parent_name'] = $pid === 0 ? '-' : (isset($regionNames[$pid]) ? $regionNames[$pid] : ('#' . $pid));
+            }
+            if (isset($r['column_id']))
+            {
+                $cid = intval($r['column_id']);
+                $r['column_name'] = isset($columnNames[$cid]) ? $columnNames[$cid] : ('#' . $cid);
+            }
+            if ($entity === 'content')
+            {
+                $r['item_count'] = isset($itemCounts[intval($r['id'])]) ? $itemCounts[intval($r['id'])] : 0;
+                unset($r['body']); // 列表不下发大字段
+            }
+            if ($entity === 'admin')
+            {
+                $uid = intval($r['user_id']);
+                $r['user_account'] = isset($accounts[$uid]) ? $accounts[$uid] : '';
+            }
+            if ($entity === 'log')
+            {
+                $b = json_decode(strval($r['before_json']), true);
+                $a = json_decode(strval($r['after_json']), true);
+                $keys = array();
+                if (is_array($a))
+                {
+                    foreach ($a as $k => $v)
+                    {
+                        if ($k === 'updated_at' || $k === 'created_at')
+                        {
+                            continue;
+                        }
+                        if (!is_array($b) || !array_key_exists($k, $b) || strval(is_array($b[$k]) ? json_encode($b[$k]) : $b[$k]) !== strval(is_array($v) ? json_encode($v) : $v))
+                        {
+                            $keys[] = $k;
+                        }
+                    }
+                }
+                $r['diff'] = $keys ? implode(', ', array_slice($keys, 0, 12)) : ($a === null && is_array($b) ? '（删除）' : '-');
+                unset($r['before_json'], $r['after_json']);
+            }
+        }
+        unset($r);
+        return $list;
+    }
+
+    public static function getRow($entity, $adminId, $id)
+    {
+        $def = HometownAdminSchema::get($entity);
+        $row = self::loadRow($def, $id);
+        self::assertRowAccess($def, $adminId, $row, false);
+        if ($entity === 'content')
+        {
+            $row['items'] = HometownDb::fetchAll(
+                'SELECT `item_type`,`era_label`,`year_value`,`title`,`text`,`image`,`ref_content_id`,`sort_order` FROM `hx_content_item`'
+                . ' WHERE `content_id`=' . intval($id) . ' ORDER BY `sort_order` ASC, `id` ASC'
+            );
+            $row['can_audit'] = HometownAuth::canAudit($adminId, $row['region_id']);
+        }
+        if ($entity === 'admin')
+        {
+            $row['user_key'] = strval($row['user_id']);
+        }
+        return $row;
+    }
+
+    private static function hasSoftDelete($def)
+    {
+        return $def['delete'] === 'soft';
+    }
+
+    private static function loadRow($def, $id)
+    {
+        $id = intval($id);
+        $sql = 'SELECT * FROM ' . HometownDb::ident($def['table']) . ' WHERE `id`=' . $id;
+        if (self::hasSoftDelete($def))
+        {
+            $sql .= ' AND `deleted_at` IS NULL';
+        }
+        $row = $id > 0 ? HometownDb::fetchOne($sql) : null;
+        if (!$row)
+        {
+            throw new HometownException('记录不存在或已删除', 'NOT_FOUND', 404);
+        }
+        return $row;
+    }
+
+    /** 读/写权限校验 */
+    private static function assertRowAccess($def, $adminId, $row, $write)
+    {
+        if ($def['scope'] === 'platform')
+        {
+            if ($write)
+            {
+                HometownAuth::assertPlatform($adminId);
+            }
+            return;
+        }
+        if ($def['scope'] === 'self')
+        {
+            HometownAuth::assertRegion($adminId, $row['id']);
+            return;
+        }
+        $rid = intval($row['region_id']);
+        if ($rid === 0)
+        {
+            // 全局默认数据：都可看，只有平台可改
+            if ($write)
+            {
+                HometownAuth::assertPlatform($adminId);
+            }
+            return;
+        }
+        HometownAuth::assertRegion($adminId, $rid);
+    }
+
+    // ======================================================================
+    // 保存
+    // ======================================================================
+
+    public static function save($entity, $adminId, $input)
+    {
+        $def = HometownAdminSchema::get($entity);
+        if (!empty($def['readonly']))
+        {
+            throw new HometownException('该数据只读', 'READONLY');
+        }
+        $id = isset($input['id']) ? intval($input['id']) : 0;
+        $old = $id > 0 ? self::loadRow($def, $id) : null;
+        if ($old)
+        {
+            self::assertRowAccess($def, $adminId, $old, true);
+        }
+        elseif ($def['scope'] === 'platform')
+        {
+            HometownAuth::assertPlatform($adminId);
+        }
+
+        list($data, $virtual) = self::collect($def, $input, $old === null);
+        $now = HometownDb::now();
+
+        // 新区域ID也要在可管理范围（防止把数据挪到别的区域）
+        if ($def['scope'] === 'region' && array_key_exists('region_id', $data))
+        {
+            if (intval($data['region_id']) === 0)
+            {
+                if (empty($def['allow_global']))
+                {
+                    throw new HometownException('请选择区域', 'REGION_REQUIRED');
+                }
+                HometownAuth::assertPlatform($adminId);
+            }
+            else
+            {
+                HometownAuth::assertRegion($adminId, $data['region_id']);
+                if (!HometownRegionService::getById($data['region_id'], false))
+                {
+                    throw new HometownException('区域不存在', 'REGION_NOT_FOUND');
+                }
+            }
+        }
+
+        HometownDb::begin();
+        try
+        {
+            $hook = 'before' . ucfirst($entity);
+            if (method_exists(__CLASS__, $hook))
+            {
+                $data = self::$hook($adminId, $data, $old, $virtual);
+            }
+            $data['updated_at'] = $now;
+            if ($old)
+            {
+                HometownDb::update($def['table'], $data, '`id`=' . $id);
+            }
+            else
+            {
+                $data['created_at'] = $now;
+                $id = HometownDb::insert($def['table'], $data);
+            }
+            $hook = 'after' . ucfirst($entity);
+            if (method_exists(__CLASS__, $hook))
+            {
+                self::$hook($adminId, $id, $data, $old, $virtual);
+            }
+            $new = HometownDb::fetchOne('SELECT * FROM ' . HometownDb::ident($def['table']) . ' WHERE `id`=' . intval($id));
+            HometownAdminLogService::write(
+                $adminId, $def['module'], $old ? 'UPDATE' : 'CREATE', $id,
+                self::regionOf($def, $new), $old, $new
+            );
+            HometownDb::commit();
+        }
+        catch (Exception $e)
+        {
+            HometownDb::rollback();
+            if (strpos($e->getMessage(), 'Duplicate') !== false)
+            {
+                throw new HometownException('数据重复：已存在相同记录', 'DUPLICATE');
+            }
+            throw $e;
+        }
+        HometownCache::bump();
+        return $new;
+    }
+
+    private static function regionOf($def, $row)
+    {
+        if (!$row)
+        {
+            return 0;
+        }
+        if ($def['scope'] === 'self')
+        {
+            return intval($row['id']);
+        }
+        return isset($row['region_id']) ? intval($row['region_id']) : 0;
+    }
+
+    private static function strlenU($s)
+    {
+        return function_exists('mb_strlen') ? mb_strlen($s, 'UTF-8') : strlen($s);
+    }
+
+    /**
+     * 按字段元数据从请求中取值并校验。
+     * @return array(array 表字段数据, array 虚拟字段)
+     */
+    private static function collect($def, $input, $isCreate)
+    {
+        $data = array();
+        $virtual = array();
+        foreach ($def['fields'] as $f)
+        {
+            $name = $f['name'];
+            if (!empty($f['create_only']) && !$isCreate)
+            {
+                continue;
+            }
+            $has = array_key_exists($name, $input);
+            if (!$isCreate && !$has)
+            {
+                continue; // 编辑时只改提交了的字段（局部更新，不把未提交字段清空）
+            }
+            $raw = $has ? $input[$name] : (isset($f['default']) ? $f['default'] : null);
+            $label = $f['label'];
+            $val = null;
+
+            switch ($f['type'])
+            {
+                case 'number':
+                    $val = ($raw === null || $raw === '') ? 0 : intval($raw);
+                    break;
+
+                case 'decimal':
+                    if ($raw === null || trim(strval($raw)) === '')
+                    {
+                        $val = !empty($f['nullable']) ? null : 0;
+                    }
+                    elseif (!is_numeric($raw))
+                    {
+                        throw new HometownException($label . '必须是数字', 'INVALID_FIELD');
+                    }
+                    else
+                    {
+                        $val = strval(floatval($raw));
+                    }
+                    break;
+
+                case 'switch':
+                    $val = (intval($raw) === 1) ? 1 : 0;
+                    break;
+
+                case 'select':
+                    $val = ($raw === null) ? '' : strval($raw);
+                    if ($val !== '' && !array_key_exists($val, $f['options']))
+                    {
+                        throw new HometownException($label . '取值无效', 'INVALID_FIELD');
+                    }
+                    break;
+
+                case 'region':
+                case 'column':
+                    $val = intval($raw);
+                    if ($f['type'] === 'column' && $val > 0 && !HometownDb::fetchOne('SELECT `id` FROM `hx_column` WHERE `id`=' . $val))
+                    {
+                        throw new HometownException('栏目不存在', 'INVALID_FIELD');
+                    }
+                    if (!empty($f['required']) && $val <= 0)
+                    {
+                        throw new HometownException('请选择' . $label, 'FIELD_REQUIRED');
+                    }
+                    break;
+
+                case 'image':
+                    $val = trim(strval($raw));
+                    if (!HometownHtml::safeUrl($val) || strlen($val) > 500)
+                    {
+                        throw new HometownException($label . '地址无效', 'INVALID_FIELD');
+                    }
+                    break;
+
+                case 'rich':
+                    $val = HometownHtml::sanitize($raw);
+                    break;
+
+                case 'json':
+                    $s = trim(strval($raw));
+                    if ($s === '')
+                    {
+                        $val = null;
+                    }
+                    else
+                    {
+                        $decoded = json_decode($s, true);
+                        if (!is_array($decoded))
+                        {
+                            throw new HometownException($label . '不是有效的 JSON', 'INVALID_JSON');
+                        }
+                        $val = json_encode($decoded, JSON_UNESCAPED_UNICODE);
+                    }
+                    break;
+
+                case 'tags':
+                    $list = is_array($raw) ? $raw : (($raw === null || $raw === '') ? array() : explode(',', strval($raw)));
+                    $valid = $f['tag_scope'] ? HometownRegionService::tagMap($f['tag_scope']) : array();
+                    $ids = array();
+                    foreach ($list as $v)
+                    {
+                        $n = intval($v);
+                        if ($n > 0 && isset($valid[$n]))
+                        {
+                            $ids[] = $n;
+                        }
+                    }
+                    $val = json_encode(array_values(array_unique($ids)));
+                    break;
+
+                case 'datetime':
+                    $s = trim(strval($raw));
+                    if ($s === '')
+                    {
+                        $val = null;
+                    }
+                    else
+                    {
+                        $ts = strtotime($s);
+                        if ($ts === false)
+                        {
+                            throw new HometownException($label . '格式不正确', 'INVALID_FIELD');
+                        }
+                        $val = date('Y-m-d H:i:s', $ts);
+                    }
+                    break;
+
+                case 'color':
+                    $val = trim(strval($raw));
+                    if ($val !== '' && !preg_match('/^#[0-9A-Fa-f]{6}([0-9A-Fa-f]{2})?$/', $val))
+                    {
+                        throw new HometownException($label . '须为 #RRGGBB 色值', 'INVALID_FIELD');
+                    }
+                    break;
+
+                case 'items':
+                    $val = self::parseItems($raw);
+                    break;
+
+                case 'textarea':
+                case 'text':
+                default:
+                    $val = HometownHtml::plain($raw === null ? '' : $raw);
+                    if (!empty($f['max']) && self::strlenU($val) > intval($f['max']))
+                    {
+                        throw new HometownException($label . '不能超过 ' . intval($f['max']) . ' 个字', 'FIELD_TOO_LONG');
+                    }
+                    if ($val !== '' && !empty($f['pattern']) && !preg_match('/' . $f['pattern'] . '/', $val))
+                    {
+                        throw new HometownException(isset($f['pattern_msg']) ? $f['pattern_msg'] : ($label . '格式不正确'), 'INVALID_FIELD');
+                    }
+                    break;
+            }
+
+            if (!empty($f['required']) && ($val === null || $val === ''))
+            {
+                throw new HometownException('请填写' . $label, 'FIELD_REQUIRED');
+            }
+            if (!empty($f['virtual']))
+            {
+                // 虚拟字段只在请求中出现时才生效（避免未提交子项时被清空）
+                if ($has)
+                {
+                    $virtual[$name] = $val;
+                }
+            }
+            elseif ($has || $isCreate)
+            {
+                $data[$name] = $val;
+            }
+        }
+        return array($data, $virtual);
+    }
+
+    private static function parseItems($raw)
+    {
+        $list = is_array($raw) ? $raw : json_decode(strval($raw), true);
+        if (!is_array($list))
+        {
+            return array();
+        }
+        $types = HometownConstants::itemTypes();
+        $out = array();
+        $i = 0;
+        foreach ($list as $it)
+        {
+            if (!is_array($it))
+            {
+                continue;
+            }
+            $type = isset($it['item_type']) ? strval($it['item_type']) : '';
+            if (!isset($types[$type]))
+            {
+                continue;
+            }
+            $title = HometownHtml::plain(isset($it['title']) ? $it['title'] : '', 100);
+            $text = HometownHtml::plain(isset($it['text']) ? $it['text'] : '', 1000);
+            $image = trim(isset($it['image']) ? strval($it['image']) : '');
+            if ($title === '' && $text === '' && $image === '')
+            {
+                continue;
+            }
+            if (!HometownHtml::safeUrl($image))
+            {
+                $image = '';
+            }
+            $i++;
+            $out[] = array(
+                'item_type'      => $type,
+                'era_label'      => HometownHtml::plain(isset($it['era_label']) ? $it['era_label'] : '', 30),
+                'year_value'     => max(-32768, min(32767, intval(isset($it['year_value']) ? $it['year_value'] : 0))),
+                'title'          => $title,
+                'text'           => $text,
+                'image'          => substr($image, 0, 500),
+                'ref_content_id' => max(0, intval(isset($it['ref_content_id']) ? $it['ref_content_id'] : 0)),
+                'sort_order'     => $i * 10,
+            );
+            if ($i >= 200)
+            {
+                break;
+            }
+        }
+        return $out;
+    }
+
+    // ======================================================================
+    // 实体钩子
+    // ======================================================================
+
+    private static function beforeRegion($adminId, $data, $old, $virtual)
+    {
+        $m = $old ? array_merge($old, $data) : $data; // 部分字段更新时用旧值补齐校验
+        $level = $old ? intval($old['level']) : intval($data['level']);
+        if ($level !== HometownConstants::LEVEL_TOWN && $level !== HometownConstants::LEVEL_VILLAGE)
+        {
+            throw new HometownException('层级只能是镇街或村', 'INVALID_FIELD');
+        }
+        $districtId = intval($m['district_id']);
+        $district = HometownDb::fetchOne('SELECT `district_id`,`district_level` FROM `shop_base_district` WHERE `district_id`=' . $districtId);
+        if (!$district || intval($district['district_level']) !== HometownConstants::LEVEL_COUNTY)
+        {
+            throw new HometownException('所属县级区划ID无效（须为县/区/县级市）', 'INVALID_DISTRICT');
+        }
+        $code = strval($m['region_code']);
+        if (substr($code, 0, 6) !== str_pad(strval($districtId), 6, '0', STR_PAD_LEFT))
+        {
+            throw new HometownException('区划代码前 6 位须与所属县级区划一致', 'INVALID_CODE');
+        }
+        if ($level === HometownConstants::LEVEL_TOWN)
+        {
+            $data['parent_id'] = 0;
+            if (substr($code, 9, 3) !== '000')
+            {
+                throw new HometownException('镇街区划代码后 3 位须为 000', 'INVALID_CODE');
+            }
+            if (!$old)
+            {
+                HometownAuth::assertPlatform($adminId); // 新开镇街只能平台操作
+            }
+        }
+        else
+        {
+            $parent = HometownRegionService::getById(isset($m['parent_id']) ? $m['parent_id'] : 0, false);
+            if (!$parent || intval($parent['level']) !== HometownConstants::LEVEL_TOWN)
+            {
+                throw new HometownException('村必须选择上级镇街', 'PARENT_REQUIRED');
+            }
+            if (intval($parent['district_id']) !== $districtId)
+            {
+                throw new HometownException('村与上级镇街须属于同一县级区划', 'INVALID_DISTRICT');
+            }
+            if (substr($code, 0, 9) !== substr($parent['region_code'], 0, 9) || substr($code, 9, 3) === '000')
+            {
+                throw new HometownException('村区划代码前 9 位须与上级镇街一致，且后 3 位不能为 000', 'INVALID_CODE');
+            }
+            HometownAuth::assertRegion($adminId, $parent['id']);
+            if (!$old && !HometownAuth::canAudit($adminId, $parent['id']) && !HometownAuth::isPlatform($adminId))
+            {
+                throw new HometownException('只有镇街管理员或平台可新增村', 'FORBIDDEN');
+            }
+        }
+        if (!$old)
+        {
+            $data['template_code'] = $level === HometownConstants::LEVEL_TOWN ? 'TOWN_DEFAULT' : 'VILLAGE_DEFAULT';
+        }
+        return $data;
+    }
+
+    private static function afterRegion($adminId, $id, $data, $old, $virtual)
+    {
+        if (!$old)
+        {
+            self::createDefaultBlocks($id, intval($data['level']), $data['name']);
+            HometownAuth::reset();
+        }
+    }
+
+    /** 新区域按模板生成默认区块（与效果图区块顺序一致） */
+    public static function createDefaultBlocks($regionId, $level, $name)
+    {
+        $now = HometownDb::now();
+        if ($level === HometownConstants::LEVEL_VILLAGE)
+        {
+            $page = 'VILLAGE';
+            $blocks = array(
+                array('SEARCH', '', '', '{"placeholder":"搜索本村服务"}'),
+                array('BANNER', '', '', null),
+                array('ORIGIN', '村庄由来', '', null),
+                array('TIMELINE', '历史沿革', '', '{"limit":6}'),
+                array('PERSON', '历史名人', '', '{"limit":4}'),
+                array('SURNAME', '主要姓氏', '', null),
+                array('SCENE', '本村风貌', '', '{"limit":4}'),
+                array('ENTRY_GRID', '', '', '{"entry_group":"VILLAGE_MENU"}'),
+                array('VILLAGE_BOARD', '村级荣誉榜', '', null),
+            );
+        }
+        else
+        {
+            $page = 'TOWN';
+            $blocks = array(
+                array('SEARCH', '', '', '{"placeholder":"搜索镇街/村庄"}'),
+                array('BANNER', '', '', null),
+                array('INTRO', '街道简介', '', null),
+                array('SUB_REGIONS', '下辖村庄', '', null),
+                array('CULTURE', '文化' . $name, '', '{"history_limit":5,"person_limit":6,"relic_limit":6,"heritage_limit":3}'),
+                array('HONOR', '荣誉资质', '', null),
+                array('STATS', '基本数据', '', '{"group":"BASIC"}'),
+                array('PILLAR', '支柱产业', '', null),
+                array('TRACK', '重点发展赛道', '', null),
+                array('ENTRY_GRID', '服务入口', '', '{"entry_group":"TOWN_SERVICE"}'),
+                array('BOARD_SLIDER', '镇级排行榜', '', null),
+            );
+        }
+        $sort = 0;
+        foreach ($blocks as $b)
+        {
+            $sort += 10;
+            HometownDb::insert('hx_page_block', array(
+                'region_id'   => intval($regionId),
+                'page_code'   => $page,
+                'block_type'  => $b[0],
+                'title'       => $b[1],
+                'subtitle'    => $b[2],
+                'config_json' => $b[3],
+                'sort_order'  => $sort,
+                'visible'     => 1,
+                'created_at'  => $now,
+                'updated_at'  => $now,
+            ));
+        }
+    }
+
+    private static function beforeContent($adminId, $data, $old, $virtual)
+    {
+        $m = $old ? array_merge($old, $data) : $data;
+        $col = HometownDb::fetchOne('SELECT * FROM `hx_column` WHERE `id`=' . intval($m['column_id']));
+        if (!$col)
+        {
+            throw new HometownException('栏目不存在', 'INVALID_FIELD');
+        }
+        if (empty($m['template']))
+        {
+            $data['template'] = $col['template'];
+        }
+        $regionId = intval($m['region_id']);
+        $want = isset($m['status']) && $m['status'] !== '' ? $m['status'] : HometownConstants::CONTENT_DRAFT;
+        if ($want === HometownConstants::CONTENT_PENDING || $want === HometownConstants::CONTENT_REJECTED)
+        {
+            $want = HometownConstants::CONTENT_PUBLISHED; // 再次提交 = 重新申请发布
+        }
+        if ($want === HometownConstants::CONTENT_PUBLISHED && intval($col['need_audit']) === 1 && !HometownAuth::canAudit($adminId, $regionId))
+        {
+            $want = HometownConstants::CONTENT_PENDING; // 村管理员发布需审核栏目 → 待审核
+        }
+        $data['status'] = $want;
+        if ($want === HometownConstants::CONTENT_PUBLISHED)
+        {
+            if (empty($data['publish_at']))
+            {
+                $data['publish_at'] = ($old && $old['publish_at']) ? $old['publish_at'] : HometownDb::now();
+            }
+            if (HometownAuth::canAudit($adminId, $regionId))
+            {
+                $data['auditor_id'] = intval($adminId);
+                $data['audited_at'] = HometownDb::now();
+            }
+        }
+        if (!$old)
+        {
+            $data['author_id'] = intval($adminId);
+        }
+        // 公示类内容：修改已发布版本必须填写原因并保留快照
+        if ($old && intval($col['keep_revision']) === 1 && $old['status'] === HometownConstants::CONTENT_PUBLISHED)
+        {
+            $reason = isset($virtual['revision_reason']) ? trim(strval($virtual['revision_reason'])) : '';
+            if ($reason === '')
+            {
+                throw new HometownException('公示类内容修改须填写修改原因', 'REASON_REQUIRED');
+            }
+            $snapshot = $old;
+            $snapshot['items'] = HometownDb::fetchAll('SELECT * FROM `hx_content_item` WHERE `content_id`=' . intval($old['id']) . ' ORDER BY `sort_order` ASC, `id` ASC');
+            $ver = intval(HometownDb::fetchValue('SELECT MAX(`version_no`) FROM `hx_content_revision` WHERE `content_id`=' . intval($old['id']), 0)) + 1;
+            HometownDb::insert('hx_content_revision', array(
+                'content_id'    => intval($old['id']),
+                'version_no'    => $ver,
+                'snapshot_json' => json_encode($snapshot, JSON_UNESCAPED_UNICODE),
+                'reason'        => $reason,
+                'admin_id'      => intval($adminId),
+                'created_at'    => HometownDb::now(),
+            ));
+        }
+        return $data;
+    }
+
+    private static function afterContent($adminId, $id, $data, $old, $virtual)
+    {
+        if (!array_key_exists('items', $virtual))
+        {
+            return;
+        }
+        $now = HometownDb::now();
+        HometownDb::query('DELETE FROM `hx_content_item` WHERE `content_id`=' . intval($id));
+        foreach ($virtual['items'] as $it)
+        {
+            $it['content_id'] = intval($id);
+            $it['created_at'] = $now;
+            $it['updated_at'] = $now;
+            HometownDb::insert('hx_content_item', $it);
+        }
+    }
+
+    private static function beforeAdmin($adminId, $data, $old, $virtual)
+    {
+        HometownAuth::assertPlatform($adminId);
+        if (!$old)
+        {
+            $data['user_id'] = self::resolveUser(isset($virtual['user_key']) ? $virtual['user_key'] : '');
+            $data['bound_by'] = intval($adminId);
+        }
+        $m = $old ? array_merge($old, $data) : $data;
+        $region = HometownRegionService::getById($m['region_id'], false);
+        if (!$region)
+        {
+            throw new HometownException('区域不存在', 'REGION_NOT_FOUND');
+        }
+        $data['role_code'] = $m['role_code'];
+        if ($data['role_code'] === HometownConstants::ROLE_TOWN_ADMIN && intval($region['level']) !== HometownConstants::LEVEL_TOWN)
+        {
+            throw new HometownException('镇街管理员只能绑定到镇街', 'INVALID_ROLE');
+        }
+        if ($data['role_code'] === HometownConstants::ROLE_VILLAGE_ADMIN && intval($region['level']) !== HometownConstants::LEVEL_VILLAGE)
+        {
+            throw new HometownException('村管理员只能绑定到村', 'INVALID_ROLE');
+        }
+        return $data;
+    }
+
+    private static function afterAdmin($adminId, $id, $data, $old, $virtual)
+    {
+        HometownAuth::reset();
+    }
+
+    /** 会员ID / 手机号 / 账号 → user_id（通行证账号表 account_user_base 为准；商城会员行可能尚未生成） */
+    public static function resolveUser($key)
+    {
+        $key = trim(strval($key));
+        if ($key === '')
+        {
+            throw new HometownException('请填写会员ID、手机号或账号', 'FIELD_REQUIRED');
+        }
+        $uid = 0;
+        if (preg_match('/^1[3-9]\d{9}$/', $key))
+        {
+            $uid = intval(HometownDb::fetchValue('SELECT `user_id` FROM `account_user_info` WHERE `user_mobile`=' . HometownDb::str($key) . ' LIMIT 1', 0));
+        }
+        if ($uid <= 0 && ctype_digit($key))
+        {
+            $uid = intval(HometownDb::fetchValue('SELECT `user_id` FROM `account_user_base` WHERE `user_id`=' . intval($key), 0));
+        }
+        if ($uid <= 0)
+        {
+            $uid = intval(HometownDb::fetchValue('SELECT `user_id` FROM `account_user_base` WHERE `user_account`=' . HometownDb::str($key) . ' LIMIT 1', 0));
+        }
+        if ($uid <= 0 || !HometownDb::fetchOne('SELECT `user_id` FROM `account_user_base` WHERE `user_id`=' . $uid))
+        {
+            throw new HometownException('未找到该商城会员，请确认对方已注册', 'USER_NOT_FOUND');
+        }
+        return $uid;
+    }
+
+    // ======================================================================
+    // 删除 / 审核
+    // ======================================================================
+
+    public static function remove($entity, $adminId, $id)
+    {
+        $def = HometownAdminSchema::get($entity);
+        if ($def['delete'] === 'none')
+        {
+            throw new HometownException('该数据不允许删除，请改为停用', 'DELETE_FORBIDDEN');
+        }
+        $row = self::loadRow($def, $id);
+        self::assertRowAccess($def, $adminId, $row, true);
+        if ($entity === 'region')
+        {
+            $kids = HometownDb::count('SELECT COUNT(*) FROM `hx_region` WHERE `parent_id`=' . intval($id) . ' AND `deleted_at` IS NULL');
+            if ($kids > 0)
+            {
+                throw new HometownException('请先删除或迁移下辖村庄', 'HAS_CHILDREN');
+            }
+            if ($row['status'] === HometownConstants::REGION_ONLINE)
+            {
+                throw new HometownException('已上线区域请先下线再删除', 'REGION_ONLINE');
+            }
+        }
+        HometownDb::begin();
+        try
+        {
+            if ($def['delete'] === 'soft')
+            {
+                HometownDb::update($def['table'], array('deleted_at' => HometownDb::now(), 'updated_at' => HometownDb::now()), '`id`=' . intval($id));
+            }
+            else
+            {
+                HometownDb::query('DELETE FROM ' . HometownDb::ident($def['table']) . ' WHERE `id`=' . intval($id));
+            }
+            HometownAdminLogService::write($adminId, $def['module'], 'DELETE', $id, self::regionOf($def, $row), $row, null);
+            HometownDb::commit();
+        }
+        catch (Exception $e)
+        {
+            HometownDb::rollback();
+            throw $e;
+        }
+        HometownCache::bump();
+        return true;
+    }
+
+    public static function auditContent($adminId, $id, $pass, $remark)
+    {
+        $def = HometownAdminSchema::get('content');
+        $row = self::loadRow($def, $id);
+        if (!HometownAuth::canAudit($adminId, $row['region_id']))
+        {
+            throw new HometownException('只有镇街管理员或平台可审核', 'FORBIDDEN');
+        }
+        if ($row['status'] !== HometownConstants::CONTENT_PENDING)
+        {
+            throw new HometownException('该内容不是待审核状态', 'BAD_STATUS');
+        }
+        $remark = HometownHtml::plain($remark, 200);
+        if (!$pass && $remark === '')
+        {
+            throw new HometownException('驳回须填写审核意见', 'REASON_REQUIRED');
+        }
+        $now = HometownDb::now();
+        $data = array(
+            'status'       => $pass ? HometownConstants::CONTENT_PUBLISHED : HometownConstants::CONTENT_REJECTED,
+            'auditor_id'   => intval($adminId),
+            'audit_remark' => $remark,
+            'audited_at'   => $now,
+            'updated_at'   => $now,
+        );
+        if ($pass && !$row['publish_at'])
+        {
+            $data['publish_at'] = $now;
+        }
+        HometownDb::update('hx_content', $data, '`id`=' . intval($id));
+        HometownAdminLogService::write($adminId, 'CONTENT', 'AUDIT', $id, $row['region_id'], array('status' => $row['status']), $data);
+        HometownCache::bump();
+        return true;
+    }
+}
