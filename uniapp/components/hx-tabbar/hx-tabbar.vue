@@ -31,6 +31,7 @@
 		},
 		methods: {
 			go(t) {
+				if (t.key === 'mall' && this.active === 'mall') return // 已在商城首页
 				// 商城首页不是 Tab 页（首页 Tab 已换成家乡），压栈打开，可返回
 				if (t.key === 'mall') {
 					uni.navigateTo({ url: t.url, fail: () => uni.redirectTo({ url: t.url }) })

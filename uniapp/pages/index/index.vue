@@ -345,6 +345,8 @@
 				<image :src="getStaticImgPath('/static/icon/qiyekefu.jpg')" :show-menu-by-longpress="true" mode="widthFix"></image>
 			</view>
 		</uni-popup>
+		<!-- 商城首页已不是 Tab 页（首页 Tab 换成家乡），底部用家乡导航，可回家乡 -->
+		<hx-tabbar active="mall" />
 		<!-- 拼团弹窗 -->
 	
 	</view>
