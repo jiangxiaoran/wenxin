@@ -230,8 +230,13 @@
 		</view>
 		<uni-load-more :status="more" v-if="records[current]==0||records[current]==1" />
 		<xzw-centerPopup ref="centerPopup" :title="title" @confirmClick="confirmClick" />
-		<!-- 发现是主 Tab 页：保留 App 底部 5 个 Tab；原自带底栏的「我/消息」在顶部头像、消息图标，这里只保留发布按钮 -->
-		<view class="publishBtn" v-if="showBottom" @click="navTo('/find/write')">＋</view>
+		<view class="bottomContainer" v-if="showBottom">
+			<view>首页</view>
+			<view @click="goIndex()">商城</view>
+			<view><text @click="navTo('/find/write')">＋</text></view>
+			<view @click="navTo('/find/message')">消息</view>
+			<view @click="navTo('/find/person?user_id='+user_id)">我</view>
+		</view>
 	</view>
 </template>
 <script>
@@ -263,6 +268,10 @@
 			}
 		},
 		methods: {
+			goIndex() {
+				this.showBottom = false
+				this.jump('/index/index') // 「商城」打开商城首页（首页 Tab 已换成家乡）
+			},
 			like(id, index) {
 				if (this.$state.hasLogin) {
 					this.$post('index.php?mdu=moments&ctl=Like&met=add&typ=json', {
@@ -399,12 +408,15 @@
 			})
 		},
 		onShow() {
-			uni.showTabBar()
+			uni.hideTabBar()
 			if (this.$state.hasLogin) {
 				this.avator = uni.getStorageSync('userInfo').user_avator
 				this.user_id = uni.getStorageSync('userInfo').user_id
 				this.getMessageNum()
 			}
+		},
+		onTabItemTap(e) {
+			uni.hideTabBar()
 		},
 		onReachBottom() {
 			if (this.page[this.current] < this.total[this.current]) {
@@ -463,20 +475,42 @@
 			}
 		}
 
-		.publishBtn {
+		.bottomContainer {
+			display: flex;
+			align-items: center;
+			background-color: #fff;
 			position: fixed;
-			right: 32upx;
-			bottom: calc(var(--window-bottom, 0px) + 40upx);
+			bottom: 0;
+			left: 0;
+			right: 0;
+			margin: 0 auto;
 			z-index: 200;
-			width: 100upx;
 			height: 100upx;
-			line-height: 96upx;
-			text-align: center;
-			border-radius: 50%;
-			background-color: $mainColor;
-			color: #fff;
-			font-size: 56upx;
-			box-shadow: 0 8upx 24upx rgba(46, 163, 83, .35);
+
+			view {
+				text-align: center;
+				width: 25%;
+				font-size: 36upx;
+			}
+
+			view:nth-child(1) {
+				color: $mainColor;
+				font-weight: bold;
+			}
+
+			view:nth-child(3) {
+				text {
+					margin: auto;
+					background-color: $mainColor;
+					border-radius: 30upx;
+					color: #fff;
+					width: 120upx;
+					height: 60upx;
+					display: flex;
+					align-items: center;
+					justify-content: center;
+				}
+			}
 		}
 
 		.topBox {
