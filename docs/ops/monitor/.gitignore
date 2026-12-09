@@ -1,0 +1,9 @@
+config.json
+data/status.json
+data/alert_state.json
+data/history.json
+data/restore_drill.json
+data/agent.log
+data/.htpasswd
+*.pyc
+__pycache__/

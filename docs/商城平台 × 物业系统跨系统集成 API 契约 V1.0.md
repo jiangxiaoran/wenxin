@@ -1,6 +1,6 @@
-# 商城平台 × 物业系统跨系统集成 API 契约 V1.1
+# 商城平台 × 物业系统跨系统集成 API 契约 V1.2
 
-> **【正式对接基线 2026-10-20】**  
+> **【正式对接基线 2026-10-20 / 周期积分字段扩展 2026-11-16】**  
 > 前提澄清：**双方都要开发**——商城承担接口实现、规则、算分、入账、幂等与对账等主要工作；物业承担在既有业务节点**调用本契约接口**、持久化 `event_id`、超时查询与同单重试等对接逻辑。  
 > 接口由商城侧定义并冻结；本文为**对外正式契约**。  
 > `docs/technical-design/物业积分同步开放接口契约 V2.0.md` 降为**商城现网落地附录**（ZeroPHP 路由、表结构等），不与本文并行对外。
@@ -10,8 +10,8 @@
 > 文档性质：双方开发对接基线  
 > 适用范围：物业系统通过 API 向商城平台提交小区、会员及物业缴费业务信息，由商城平台完成会员关联、积分计算、入账、流水与小程序积分展示。  
 > 设计目标：商城主责业务能力；物业做标准、可控的接口调用改造；不要求物业接商城库、不把商城积分逻辑嵌入物业核心微服务。  
-> 版本：V1.1（基于 V1.0，按「双方开发 + 商城算分」修订）  
-> 状态：**正式对接稿，字段与规则确认后冻结**
+> 版本：V1.2（兼容扩展：缴费事件增加应收起止、费项类型；与 `billing_months` 协同）  
+> 状态：**正式对接稿；V1.2 新增字段为可选兼容扩展，旧调用方不传仍可按统一积分/元规则运行**
 
 ---
 
@@ -405,18 +405,22 @@ V1.0 建议只提供以下 5 类接口。物业方只需要在现有业务节点
     "property_order_id": "PAY202610200001",
     "payment_type": "ONLINE",
     "business_type": "PROPERTY_FEE",
+    "fee_item_code": "B001",
     "payment_status": "SUCCEEDED",
     "amount": "300.00",
     "currency": "CNY",
     "paid_at": "2026-10-20T08:09:30Z",
-    "reversal_of_order_id": null
+    "period_start": "2026-01-01",
+    "period_end": "2026-06-30"
   },
   "metadata": {
     "source_system": "property-platform",
-    "source_version": "1.0"
+    "source_version": "1.2"
   }
 }
 ```
+
+> 上例**未传** `billing_months`：周期倍率规则下商城按 `period_start`/`period_end` 用 §7.3.2 自然月闭区间推算月数（本例=6）再命中档位。无起止、仅有 `billing_months` 时用传入月数；两者都有时**以日期推算为准**。
 
 ### 7.3 字段定义
 
@@ -430,18 +434,85 @@ V1.0 建议只提供以下 5 类接口。物业方只需要在现有业务节点
 | `occurred_at` | 是 | 物业业务事件发生时间 |
 | `payment.property_order_id` | 是 | 原始物业缴费业务单号 |
 | `payment.payment_type` | 是 | `ONLINE` 或 `OFFLINE` |
-| `payment.business_type` | 是 | V1.0 固定为 `PROPERTY_FEE`，扩展其他收费类型需另行约定 |
+| `payment.business_type` | 是 | 业务大类；当前固定为 `PROPERTY_FEE`（物业缴费业务）。细费项见 `fee_item_code`，二者勿混用 |
+| `payment.fee_item_code` | 条件 | **V1.2**：费项类型。建议成功事件始终传入；缺省按 `B001`。枚举见 §7.3.1 |
 | `payment.payment_status` | 是 | 成功事件必须为 `SUCCEEDED`；撤销事件按规则传 `REVERSED` 或 `REFUNDED` |
 | `payment.amount` | 是 | 金额，十进制字符串，两位小数，不能使用浮点数 |
-| `payment.currency` | 是 | V1.0 固定 `CNY` |
+| `payment.currency` | 是 | 固定 `CNY` |
 | `payment.paid_at` | 成功事件必需 | 实际缴费成功时间；线下缴费为物业确认收款时间 |
+| `payment.period_start` | 条件 | **V1.2**：应收开始日期 `YYYY-MM-DD`（闭区间起点）。周期倍率规则下与 `period_end` 成对必填，或改传 `billing_months`。见 §7.3.2 |
+| `payment.period_end` | 条件 | **V1.2**：应收结束日期 `YYYY-MM-DD`（闭区间终点）。须 ≥ `period_start` |
+| `payment.billing_months` | 条件 | 开票/应收覆盖月数，正整数。**有 `period_start`+`period_end` 时可不传**（商城按 §7.3.2 推算）；无日期且规则为周期倍率时必填。见 §7.3.3 |
 | `payment.reversal_of_order_id` | 撤销时必需 | 指向原始缴费业务单号 |
 | `metadata.source_system` | 否 | 来源系统标识 |
 | `metadata.source_version` | 否 | 调用方接口版本 |
 
-**金额口径必须统一：**`amount` 是物业系统确认的、可参与赠积分计算的物业费实收金额，不包含双方明确排除的滞纳金、押金或其他收费项目。V1.1 只支持 `PROPERTY_FEE`；若缴费单包含多个收费项目，物业应传入本次实际符合奖励规则的物业费金额，或在开发前约定拆分字段。不得由商城根据不完整总金额猜测可奖励金额。
+**金额口径必须统一：**`amount` 是物业系统确认的、**针对本事件 `fee_item_code` 的、可参与赠积分计算的实收金额**，不包含双方明确排除的滞纳金、押金或其他未约定奖励的收费项目。`business_type` 仍为 `PROPERTY_FEE`。一次收银同时含物业费与车位费时：可拆成多条 `payments/events`（`B001`/`B002` 各一条，不同 `event_id`，建议不同 `property_order_id` 或稳定后缀）；**或**合为一条并传 `fee_item_code=MUITI`，`amount` 为可奖励的合并实收合计。不得由商城根据含滞纳金/押金等的混合总金额猜测可奖励金额。
 
-**禁止字段：** 请求体不得包含 `points` / `reward_points` / `points_granted` 等「应由商城计算」的字段；若传入，商城返回 `400 INVALID_ARGUMENT` 并拒绝处理。积分仅由商城按小区有效规则根据 `amount` 计算。
+**禁止字段：** 请求体不得包含 `points` / `reward_points` / `points_granted` 等「应由商城计算」的字段；若传入，商城返回 `400 INVALID_ARGUMENT` 并拒绝处理。积分由商城按小区有效规则，结合 `amount`、应收周期（或 `billing_months`）、费项等计算。
+
+#### 7.3.1 费项类型 `fee_item_code`
+
+| 码值 | 含义 |
+|---|---|
+| `B001` | 物业费 |
+| `B002` | 车位费 |
+| `MUITI` | 物业费与车位费**合并项**（一笔事件、一份可奖励实收合计） |
+
+- 大小写敏感，仅允许上表枚举；非法值返回 `400 INVALID_ARGUMENT`。
+- 未传时商城按 `B001` 处理（兼容旧调用方）。
+- `MUITI` 与「拆成 B001+B002 两条」二选一即可；幂等键含 `fee_item_code`，勿对同一笔实收既传 `MUITI` 又拆传 B001/B002（否则可能重复发分）。
+- 本阶段各费项默认适用**同一小区积分规则**（`MUITI` 按合并 `amount` 命中档位）；若后续按费项分档，商城规则配置升级后另行通知，字段本身不再变更。
+- `PAYMENT_REVERSED` 可不传；若传须与原成功事件一致或由商城忽略并以原单为准。
+
+#### 7.3.2 应收起止 `period_start` / `period_end`
+
+- 格式：日历日 `YYYY-MM-DD`（**不要**传带时区的长日期时间，避免跨日争议）。
+- 语义：本笔缴费对应的**应收账期闭区间**（含首尾月）。
+- 成对规则：只传其一 → `400 INVALID_ARGUMENT`；都未传则视为「无账期日期」（见 §7.3.3）。
+- `period_end` &lt; `period_start` → `400 INVALID_ARGUMENT`。
+
+**月数推算（双方必须一致）：** 按自然月闭区间计数：
+
+```text
+billing_months = (year_end - year_start) * 12 + (month_end - month_start) + 1
+```
+
+示例：
+
+| period_start | period_end | 推算月数 |
+|---|---|---:|
+| `2026-01-01` | `2026-06-30` | 6 |
+| `2026-01-01` | `2026-12-31` | 12 |
+| `2026-07-01` | `2026-09-30` | 3 |
+
+#### 7.3.3 与 `billing_months`、规则模式的配合
+
+商城小区规则支持两类（后台配置，物业不传积分数）：
+
+| 规则模式 | 无周期字段时 | 有 `period_start`+`period_end` | 仅有 `billing_months` |
+|---|---|---|---|
+| 统一积分/元（现网） | 按 `amount × points_per_yuan` 取整发分 | 建议仍传，便于对账；**不强制**参与倍率 | 可忽略或仅落库 |
+| 按缴清周期倍率 | **默认按现网** `amount × points_per_yuan` 发分（兼容旧调用；后台可改为不发分/默认倍率） | 用 §7.3.2 推算月数后命中档位 | 用该月数命中档位 |
+
+**合同默认档位（实缴金额 × 倍率后向下取整；1 积分抵扣 1 元现金）：**
+
+| 一次性缴清周期 | 月数 | 赠送比例 |
+|---|---|---|
+| 不足半年 | 1～5 | 1 : 1（×1.0） |
+| 半年 | 6～11 | 1 : 1.2（×1.2） |
+| 一年及以上 | ≥12 | 1 : 1.5（×1.5） |
+
+> 积分使用期限 1 年：属商城账户侧业务规则，不由本事件接口字段表达；过期清零策略由商城另行说明。
+
+**优先级（同时传入日期与月数时）：**
+
+1. 以 `period_start` / `period_end` 推算的月数为准参与算分；
+2. 若传入的 `billing_months` 与推算值不一致，商城**仍按日期推算发分**，并在事件处理记录中保留双方数值供对账（不因此拒绝整单，除非联调约定升级为严格校验）；
+3. 无日期仅有 `billing_months` → 用传入月数；
+4. 周期倍率规则下三者皆无 → **按规则行的 `points_per_yuan` 走现网算法**（与 V1.1 一致；后台若配置 `on_unknown_months=REJECT` 则不发分）。
+
+旧调用方完全不传 V1.2 新字段：行为与 V1.1 一致（金额 × 积分/元）。
 
 ### 7.4 成功响应：已完成
 
@@ -637,11 +708,13 @@ V1.0 建议只提供以下 5 类接口。物业方只需要在现有业务节点
 
 针对一笔缴费成功奖励，建立唯一业务约束，建议逻辑键为：
 
-`property_tenant_id + property_order_id + reward_type`
+`property_tenant_id + property_order_id + reward_type`  
+（V1.2 起建议逻辑键包含费项：`… + fee_item_code`，缺省费项视为 `B001`）
 
-其中 `reward_type` V1.0 为 `PROPERTY_FEE_REWARD`。
+其中 `reward_type` 为 `PROPERTY_FEE_REWARD`。
 
-即使物业错误地为同一缴费单生成了两个不同的 `event_id`，商城也不得重复发放同一笔奖励。
+即使物业错误地为同一缴费单生成了两个不同的 `event_id`，商城也不得重复发放同一笔奖励。  
+**一单多费项**须拆事件，并保证每条事件的业务唯一键不同（推荐不同 `property_order_id`，或同单号但不同 `fee_item_code` 且商城按含费项的唯一键防重）。
 
 ### 10.2 事务边界
 
@@ -661,7 +734,7 @@ V1.0 建议只提供以下 5 类接口。物业方只需要在现有业务节点
 - 物业缴费事件的 `paid_at` 表示业务发生时间。
 - 商城应明确按“缴费发生时有效规则”还是“商城接收事件时有效规则”计算奖励。推荐在首期约定：**使用商城确认的缴费业务有效时间对应的奖励规则**；若商城无法可靠回溯历史规则，则必须在规则变更时保存版本，并在事件记录中保存实际使用的规则版本。
 - 规则变更不应自动重新计算已经完成的历史奖励。
-- 每次奖励记录应保存规则版本、奖励金额口径、计算结果和来源业务单号。
+- 每次奖励记录应保存规则版本、奖励金额口径、计算结果和来源业务单号；V1.2 起还应保存（若有）`fee_item_code`、`period_start`、`period_end`、实际用于算分的 `billing_months` 与倍率。
 
 ### 10.4 处理时序
 
@@ -889,6 +962,7 @@ V1.0 至少提供可按日期、小区和物业业务单号查询的后台/运�
 - [ ] 双方确认 `property_tenant_id`、`property_community_id`、`property_member_id`、`property_order_id` 的来源和稳定性。
 - [ ] 商城侧完成小区映射与接入方权限配置。
 - [ ] 双方确认金额口径、赠送比例、取整规则和规则生效时间。
+- [ ] 双方确认 `fee_item_code`（B001/B002/MUITI）、应收起止日期格式与自然月闭区间月数算法；确认周期倍率规则下字段必填策略。
 - [ ] 双方确认会员冲突和手机号变更处理流程。
 - [ ] 双方确认缴费成功、线下缴费确认、退款/撤销的状态定义。
 - [ ] 商城提供测试 Base URL、`client_id`、`key_id` 与测试密钥的安全交付方式。
@@ -903,7 +977,7 @@ V1.0 至少提供可按日期、小区和物业业务单号查询的后台/运�
 
 ## 附录 A：推荐的标准业务事件样例
 
-### A.1 线上物业缴费成功
+### A.1 线上物业缴费成功（物业费 · 半年账期）
 
 ```json
 {
@@ -917,16 +991,20 @@ V1.0 至少提供可按日期、小区和物业业务单号查询的后台/运�
     "property_order_id": "PAY_ONLINE_0001",
     "payment_type": "ONLINE",
     "business_type": "PROPERTY_FEE",
+    "fee_item_code": "B001",
     "payment_status": "SUCCEEDED",
     "amount": "300.00",
     "currency": "CNY",
     "paid_at": "2026-10-20T08:09:30Z",
+    "period_start": "2026-01-01",
+    "period_end": "2026-06-30",
+    "billing_months": 6,
     "reversal_of_order_id": null
   }
 }
 ```
 
-### A.2 线下物业缴费成功
+### A.2 线下车位费缴费成功（全年账期）
 
 ```json
 {
@@ -936,20 +1014,24 @@ V1.0 至少提供可按日期、小区和物业业务单号查询的后台/运�
   "event_id": "evt_offline_0001",
   "event_type": "PAYMENT_SUCCEEDED",
   "occurred_at": "2026-10-20T09:20:00Z",
-  "payment": {
-    "property_order_id": "PAY_OFFLINE_0001",
+  "payment": {zhuan
+    "property_order_id": "PAY_OFFLINE_PARKING_0001",
     "payment_type": "OFFLINE",
     "business_type": "PROPERTY_FEE",
+    "fee_item_code": "B002",
     "payment_status": "SUCCEEDED",
     "amount": "500.00",
     "currency": "CNY",
     "paid_at": "2026-10-20T09:20:00Z",
+    "period_start": "2026-01-01",
+    "period_end": "2026-12-31",
+    "billing_months": 12,
     "reversal_of_order_id": null
   }
 }
 ```
 
-### A.3 全额退款/撤销（仅在 V1.0 启用冲正后使用）
+### A.3 全额退款/撤销（仅在启用冲正后使用）
 
 ```json
 {
@@ -963,6 +1045,7 @@ V1.0 至少提供可按日期、小区和物业业务单号查询的后台/运�
     "property_order_id": "PAY_ONLINE_0001",
     "payment_type": "ONLINE",
     "business_type": "PROPERTY_FEE",
+    "fee_item_code": "B001",
     "payment_status": "REFUNDED",
     "amount": "300.00",
     "currency": "CNY",
@@ -1001,6 +1084,8 @@ V1.0 至少提供可按日期、小区和物业业务单号查询的后台/运�
 |---|---|---|
 | V1.0 | 2026-10-20 | 双方对接契约初稿 |
 | V1.1 | 2026-10-20 | 明确双方都开发、商城主责算分；禁传 points；恢复为正式基线；增加现网映射附录 |
+| V1.2 | 2026-11-16 | API-03 兼容扩展：`payment.period_start` / `period_end`（应收起止）、`payment.fee_item_code`（B001 物业费 / B002 车位费）；明确与 `billing_months` 优先级、自然月闭区间月数算法、一单多费项拆事件；奖励唯一键建议含费项 |
+| V1.2.1 | 2026-11-18 | `fee_item_code` 增加 `MUITI`（物业费+车位费合并项）；允许合并一笔或继续拆 B001/B002；勿对同一实收重复申报 |
 
 ---
 

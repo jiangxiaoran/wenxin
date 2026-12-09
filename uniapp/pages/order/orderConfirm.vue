@@ -758,7 +758,8 @@
 				
 				// #ifdef MP-WEIXIN
 				var that=this
-				if(that.$state.userInfo.openId == ''){
+				// 勿只判断 == ''：silentJump 后 openId 常为 undefined
+				if(!that.$state.userInfo || !that.$state.userInfo.openId){
 					uni.login({
 						provider: 'weixin',
 						success: function (loginRes) {

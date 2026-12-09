@@ -635,7 +635,9 @@ class Consume_DepositModel extends Zero_Model
                     {
     
                         //不是充值订单, 订单支付完成
-                        if (StateCode::TRADE_TYPE_DEPOSIT != $trade_row['trade_type_id'])
+                        // 上门服务 SP* 交易不走购物 setPaidYes
+                        if (StateCode::TRADE_TYPE_DEPOSIT != $trade_row['trade_type_id']
+                            && strncmp(strval($order_id), 'SP', 2) !== 0)
                         {
                             $paid_order_id_row[] = $order_id;
                         }
@@ -723,16 +725,125 @@ class Consume_DepositModel extends Zero_Model
 	 */
 	public function notifyShop($order_id)
 	{
+	    $notifyRow = is_array($order_id) ? $order_id : array('order_id' => $order_id);
+	    $oidRaw = isset($notifyRow['order_id']) ? strval($notifyRow['order_id']) : '';
+	    $firstOid = trim(explode(',', $oidRaw)[0]);
+
+	    // 上门服务支付单（SP…）：禁止改 shop order_info，只更新 trade + 分流 svc
+	    if ($firstOid !== '' && strncmp($firstOid, 'SP', 2) === 0)
+	    {
+	        $trade = new Consume_TradeModel();
+	        $ok = $trade->edit($oidRaw, array('trade_is_paid' => StateCode::ORDER_PAID_STATE_YES));
+	        try
+	        {
+	            $this->notifyServicePaymentIfNeeded($notifyRow);
+	        }
+	        catch (Exception $e)
+	        {
+	            Zero_Log::log('svc_pay_notify:' . $e->getMessage(), Zero_Log::ERROR, 'svc_payment_notify');
+	        }
+	        return $ok;
+	    }
+
 	    $order = new Order_InfoModel();
 
-        $order->edit($order_id['order_id'],['order_is_paid' => StateCode::ORDER_PAID_STATE_YES]);
+        $order->edit($notifyRow['order_id'],['order_is_paid' => StateCode::ORDER_PAID_STATE_YES]);
 
 	    $trade = new Consume_TradeModel();
 
 	    //file_put_contents('88.txt','支付成功',FILE_APPEND);
 
-        return $trade->edit($order_id['order_id'],['trade_is_paid' => StateCode::ORDER_PAID_STATE_YES]);
+        $ok = $trade->edit($notifyRow['order_id'],['trade_is_paid' => StateCode::ORDER_PAID_STATE_YES]);
+
+        // 上门服务：支付成功后分流入账 svc_payment（幂等；SP 前缀或 mall_trade_no 映射）
+        try
+        {
+            $this->notifyServicePaymentIfNeeded($notifyRow);
+        }
+        catch (Exception $e)
+        {
+            Zero_Log::log('svc_pay_notify:' . $e->getMessage(), Zero_Log::ERROR, 'svc_payment_notify');
+        }
+
+        return $ok;
 	}
+
+    /**
+     * 将商城支付成功通知映射到上门服务支付单（商业级幂等入账）
+     * @param array $notifyRow processDeposit 后的 notify 行（含 order_id / deposit_trade_no / deposit_total_fee）
+     */
+    protected function notifyServicePaymentIfNeeded($notifyRow)
+    {
+        if (!is_array($notifyRow) || empty($notifyRow['order_id']))
+        {
+            return;
+        }
+        $boot = ROOT_PATH . '/shop/modules/service/lib/ServiceBootstrap.php';
+        if (!is_file($boot))
+        {
+            return;
+        }
+        require_once $boot;
+        ServiceBootstrap::load();
+
+        $parts = explode(',', strval($notifyRow['order_id']));
+        $channelTradeNo = isset($notifyRow['deposit_trade_no']) ? strval($notifyRow['deposit_trade_no']) : '';
+        $notifyId = '';
+        if (!empty($notifyRow['deposit_notify_id']))
+        {
+            $notifyId = strval($notifyRow['deposit_notify_id']);
+        }
+        else if ($channelTradeNo !== '')
+        {
+            $notifyId = $channelTradeNo;
+        }
+
+        foreach ($parts as $mallTradeNo)
+        {
+            $mallTradeNo = trim($mallTradeNo);
+            if ($mallTradeNo === '')
+            {
+                continue;
+            }
+            $payment = null;
+            if (strncmp($mallTradeNo, 'SP', 2) === 0)
+            {
+                $payment = ServicePaymentAdapter::getByNo($mallTradeNo);
+            }
+            if (!$payment)
+            {
+                $payment = ServiceDb::fetchOne(
+                    "SELECT * FROM `svc_payment` WHERE `mall_trade_no`='" . ServiceDb::escape($mallTradeNo) . "'"
+                    . " AND `status`='PENDING' ORDER BY `id` DESC LIMIT 1"
+                );
+            }
+            if (!$payment && strncmp($mallTradeNo, 'SP', 2) !== 0)
+            {
+                // 亦尝试 payment_no 直接相等（部分通道可能回传 payment_no）
+                $payment = ServicePaymentAdapter::getByNo($mallTradeNo);
+            }
+            if (!$payment)
+            {
+                continue;
+            }
+            // 金额以服务侧支付单为准（分），避免渠道元/分单位歧义
+            $paidFen = intval($payment['amount']);
+            $nid = $notifyId !== '' ? $notifyId : ('dep_' . $mallTradeNo);
+            ServicePaymentAdapter::handleChannelNotify(
+                $payment['payment_no'],
+                $paidFen,
+                $channelTradeNo !== '' ? $channelTradeNo : ('CH' . $mallTradeNo),
+                $nid
+            );
+            if (empty($payment['mall_trade_no']) || $payment['mall_trade_no'] !== $mallTradeNo)
+            {
+                ServiceDb::update('svc_payment', array(
+                    'mall_trade_no' => $mallTradeNo,
+                    'updated_at'    => ServiceDb::now(),
+                ), '`id`=' . intval($payment['id']));
+            }
+        }
+    }
 
 
     public function doRefund($return)

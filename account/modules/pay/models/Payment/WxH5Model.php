@@ -94,15 +94,22 @@ class Payment_WxH5Model extends Payment_WxNativeModel
             $jump_url = $this->payment['jump_url'];
             $return_url = $this->payment['return_url'];
 
-            
-           	$redirect_url = urlencode( $return_url.'?order_id='.$out_trade_no );
+            // 微信 MWEB 付完后靠 mweb_url 上的 redirect_url 回商户页。
+            // 与 jump_url 对齐：return_url.php?order_id&from → order_proxy → /wap/#/pages/order/orderFinish
+            // （此前只算了 $redirect_url 未拼上，安全猫/H5 付完落地会与商城不一致）
+            $redirect_raw = $jump_url ? $jump_url : ($return_url . '?order_id=' . $out_trade_no);
+            $redirect_url = urlencode($redirect_raw);
+            if ($redirect_url !== '' && strpos($mweb_url, 'redirect_url=') === false)
+            {
+                $mweb_url .= (strpos($mweb_url, '?') === false ? '?' : '&') . 'redirect_url=' . $redirect_url;
+            }
 
             $res_row = array();
             $res_row['jump_url'] = $jump_url;
             $res_row['check_url'] = $check_url;
             $res_row['url_data'] = $url_data;
+            $res_row['redirect_url'] = $redirect_raw;
 
-            
             location_to($mweb_url);
 		}
 		else

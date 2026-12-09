@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>商城运维监控</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #121a2b;
+      --card: #182236;
+      --line: #2a3a52;
+      --text: #e8eef7;
+      --muted: #8b9bb4;
+      --ok: #3dd68c;
+      --warn: #f5a524;
+      --crit: #f31260;
+      --unknown: #8899aa;
+      --accent: #5b8def;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: radial-gradient(1200px 600px at 10% -10%, #1a2744 0%, var(--bg) 55%);
+      color: var(--text); min-height: 100vh;
+    }
+    header {
+      padding: 18px 24px; border-bottom: 1px solid var(--line);
+      display: flex; flex-wrap: wrap; gap: 14px; align-items: center; justify-content: space-between;
+      background: rgba(18,26,43,.85); backdrop-filter: blur(8px); position: sticky; top: 0; z-index: 10;
+    }
+    h1 { margin: 0; font-size: 1.15rem; font-weight: 650; letter-spacing: .02em; }
+    .meta { color: var(--muted); font-size: .82rem; margin-top: 4px; }
+    .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    }
+    .ok { background: rgba(61,214,140,.15); color: var(--ok); }
+    .warn { background: rgba(245,165,36,.15); color: var(--warn); }
+    .crit { background: rgba(243,18,96,.15); color: var(--crit); }
+    .unknown { background: rgba(136,153,170,.15); color: var(--unknown); }
+    .summary {
+      padding: 16px 24px 0; display: grid; gap: 10px;
+      grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+    }
+    .stat {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+    }
+    .stat .k { color: var(--muted); font-size: .75rem; }
+    .stat .v { font-size: 1.25rem; font-weight: 700; margin-top: 4px; }
+    .wrap { padding: 16px 24px 32px; }
+    .section { margin-top: 18px; }
+    .section h2 {
+      margin: 0 0 10px; font-size: .95rem; font-weight: 650;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .grid {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    }
+    .card {
+      background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+      padding: 14px; cursor: pointer; transition: border-color .15s, transform .15s;
+    }
+    .card:hover { border-color: var(--accent); transform: translateY(-1px); }
+    .card .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .card h3 { margin: 0; font-size: .92rem; font-weight: 650; }
+    .card .msg { color: var(--muted); font-size: .85rem; line-height: 1.45; margin-top: 8px; word-break: break-all; }
+    .card .hint { color: var(--accent); font-size: .75rem; margin-top: 8px; }
+    .detail {
+      display: none; margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--line);
+      font-size: .82rem; color: var(--muted); line-height: 1.5;
+    }
+    .card.open .detail { display: block; }
+    .detail strong { color: var(--text); }
+    .detail ol { margin: 6px 0 0 18px; padding: 0; }
+    .events {
+      background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px;
+      font-size: .82rem; color: var(--muted); max-height: 180px; overflow: auto;
+    }
+    .events div { padding: 4px 0; border-bottom: 1px solid rgba(42,58,82,.5); }
+    footer { padding: 0 24px 28px; color: var(--muted); font-size: .78rem; }
+    .err { color: var(--crit); }
+    .inst-ok { color: var(--ok); }
+    .inst-warn { color: var(--warn); }
+    .inst-crit { color: var(--crit); }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1 id="title">商城运维监控</h1>
+      <div class="meta" id="meta">加载中…</div>
+    </div>
+    <div id="overall" class="badge unknown">—</div>
+  </header>
+  <div class="summary" id="summary"></div>
+  <div class="wrap">
+    <div class="section">
+      <h2>状态变化</h2>
+      <div class="events" id="events">暂无</div>
+    </div>
+    <div id="sections"></div>
+  </div>
+  <footer>
+    数据来自 agent 写入的 status.json（含诊断处方）。每 30 秒刷新。
+    独立端口 + Basic Auth + IP 白名单；勿对公网裸奔。方案见 OPS-PLATFORM-PLAN.md
+  </footer>
+  <script>
+    var INSTANCE_LABEL = {
+      www: '主站 www',
+      shop: '副站 shop',
+      infra: '基础设施',
+      property: '物业 Open API',
+      backup: '备份与演练'
+    };
+    function badgeClass(level) {
+      if (level === 'ok') return 'ok';
+      if (level === 'warn') return 'warn';
+      if (level === 'crit') return 'crit';
+      return 'unknown';
+    }
+    function instClass(level) {
+      return 'inst-' + (badgeClass(level) === 'unknown' ? 'warn' : badgeClass(level));
+    }
+    function esc(s) {
+      return String(s == null ? '' : s)
+        .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+    function renderSummary(data) {
+      var s = data.summary || {};
+      var c = s.counts || {};
+      var items = [
+        { k: '严重', v: c.crit || 0, cls: (c.crit ? 'crit' : 'ok') },
+        { k: '警告', v: c.warn || 0, cls: (c.warn ? 'warn' : 'ok') },
+        { k: '正常', v: c.ok || 0, cls: 'ok' },
+        { k: '证书最短剩余', v: (s.min_cert_days == null ? '—' : (s.min_cert_days + ' 天')), cls: (s.min_cert_days != null && s.min_cert_days <= 7 ? 'crit' : (s.min_cert_days != null && s.min_cert_days <= 30 ? 'warn' : 'ok')) },
+        { k: '备份可信', v: s.backup_trust || '—', cls: badgeClass(s.backup_trust || 'unknown') }
+      ];
+      var el = document.getElementById('summary');
+      el.innerHTML = items.map(function (it) {
+        return '<div class="stat"><div class="k">' + esc(it.k) + '</div><div class="v ' + it.cls + '">' + esc(it.v) + '</div></div>';
+      }).join('');
+    }
+    function renderEvents(events) {
+      var box = document.getElementById('events');
+      if (!events || !events.length) {
+        box.textContent = '暂无状态变化记录（变化告警后会出现在这里）';
+        return;
+      }
+      box.innerHTML = events.slice().reverse().map(function (e) {
+        return '<div>' + esc(e.ts) + ' · ' + esc(e.from || '—') + ' → <strong>' + esc(e.to) + '</strong></div>';
+      }).join('');
+    }
+    function diagnosisHtml(c) {
+      var d = c.diagnosis || {};
+      var html = '';
+      if (d.likely && d.likely.length) {
+        html += '<div><strong>可能原因</strong>：' + esc(d.likely.join('；')) + '</div>';
+      }
+      if (d.actions && d.actions.length) {
+        html += '<div><strong>推荐动作</strong><ol>' + d.actions.map(function (a) {
+          return '<li>' + esc(a) + '</li>';
+        }).join('') + '</ol></div>';
+      }
+      if (d.escalate_if) {
+        html += '<div><strong>升级条件</strong>：' + esc(d.escalate_if) + '</div>';
+      }
+      if (!html) html = '<div>暂无诊断字典，请对照生产运维方案处置。</div>';
+      return html;
+    }
+    function render(data) {
+      document.getElementById('title').textContent = (data.project || '商城') + ' · 运维监控';
+      var overall = document.getElementById('overall');
+      overall.className = 'badge ' + badgeClass(data.overall);
+      overall.textContent = data.overall || 'unknown';
+      document.getElementById('meta').textContent =
+        '主机 ' + (data.hostname || '-') +
+        ' · 探测 ' + (data.generated_at || '-') +
+        ' · ' + (data.agent || '-');
+
+      renderSummary(data);
+      renderEvents(data.events || []);
+
+      var checks = data.checks || [];
+      var byInst = {};
+      checks.forEach(function (c) {
+        var inst = c.instance || 'infra';
+        if (!byInst[inst]) byInst[inst] = [];
+        byInst[inst].push(c);
+      });
+      var order = ['www', 'shop', 'property', 'infra', 'backup'];
+      Object.keys(byInst).forEach(function (k) {
+        if (order.indexOf(k) < 0) order.push(k);
+      });
+
+      var sections = document.getElementById('sections');
+      sections.innerHTML = '';
+      order.forEach(function (inst) {
+        var list = byInst[inst];
+        if (!list || !list.length) return;
+        var ov = 'ok';
+        list.forEach(function (c) {
+          var r = { ok: 0, warn: 1, crit: 2, unknown: 1 }[c.level] || 1;
+          var cur = { ok: 0, warn: 1, crit: 2, unknown: 1 }[ov] || 0;
+          if (r > cur) ov = c.level;
+        });
+        var sec = document.createElement('div');
+        sec.className = 'section';
+        sec.innerHTML = '<h2><span class="' + instClass(ov) + '">●</span> ' +
+          esc(INSTANCE_LABEL[inst] || inst) +
+          ' <span class="badge ' + badgeClass(ov) + '">' + esc(ov) + '</span></h2><div class="grid"></div>';
+        var grid = sec.querySelector('.grid');
+        list.forEach(function (c) {
+          var card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML =
+            '<div class="top"><h3></h3><span class="badge"></span></div>' +
+            '<div class="msg"></div>' +
+            '<div class="hint">点击展开诊断与推荐动作</div>' +
+            '<div class="detail"></div>';
+          card.querySelector('h3').textContent = c.name || c.id;
+          var b = card.querySelector('.badge');
+          b.className = 'badge ' + badgeClass(c.level);
+          b.textContent = c.level || '?';
+          card.querySelector('.msg').textContent = c.message || '';
+          card.querySelector('.detail').innerHTML = diagnosisHtml(c);
+          card.addEventListener('click', function () {
+            card.classList.toggle('open');
+          });
+          grid.appendChild(card);
+        });
+        sections.appendChild(sec);
+      });
+    }
+    function load() {
+      fetch('status.json?_=' + Date.now(), { cache: 'no-store' })
+        .then(function (r) {
+          if (!r.ok) throw new Error('HTTP ' + r.status);
+          return r.json();
+        })
+        .then(render)
+        .catch(function (e) {
+          document.getElementById('meta').innerHTML =
+            '<span class="err">无法加载 status.json：' + esc(e.message) +
+            '（请确认 agent 已运行）</span>';
+        });
+    }
+    load();
+    setInterval(load, 30000);
+  </script>
+</body>
+</html>

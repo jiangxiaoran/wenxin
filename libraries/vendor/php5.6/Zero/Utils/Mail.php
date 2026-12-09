@@ -27,7 +27,15 @@ class Zero_Utils_Mail
 			$mail = new PHPMailer(true);
 			$mail->isSMTP();
 			$mail->SMTPSecure = "ssl";
-			//$mail->SMTPDebug = 3; 
+			//$mail->SMTPDebug = 3;
+			// 测站/老旧 OpenSSL 常因证书链校验失败导致 SMTP connect() failed
+			$mail->SMTPOptions = array(
+				'ssl' => array(
+					'verify_peer' => false,
+					'verify_peer_name' => false,
+					'allow_self_signed' => true,
+				),
+			);
 
 			$mail->CharSet  = 'UTF-8'; //设置邮件的字符编码，这很重要，不然中文乱码
 			$mail->SMTPAuth = true; //开启认证

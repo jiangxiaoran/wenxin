@@ -72,16 +72,16 @@
 								<text>x{{item.order_item_quantity}}</text>
 							</view>
 							<view class="price">
-								¥{{item.item_unit_price.toFixed(2)}}
+								¥{{Number(item.item_unit_price||0).toFixed(2)}}
 								<text v-if="item.order_item_discount_amount>0" class="red">（会员折扣¥{{item.order_item_discount_amount}})</text>
 								<text v-if="item.item_unit_price==0&item.activity_type_id==1102">（赠品）</text>
 							</view>
-							<view class="price">
-								{{item.item_unit_points.toFixed(2)}} 积分
+							<view class="price points-price" v-if="linePoints(item)>0">
+								{{formatPoints(linePoints(item))}} 积分
 							</view>
 						</view>
 					</view>
-					<view  v-if="(list.order_state_id==2030||list.order_state_id==2040||list.order_state_id==2060)&order_item_points_fee==0&!(item.item_unit_price==0&item.activity_type_id==1102)&&!is_shop"  :class="list.is_virtual&list.order_state_id==2060?'button2':'button'">
+					<view  v-if="(list.order_state_id==2030||list.order_state_id==2040||list.order_state_id==2060)&exchange_points_fee==0&!(item.item_unit_price==0&item.activity_type_id==1102)&&!is_shop"  :class="list.is_virtual&list.order_state_id==2060?'button2':'button'">
 						<view v-if="list.order_state_id==2030&item.return_info==''&list.can_return&item.if_return==1" @click="goReturn('/order/returnSubmit?status=1&order_id='+item.order_id+'&order_item_id='+item.order_item_id)">退款</view>
 						<view v-if="list.order_state_id==2040&item.return_info==''&list.can_return&item.if_return==1" @click="goReturn('/order/returnSubmit?order_id='+item.order_id+'&order_item_id='+item.order_item_id)">退款</view>
 						<view v-if="list.order_state_id==2060&item.return_info==''&list.can_return&item.if_return==1" @click="goReturn('/order/returnSubmit?order_id='+item.order_id+'&order_item_id='+item.order_item_id)">申请售后</view>
@@ -98,8 +98,11 @@
 						<text class="left">{{list.pre_status?'需付款':'实付款'}}</text>
 						<text class="right">
 							<text>¥</text><text class="center">{{order_payment_amount}}</text>
-							<text v-if="order_item_points_fee>0">+{{order_item_points_fee}}积分</text>
 						</text>
+					</view>
+					<view class="last" v-if="orderPointsTotal>0">
+						<text class="left">积分</text>
+						<text class="right points-total">{{formatPoints(orderPointsTotal)}}积分</text>
 					</view>
 					<view class="last" v-if="list.pre_status">
 						<text class="left">预售金额</text>
@@ -210,7 +213,9 @@
 				bottomShow:false,
 				id:'',
 				order_id:'',
-				order_item_points_fee:0,
+				order_item_points_fee:0, // 兼容旧逻辑
+				exchange_points_fee:0, // 积分换购 fee（>0 时隐藏普通退款入口）
+				orderPointsTotal:0, // 展示用：换购 fee 或日常 unit_points×数量合计
 				logistics:{},
 				payWord:'',
 				presaleStatus:0,
@@ -272,6 +277,36 @@
 					url=url+'&is_mp=1'
 				}
 				this.navTo(url)
+			},
+			/** 单行积分：换购用 order_item_points_fee；日常购物用单价积分×数量 */
+			linePoints(item) {
+				if (!item) return 0
+				var fee = Number(item.order_item_points_fee || 0)
+				if (fee > 0) return fee
+				var unit = Number(item.item_unit_points || 0)
+				var qty = Number(item.order_item_quantity || 1)
+				if (unit > 0) return unit * (qty > 0 ? qty : 1)
+				return 0
+			},
+			formatPoints(n) {
+				var v = Number(n || 0)
+				if (!isFinite(v) || v <= 0) return '0'
+				// 整数不显示小数；有小数最多 2 位
+				if (Math.abs(v - Math.round(v)) < 1e-9) return String(Math.round(v))
+				return v.toFixed(2)
+			},
+			syncOrderPoints() {
+				var total = 0
+				var exchange = 0
+				var items = (this.list && this.list.items) ? this.list.items : []
+				for (var i = 0; i < items.length; i++) {
+					var fee = Number(items[i].order_item_points_fee || 0)
+					if (fee > 0) exchange += fee
+					total += this.linePoints(items[i])
+				}
+				this.exchange_points_fee = exchange > 0 ? exchange : 0
+				this.order_item_points_fee = this.exchange_points_fee
+				this.orderPointsTotal = total > 0 ? total : 0
 			},
 			goGood(id){
 				if(this.is_mp&&!this.is_shop){
@@ -524,11 +559,7 @@
 									}
 								}, 1000)
 							}
-							if(this.list.items[0].order_item_points_fee){
-								if(this.list.items[0].order_item_points_fee>0){
-									this.order_item_points_fee=this.list.items[0].order_item_points_fee
-								}
-							}
+							this.syncOrderPoints()
 							if (this.list.order_state_id == 2040 || this.list.order_state_id == 2060) {
 								this.getTransport()
 							}
@@ -660,11 +691,7 @@
 									}
 								}, 1000)
 							}
-							if(this.list.items[0].order_item_points_fee){
-								if(this.list.items[0].order_item_points_fee>0){
-									this.order_item_points_fee=this.list.items[0].order_item_points_fee
-								}
-							}
+							this.syncOrderPoints()
 							if (this.list.order_state_id == 2040 || this.list.order_state_id == 2060) {
 								this.getTransport()
 							}
@@ -938,6 +965,11 @@
 									color: $redColor;
 								}
 							}
+							.points-price {
+								margin-top: 6upx;
+								color: $redColor;
+								font-size: 26upx;
+							}
 						}
 					}
 
@@ -964,6 +996,9 @@
 
 				.orderPrice {
 					margin: 20upx 0 0 0;
+					.points-total {
+						color: $redColor;
+					}
 					view {
 						display: flex;
 						justify-content: space-between;

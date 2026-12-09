@@ -27,6 +27,8 @@ shop/configs/passport.ini.php
 .env.*
 *.pem
 *.key
+docs/ops/deploy/dev-env/.secrets.local
+docs/ops/deploy/dev-env/_tmp_*.py
 
 # Large DB dump (keep offline / object storage)
 wfwx.sql

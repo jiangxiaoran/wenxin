@@ -1,0 +1,29 @@
+---
+description: 本地→测试站→生产 三档隔离；禁止模拟器/压测/开发种子打到正式域名与正式库
+alwaysApply: true
+---
+
+# 环境隔离（物业 × 商城）
+
+权威说明：`docs/ops/deploy/ENV-ISOLATION.md`
+
+## 节奏（必须）
+
+1. **先本地** `127.0.0.1:8080` + 本机 MySQL `3307/wfwx` 测通（模拟器 + 后台）
+2. **再测试站** **`60.205.148.114`**（目录对齐生产：`/home/wwwroot/default`→测站库 `wfwx`；详见 `docs/ops/deploy/dev-env/TEST-SERVER-FULL.md`）
+3. **最后生产** `default`/`wfwx`、`default2`/`wfwx2` — 仅增量发布与受控冒烟
+
+> 旧 `mall-dev`/`154.9.226.169:8088` 已弃用为默认 T；用户说「测试服务器/完整测试」一律指 `60.205.148.114`。
+
+## 生产硬禁止
+
+- 禁止模拟器 / `run_suite` / stress / grant 指向正式域名或生产 IP
+- 禁止在生产库执行 `002`/`003`/`005`/`006` 等开发种子 SQL
+- 禁止把 `property_dev_client` / `dev_only_secret` 配进生产
+- 禁止混用 `wfwx` 与 `wfwx2`、混目录 `default` 与 `default2`
+- 临时改 `passport_app_url` 只允许本机验收，测完必须 restore
+
+## Agent 行为
+
+- 默认所有探测、脚本、`base_url` 使用本地；用户未明确要求时不要连测试站写库，更不要碰生产
+- 用户说「部署/上线」时先确认目标档（L/T/P）与清单站点，再动手

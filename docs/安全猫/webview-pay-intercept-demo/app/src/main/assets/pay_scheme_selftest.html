@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>支付唤起自测</title>
+  <style>
+    body { font-family: sans-serif; padding: 16px; line-height: 1.5; }
+    button { display: block; width: 100%; margin: 10px 0; padding: 14px; font-size: 16px; }
+    .hint { color: #555; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <h2>方案 A 拦截自测</h2>
+  <p class="hint">假参数不会真付。「系统繁忙」= 已进微信。财付通 https 不应跳到 Chrome。</p>
+
+  <button type="button" id="btnWeixin">① weixin:// 外开微信</button>
+  <button type="button" id="btnIntent">② intent://（桥）</button>
+  <button type="button" id="btnIntentNav">②b intent://（WebView 导航）</button>
+  <button type="button" id="btnTenpay">③ 假 tenpay https（应留在 WebView）</button>
+
+  <script>
+    var INTENT = 'intent://wap/pay?prepayid=demo_selftest#Intent;scheme=weixin;package=com.tencent.mm;end';
+
+    document.getElementById('btnWeixin').onclick = function () {
+      location.href = 'weixin://wap/pay?prepayid=demo_selftest';
+    };
+    document.getElementById('btnIntent').onclick = function () {
+      if (window.DemoBridge) DemoBridge.openExternal(INTENT);
+      else alert('DemoBridge 不可用');
+    };
+    document.getElementById('btnIntentNav').onclick = function () {
+      location.href = INTENT;
+    };
+    document.getElementById('btnTenpay').onclick = function () {
+      // 正确：WebView 内打开；错误：被丢进 Chrome
+      location.href = 'https://wx.tenpay.com/cgi-bin/mmpayweb-bin/checkmweb?prepay_id=demo_selftest';
+    };
+  </script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+{
+  "enabled": true,
+  "default_profile": "tenant_001",
+  "timeout_sec": 10,
+  "connect_timeout_sec": 3,
+  "retry_on_50000": 3,
+  "retry_interval_sec": 1,
+  "silent_jump_require_sign": false,
+  "silent_jump_sign_skew_sec": 600,
+  "silent_jump_sign_secret": "",
+  "profiles": {
+    "tenant_001": {
+      "enabled": true,
+      "base_url": "https://物业联调域名或正式域名",
+      "bind_path": "/gateway/mall/member/bind",
+      "secret_key": "对方发放的 BOSS 签名密钥"
+    },
+    "tenant_other": {
+      "enabled": true,
+      "base_url": "https://另一物业网关",
+      "bind_path": "/service/gateway/mall/member/bind",
+      "secret_key": "另一套密钥"
+    }
+  },
+  "comment": "复制为 bind_outbound.json。profiles.key = shop_property_api_client.property_tenant_id。单物业也可不写 profiles，改用顶层 base_url/bind_path/secret_key。地址常变只改 base_url；密钥放 secret_key（勿与入站 HMAC secret 混淆）。*.e2e.json 不会被代码加载。"
+}

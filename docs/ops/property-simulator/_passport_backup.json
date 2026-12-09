@@ -1,0 +1,14 @@
+{
+  "shop_base_config": {
+    "passport_app_url": "http://127.0.0.1:8082/account.php",
+    "shop_app_url": "http://127.0.0.1:8081/index.php"
+  },
+  "admin_base_config": {
+    "passport_app_url": "http://127.0.0.1:8082/account.php",
+    "shop_app_url": "http://127.0.0.1:8081/index.php"
+  },
+  "account_base_config": {
+    "passport_app_url": "http://127.0.0.1:8082/account.php",
+    "shop_app_url": "http://127.0.0.1:8081/index.php"
+  }
+}

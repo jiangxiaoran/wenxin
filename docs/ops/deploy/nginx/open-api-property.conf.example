@@ -1,0 +1,15 @@
+# 物业 Open API — Nginx 片段示例（增量加入业务站 server{}，勿整文件覆盖）
+# 测试站示例：154 mall-dev :8088
+# 生产站确认后再合并到 www / shop 对应 server
+
+location ^~ /open-api/property/v1/ {
+    # 指向站点下 shop/open-api/property/v1/index.php
+    # 按实际 root 调整，例如 root /home/wwwroot/default;
+    include fastcgi_params;
+    fastcgi_param SCRIPT_FILENAME $document_root/shop/open-api/property/v1/index.php;
+    fastcgi_param REQUEST_URI $request_uri;
+    fastcgi_pass 127.0.0.1:9056;   # 按本机 php-fpm listen 修改
+}
+
+# 若站点 root 直接是 shop 目录，则改为：
+# fastcgi_param SCRIPT_FILENAME $document_root/open-api/property/v1/index.php;

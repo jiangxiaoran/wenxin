@@ -1,0 +1,2 @@
+PHP Warning:  The magic method __get() must have public visibility and cannot be static in Q:\work\wenxin\code\libraries\vendor\php5.6\Zero\Model.php on line 1833
+PHP Warning:  The magic method __set() must have public visibility and cannot be static in Q:\work\wenxin\code\libraries\vendor\php5.6\Zero\Model.php on line 1847

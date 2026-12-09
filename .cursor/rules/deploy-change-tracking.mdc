@@ -1,0 +1,32 @@
+---
+description: 开发改动必须记入改动清单；部署按线上审计增量拷贝，禁止整包覆盖
+alwaysApply: true
+---
+
+# 改动清单与部署约定
+
+## 开发过程（必须）
+
+- 每个开发项（功能/迭代）维护一份改动清单：`docs/ops/deploy/changes/<功能短名>.md`
+- 清单中逐条记录：**路径、新增/修改/删除、目标站点（default / default2 / 两者）、是否可覆盖线上同名文件**
+- 优先做成**独立新文件/新目录**（如物业同步 API），少改现有控制器/模型；若必须改存量文件，在清单里标 `TOUCH_EXISTING` 并说明原因
+- 不要把运维文档、探测脚本、本地 `docs/` 当成业务发布物
+
+## 部署时（必须对照线上审计）
+
+- 线上是双站：`/home/wwwroot/default`→www/`wfwx`，`default2`→shop/`wfwx2`；发到哪站以需求为准，**禁止混目录混库**
+- **禁止**用本地仓库整包覆盖线上；只按改动清单增量拷贝
+- **禁止覆盖**线上：`*config*.ini.php`、`cache.ini.php`、`redis.ini.php`、`global.ini.php`、`db` 类配置，以及整个 `shop/data`、`shop_admin/data`、`account/data`（上传/日志）
+- 本地与线上业务代码大体同源但**非字节一致**（尤其 default2 有一批存量 PHP 漂移）；改存量文件前先以**线上文件为基线**再合入
+- 配置/图片/日志/构建产物不一致视为正常，不纳入「代码是否一致」判断
+- 发布前：备份将覆盖的线上文件；发布后做对应接口/页面冒烟
+
+## 与监控/测试机
+
+- 运维监控、探测脚本放独立目录（如 `/opt/mall-ops-monitor`），不影响业务站 80/443
+- 测试机联调优先外置 MySQL/Redis；应用机增量部署同样遵守改动清单
+
+## 环境隔离（与 env-isolation 规则一致）
+
+- 验收顺序：本地 → 测试站（`60.205.148.114`，目录同生产 default）→ 生产；详见 `docs/ops/deploy/ENV-ISOLATION.md` / `docs/ops/deploy/dev-env/TEST-SERVER-FULL.md`
+- 模拟器/压测/开发种子 SQL **禁止**指向正式域名与正式库 `wfwx`/`wfwx2` 生产实例

@@ -103,6 +103,30 @@
 		</view>
 
 		<view class="content">
+			<view class="title"><text>到家服务</text><text></text></view>
+			<view class="iconBox">
+				<view class="icon" @click="navTo('/service/list')">
+					<view>
+						<image src="/static/icon/index_dianpu2.png" mode="aspectFit">
+					</view>
+					<view>服务大厅</view>
+				</view>
+				<view class="icon" @click="navTo('/service/orders')">
+					<view>
+						<image src="/static/icon/daifukuan.png" mode="aspectFit">
+					</view>
+					<view>服务订单</view>
+				</view>
+				<view class="icon" v-if="isTechnician" @click="navTo('/technician/index')">
+					<view>
+						<image src="/static/icon/index_rexiao2.gif" mode="aspectFit">
+					</view>
+					<view>技师工作台</view>
+				</view>
+			</view>
+		</view>
+
+		<view class="content">
 			<view class="title"><text>虚拟订单</text><text @click="navTo('/order/virtualList?id=0')">查看全部</text></view>
 			<view class="iconBox">
 				<view class="icon" @click="navTo('/order/virtualList?id=1')">
@@ -283,6 +307,7 @@
 				result: false, //是否可以切换卖家
 				applyShow: false, //是否显示商家入驻
 				loginStatus: 0, //1未登录2已登录
+				isTechnician: false,
 				distributionShow: '',
 				company: '',
 				plusTime: '',
@@ -491,6 +516,22 @@
 						index: index
 					})
 				}
+			},
+			checkTechnician() {
+				if (!this.$state || !this.$state.hasLogin) {
+					this.isTechnician = false
+					return
+				}
+				this.$get('index.php?ctl=Service_Tech&met=profile&typ=json', {})
+					.then((res) => {
+						// http 层不按业务 status 分流；非技师接口会返回 status=250
+						const ok = res && Number(res.status) === 200
+						const tech = ok && res.data && res.data.technician
+						this.isTechnician = !!(tech && tech.id && tech.audit_status === 'APPROVED')
+					})
+					.catch(() => {
+						this.isTechnician = false
+					})
 			}
 		},
 		onShow() {
@@ -509,7 +550,9 @@
 				// #endif
 				this.getResult()
 				this.getMessage()
+				this.checkTechnician()
 			} else {
+				this.isTechnician = false
 				this.waitPay = 0
 				this.waitSend = 0
 				this.waitReceipt = 0

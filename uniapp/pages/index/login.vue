@@ -89,6 +89,7 @@
 	</view>
 </template>
 <script>
+	import { tryPropertyBindAfterLogin, handlePropertyBindResult } from '@/common/propertyChannel.js'
 	export default {
 		data() {
 			return {
@@ -141,11 +142,13 @@
 								key: that.$md5('newPerson'),
 								data: 'newPerson'
 							})
-							if(that.param.type==1){
-								that.goback()
-							}else{
-								that.reLaunch('/user/user')
-							}
+							that.afterLoginPropertyBind().then(function(){
+								if(that.param.type==1){
+									that.goback()
+								}else{
+									that.reLaunch('/user/user')
+								}
+							})
 						}else{
 							uni.hideLoading();
 							that.toast(phoneRes.msg)
@@ -156,6 +159,17 @@
 				}
 			},
 			// #endif
+			afterLoginPropertyBind(){
+				// 入口 B：手动登录后再 bind；入口 A 一般已在 App/首页 silentJump
+				var that = this
+				return tryPropertyBindAfterLogin(function(url, data){
+					return that.$post(url, data || {})
+				}).then(function(r){
+					return handlePropertyBindResult(r, function(url, data){
+						return that.$post(url, data || {})
+					}, function(msg){ that.toast(msg) })
+				}).catch(function(){})
+			},
 			// #ifndef MP-WEIXIN
 			otherLogin(e){
 				//#ifdef H5

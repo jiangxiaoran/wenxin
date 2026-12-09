@@ -1,0 +1,9 @@
+{
+  "result": "pass",
+  "pass_at": "2026-10-01",
+  "backup_file": "wfwx_2026-10-01_0315.sql.gz",
+  "source": "remote",
+  "duration_min": 45,
+  "note": "异地拉取后在隔离机导入；抽样订单/会员行数一致；演练后已销毁临时库",
+  "operator": "ops"
+}

@@ -1,0 +1,4 @@
+# 每 5 分钟跑一轮；短超时，对业务压力很小
+# 路径按实际部署修改
+
+*/5 * * * * /usr/bin/python /opt/mall-ops-monitor/agent/mall_ops_agent.py /opt/mall-ops-monitor/config.json >> /opt/mall-ops-monitor/data/agent.log 2>&1

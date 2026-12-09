@@ -1,0 +1,1320 @@
+商城只读探测报告
+脚本版本: 1.0.0
+开始时间: 2026-10-21T09:22:31+0800
+执行用户: uid=0(root) gid=0(root) groups=0(root)
+主机名: iZ2ze2p4ob41x9b6tmifj3Z
+工作目录: /root
+提示路径: /home/wwwroot/default2
+模式: READ-ONLY（本脚本不写系统配置、不改数据库）
+
+================================================================
+## 1. 操作系统与主机
+================================================================
+
+--- uname ---
+Linux iZ2ze2p4ob41x9b6tmifj3Z 3.10.0-1160.119.1.el7.x86_64 #1 SMP Tue Jun 4 14:43:51 UTC 2024 x86_64 x86_64 x86_64 GNU/Linux
+
+--- os-release ---
+NAME="CentOS Linux"
+VERSION="7 (Core)"
+ID="centos"
+ID_LIKE="rhel fedora"
+VERSION_ID="7"
+PRETTY_NAME="CentOS Linux 7 (Core)"
+ANSI_COLOR="0;31"
+CPE_NAME="cpe:/o:centos:centos:7"
+HOME_URL="https://www.centos.org/"
+BUG_REPORT_URL="https://bugs.centos.org/"
+
+CENTOS_MANTISBT_PROJECT="CentOS-7"
+CENTOS_MANTISBT_PROJECT_VERSION="7"
+REDHAT_SUPPORT_PRODUCT="centos"
+REDHAT_SUPPORT_PRODUCT_VERSION="7"
+
+
+--- uptime ---
+ 09:22:31 up 43 days, 19:43,  1 user,  load average: 0.25, 0.28, 0.31
+
+--- timedatectl ---
+      Local time: Wed 2026-10-21 09:22:31 CST
+  Universal time: Wed 2026-10-21 01:22:31 UTC
+        RTC time: Wed 2026-10-21 01:22:30
+       Time zone: Asia/Shanghai (CST, +0800)
+     NTP enabled: yes
+NTP synchronized: yes
+ RTC in local TZ: no
+      DST active: n/a
+
+--- who -b ---
+         system boot  2026-09-07 13:38
+
+--- last reboot ---
+reboot   system boot  3.10.0-1160.119. Mon Sep  7 13:38 - 09:22 (43+19:43)  
+reboot   system boot  3.10.0-1160.119. Mon Sep  7 13:36 - 09:22 (43+19:45)  
+reboot   system boot  3.10.0-1160.119. Tue May 19 09:35 - 13:36 (111+04:00) 
+
+--- cpu ---
+Architecture:          x86_64
+CPU(s):                8
+On-line CPU(s) list:   0-7
+Thread(s) per core:    2
+Core(s) per socket:    4
+Model name:            Intel(R) Xeon(R) Platinum
+CPU MHz:               2500.000
+NUMA node0 CPU(s):     0-7
+
+--- memory ---
+              total        used        free      shared  buff/cache   available
+Mem:            30G        6.5G        455M        9.0M         23G         23G
+Swap:          8.0G          0B        8.0G
+
+--- disk df ---
+Filesystem     Type      Size  Used Avail Use% Mounted on
+devtmpfs       devtmpfs   16G     0   16G   0% /dev
+tmpfs          tmpfs      16G     0   16G   0% /dev/shm
+tmpfs          tmpfs      16G  568K   16G   1% /run
+tmpfs          tmpfs      16G     0   16G   0% /sys/fs/cgroup
+/dev/vda1      ext4       99G   88G  6.4G  94% /
+/dev/vda2      ext4      197G  166G   21G  89% /home/wwwroot
+tmpfs          tmpfs     3.1G     0  3.1G   0% /run/user/0
+
+--- inode ---
+Filesystem     Inodes IUsed IFree IUse% Mounted on
+devtmpfs         3.9M   372  3.9M    1% /dev
+tmpfs            3.9M     2  3.9M    1% /dev/shm
+tmpfs            3.9M   460  3.9M    1% /run
+tmpfs            3.9M    16  3.9M    1% /sys/fs/cgroup
+/dev/vda1        6.3M  116K  6.2M    2% /
+/dev/vda2         13M  697K   12M    6% /home/wwwroot
+tmpfs            3.9M     1  3.9M    1% /run/user/0
+
+--- lsblk ---
+NAME   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
+vda    253:0    0  300G  0 disk 
+├─vda1 253:1    0  100G  0 part /
+└─vda2 253:2    0  200G  0 part /home/wwwroot
+
+--- mount ---
+sysfs on /sys type sysfs (rw,nosuid,nodev,noexec,relatime)
+proc on /proc type proc (rw,nosuid,nodev,noexec,relatime)
+devtmpfs on /dev type devtmpfs (rw,nosuid,size=16112276k,nr_inodes=4028069,mode=755)
+securityfs on /sys/kernel/security type securityfs (rw,nosuid,nodev,noexec,relatime)
+tmpfs on /dev/shm type tmpfs (rw,nosuid,nodev)
+devpts on /dev/pts type devpts (rw,nosuid,noexec,relatime,gid=5,mode=620,ptmxmode=000)
+tmpfs on /run type tmpfs (rw,nosuid,nodev,mode=755)
+tmpfs on /sys/fs/cgroup type tmpfs (ro,nosuid,nodev,noexec,mode=755)
+cgroup on /sys/fs/cgroup/systemd type cgroup (rw,nosuid,nodev,noexec,relatime,xattr,release_agent=/usr/lib/systemd/systemd-cgroups-agent,name=systemd)
+pstore on /sys/fs/pstore type pstore (rw,nosuid,nodev,noexec,relatime)
+cgroup on /sys/fs/cgroup/pids type cgroup (rw,nosuid,nodev,noexec,relatime,pids)
+cgroup on /sys/fs/cgroup/cpuset type cgroup (rw,nosuid,nodev,noexec,relatime,cpuset)
+cgroup on /sys/fs/cgroup/hugetlb type cgroup (rw,nosuid,nodev,noexec,relatime,hugetlb)
+cgroup on /sys/fs/cgroup/devices type cgroup (rw,nosuid,nodev,noexec,relatime,devices)
+cgroup on /sys/fs/cgroup/freezer type cgroup (rw,nosuid,nodev,noexec,relatime,freezer)
+cgroup on /sys/fs/cgroup/blkio type cgroup (rw,nosuid,nodev,noexec,relatime,blkio)
+cgroup on /sys/fs/cgroup/net_cls,net_prio type cgroup (rw,nosuid,nodev,noexec,relatime,net_prio,net_cls)
+cgroup on /sys/fs/cgroup/cpu,cpuacct type cgroup (rw,nosuid,nodev,noexec,relatime,cpuacct,cpu)
+cgroup on /sys/fs/cgroup/memory type cgroup (rw,nosuid,nodev,noexec,relatime,memory)
+cgroup on /sys/fs/cgroup/perf_event type cgroup (rw,nosuid,nodev,noexec,relatime,perf_event)
+configfs on /sys/kernel/config type configfs (rw,relatime)
+/dev/vda1 on / type ext4 (rw,relatime,data=ordered)
+systemd-1 on /proc/sys/fs/binfmt_misc type autofs (rw,relatime,fd=25,pgrp=1,timeout=0,minproto=5,maxproto=5,direct,pipe_ino=14837)
+debugfs on /sys/kernel/debug type debugfs (rw,relatime)
+mqueue on /dev/mqueue type mqueue (rw,relatime)
+hugetlbfs on /dev/hugepages type hugetlbfs (rw,relatime)
+/dev/vda2 on /home/wwwroot type ext4 (rw,relatime,data=ordered)
+sunrpc on /var/lib/nfs/rpc_pipefs type rpc_pipefs (rw,relatime)
+tmpfs on /run/user/0 type tmpfs (rw,nosuid,nodev,relatime,size=3224572k,mode=700)
+
+================================================================
+## 2. 网络与监听端口（安全组对照用）
+================================================================
+
+--- ip addr ---
+lo               UNKNOWN        127.0.0.1/8 ::1/128 
+eth0             UP             172.27.125.7/20 fe80::216:3eff:fe45:bdaf/64 
+
+--- ip route ---
+default via 172.27.127.253 dev eth0 
+169.254.0.0/16 dev eth0 scope link metric 1002 
+172.27.112.0/20 dev eth0 proto kernel scope link src 172.27.125.7 
+
+--- public ip hint ---
+47.95.68.20
+
+--- ss listen ---
+Netid  State      Recv-Q Send-Q Local Address:Port               Peer Address:Port              
+udp    UNCONN     0      0         *:68                    *:*                   users:(("dhclient",pid=911,fd=6))
+udp    UNCONN     0      0         *:111                   *:*                   users:(("rpcbind",pid=642,fd=6))
+udp    UNCONN     0      0      127.0.0.1:323                   *:*                   users:(("chronyd",pid=659,fd=5))
+udp    UNCONN     0      0         *:808                   *:*                   users:(("rpcbind",pid=642,fd=7))
+udp    UNCONN     0      0      [::]:111                [::]:*                   users:(("rpcbind",pid=642,fd=9))
+udp    UNCONN     0      0         [::1]:323                [::]:*                   users:(("chronyd",pid=659,fd=6))
+udp    UNCONN     0      0      [::]:808                [::]:*                   users:(("rpcbind",pid=642,fd=10))
+tcp    LISTEN     0      50        *:3306                  *:*                   users:(("mysqld",pid=1667,fd=18))
+tcp    LISTEN     0      7         *:3690                  *:*                   users:(("svnserve",pid=1083,fd=3))
+tcp    LISTEN     0      128    127.0.0.1:11211                 *:*                   users:(("memcached",pid=1718,fd=26))
+tcp    LISTEN     0      128    127.0.0.1:6379                  *:*                   users:(("redis-server",pid=1029,fd=6))
+tcp    LISTEN     0      128       *:111                   *:*                   users:(("rpcbind",pid=642,fd=8))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=19),("nginx",pid=1139,fd=19),("nginx",pid=1138,fd=19),("nginx",pid=1136,fd=19),("nginx",pid=1135,fd=19),("nginx",pid=1134,fd=19),("nginx",pid=1132,fd=19),("nginx",pid=1131,fd=19),("nginx",pid=1130,fd=19))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=18),("nginx",pid=1139,fd=18),("nginx",pid=1138,fd=18),("nginx",pid=1136,fd=18),("nginx",pid=1135,fd=18),("nginx",pid=1134,fd=18),("nginx",pid=1132,fd=18),("nginx",pid=1131,fd=18),("nginx",pid=1130,fd=18))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=17),("nginx",pid=1139,fd=17),("nginx",pid=1138,fd=17),("nginx",pid=1136,fd=17),("nginx",pid=1135,fd=17),("nginx",pid=1134,fd=17),("nginx",pid=1132,fd=17),("nginx",pid=1131,fd=17),("nginx",pid=1130,fd=17))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=16),("nginx",pid=1139,fd=16),("nginx",pid=1138,fd=16),("nginx",pid=1136,fd=16),("nginx",pid=1135,fd=16),("nginx",pid=1134,fd=16),("nginx",pid=1132,fd=16),("nginx",pid=1131,fd=16),("nginx",pid=1130,fd=16))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=15),("nginx",pid=1139,fd=15),("nginx",pid=1138,fd=15),("nginx",pid=1136,fd=15),("nginx",pid=1135,fd=15),("nginx",pid=1134,fd=15),("nginx",pid=1132,fd=15),("nginx",pid=1131,fd=15),("nginx",pid=1130,fd=15))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=14),("nginx",pid=1139,fd=14),("nginx",pid=1138,fd=14),("nginx",pid=1136,fd=14),("nginx",pid=1135,fd=14),("nginx",pid=1134,fd=14),("nginx",pid=1132,fd=14),("nginx",pid=1131,fd=14),("nginx",pid=1130,fd=14))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=13),("nginx",pid=1139,fd=13),("nginx",pid=1138,fd=13),("nginx",pid=1136,fd=13),("nginx",pid=1135,fd=13),("nginx",pid=1134,fd=13),("nginx",pid=1132,fd=13),("nginx",pid=1131,fd=13),("nginx",pid=1130,fd=13))
+tcp    LISTEN     0      128       *:80                    *:*                   users:(("nginx",pid=1140,fd=11),("nginx",pid=1139,fd=11),("nginx",pid=1138,fd=11),("nginx",pid=1136,fd=11),("nginx",pid=1135,fd=11),("nginx",pid=1134,fd=11),("nginx",pid=1132,fd=11),("nginx",pid=1131,fd=11),("nginx",pid=1130,fd=11))
+tcp    LISTEN     0      128       *:22                    *:*                   users:(("sshd",pid=1713,fd=3))
+tcp    LISTEN     0      128       *:443                   *:*                   users:(("nginx",pid=1140,fd=12),("nginx",pid=1139,fd=12),("nginx",pid=1138,fd=12),("nginx",pid=1136,fd=12),("nginx",pid=1135,fd=12),("nginx",pid=1134,fd=12),("nginx",pid=1132,fd=12),("nginx",pid=1131,fd=12),("nginx",pid=1130,fd=12))
+tcp    LISTEN     0      128    [::]:111                [::]:*                   users:(("rpcbind",pid=642,fd=11))
+tcp    LISTEN     0      128    [::]:22                 [::]:*                   users:(("sshd",pid=1713,fd=4))
+
+--- firewalld ---
+firewalld 无/无权限
+
+--- iptables ---
+Chain INPUT (policy ACCEPT)
+target     prot opt source               destination         
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0           
+ACCEPT     all  --  0.0.0.0/0            0.0.0.0/0            state RELATED,ESTABLISHED
+ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:22
+ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:80
+ACCEPT     tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:443
+DROP       tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:3306
+ACCEPT     icmp --  0.0.0.0/0            0.0.0.0/0            icmptype 8
+DROP       tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:6379
+DROP       tcp  --  0.0.0.0/0            0.0.0.0/0            tcp dpt:11211
+DROP       udp  --  0.0.0.0/0            0.0.0.0/0            udp dpt:11211
+
+Chain FORWARD (policy ACCEPT)
+target     prot opt source               destination         
+
+Chain OUTPUT (policy ACCEPT)
+target     prot opt source               destination         
+
+--- ufw ---
+
+================================================================
+## 3. 进程与关键服务
+================================================================
+
+--- nginx/apache/php-fpm/mysql/redis processes ---
+root       981  0.0  0.0 282520 11988 ?        Ss   Sep07   3:20 php-fpm: master process (/usr/local/php/etc/php-fpm.conf)
+root      1029  0.2  0.1 230800 60304 ?        Ssl  Sep07 154:41 /usr/local/redis/bin/redis-server 127.0.0.1:6379
+root      1031  0.0  0.0 115548  1736 ?        S    Sep07   0:00 /bin/sh /usr/local/mysql/bin/mysqld_safe --datadir=/usr/local/mysql/var --pid-file=/usr/local/mysql/var/iZ2ze2p4ob41x9b6tmifj3Z.pid
+root      1130  0.0  0.0  34596  1320 ?        Ss   Sep07   0:00 nginx: master process /usr/local/nginx/sbin/nginx -c /usr/local/nginx/conf/nginx.conf
+www       1131  0.1  0.1  56360 33908 ?        S    Sep07 116:28 nginx: worker process
+www       1132  0.0  0.1  58704 36300 ?        S    Sep07  26:33 nginx: worker process
+www       1134  0.1  0.1  56480 33956 ?        S    Sep07 100:50 nginx: worker process
+www       1135  0.0  0.1  62360 39808 ?        S    Sep07  27:05 nginx: worker process
+www       1136  0.1  0.1  56236 33740 ?        S    Sep07  80:44 nginx: worker process
+www       1138  0.0  0.1  63744 41040 ?        S    Sep07  31:07 nginx: worker process
+www       1139  0.0  0.1  56424 33832 ?        S    Sep07  34:44 nginx: worker process
+www       1140  0.1  0.1  56180 33644 ?        S    Sep07  67:43 nginx: worker process
+mysql     1667  9.0 10.8 5910484 3502296 ?     Sl   Sep07 5688:13 /usr/local/mysql/bin/mysqld --basedir=/usr/local/mysql --datadir=/usr/local/mysql/var --plugin-dir=/usr/local/mysql/lib/plugin --user=mysql --log-error=iZ2ze2p4ob41x9b6tmifj3Z.err --open-files-limit=65535 --pid-file=/usr/local/mysql/var/iZ2ze2p4ob41x9b6tmifj3Z.pid --socket=/tmp/mysql.sock --port=3306
+root      1718  0.0  0.0 413952  3276 ?        Ssl  Sep07   5:45 /usr/local/memcached/bin/memcached -d -l 127.0.0.1 -p 11211 -u root -m 64 -c 1024 -P /var/run/memcached.pid
+www      18720  0.2  0.0 379028 21160 ?        S    08:07   0:13 php-fpm: pool www
+www      18721  0.3  0.0 378848 20900 ?        S    08:07   0:15 php-fpm: pool www
+www      18726  0.3  0.0 376988 19560 ?        S    08:08   0:13 php-fpm: pool www
+www      18727  0.2  0.0 379020 21044 ?        S    08:08   0:12 php-fpm: pool www
+www      18728  0.3  0.2 441164 83620 ?        S    08:08   0:16 php-fpm: pool www
+www      18873  0.4  0.1 409420 51872 ?        S    08:25   0:14 php-fpm: pool www
+www      18874  0.3  0.0 379020 21160 ?        S    08:25   0:10 php-fpm: pool www
+www      18875  0.3  0.1 405580 48048 ?        S    08:25   0:13 php-fpm: pool www
+www      18882  0.4  0.0 379020 21192 ?        S    08:25   0:14 php-fpm: pool www
+www      18883  0.4  0.0 379020 21768 ?        S    08:25   0:15 php-fpm: pool www
+www      18884  0.3  0.1 409932 52384 ?        S    08:25   0:11 php-fpm: pool www
+www      18886  0.4  0.0 376972 19516 ?        S    08:25   0:13 php-fpm: pool www
+www      18888  0.4  0.0 376716 19260 ?        S    08:25   0:16 php-fpm: pool www
+www      18889  0.3  0.1 314248 41612 ?        S    08:25   0:11 php-fpm: pool www
+www      18890  0.3  0.0 379020 21208 ?        S    08:25   0:12 php-fpm: pool www
+www      18891  0.3  0.0 376988 19544 ?        S    08:25   0:12 php-fpm: pool www
+www      18892  0.4  0.0 379020 21176 ?        S    08:25   0:13 php-fpm: pool www
+www      18893  0.4  0.0 376988 19620 ?        S    08:25   0:14 php-fpm: pool www
+www      18900  0.3  0.1 409420 51968 ?        S    08:26   0:13 php-fpm: pool www
+www      18901  0.3  0.2 352392 79652 ?        S    08:26   0:10 php-fpm: pool www
+www      18902  0.3  0.0 290008 16884 ?        S    08:26   0:10 php-fpm: pool www
+www      18914  0.3  0.2 352392 79768 ?        S    08:26   0:11 php-fpm: pool www
+www      18915  0.3  0.0 379036 21180 ?        S    08:27   0:13 php-fpm: pool www
+www      18916  0.3  0.2 352392 79760 ?        S    08:27   0:12 php-fpm: pool www
+www      18920  0.3  0.0 379036 21124 ?        S    08:27   0:12 php-fpm: pool www
+www      18921  0.3  0.0 379036 21088 ?        S    08:27   0:12 php-fpm: pool www
+www      18922  0.3  0.2 352524 79884 ?        S    08:27   0:11 php-fpm: pool www
+www      18923  0.3  0.1 399180 41636 ?        S    08:27   0:12 php-fpm: pool www
+www      18946  0.3  0.2 441164 83644 ?        S    08:28   0:11 php-fpm: pool www
+www      19332  0.3  0.0 290008 16976 ?        S    08:45   0:08 php-fpm: pool www
+www      19333  0.3  0.2 352392 79760 ?        S    08:45   0:08 php-fpm: pool www
+www      19334  0.3  0.0 377756 19824 ?        S    08:45   0:07 php-fpm: pool www
+www      19344  0.2  0.2 352524 79796 ?        S    08:45   0:05 php-fpm: pool www
+www      19346  0.3  0.0 379036 21176 ?        S    08:45   0:07 php-fpm: pool www
+www      19347  0.3  0.2 441164 83620 ?        S    08:45   0:07 php-fpm: pool www
+www      19350  0.3  0.0 375264 17720 ?        S    08:45   0:08 php-fpm: pool www
+www      19351  0.4  0.0 376980 19432 ?        S    08:45   0:09 php-fpm: pool www
+www      19352  0.3  0.0 378844 20908 ?        S    08:45   0:08 php-fpm: pool www
+www      19353  0.3  0.0 290000 16872 ?        S    08:45   0:08 php-fpm: pool www
+www      19354  0.3  0.1 320648 47908 ?        S    08:45   0:07 php-fpm: pool www
+www      19355  0.3  0.0 376988 19440 ?        S    08:45   0:06 php-fpm: pool www
+www      19356  0.3  0.1 326536 53800 ?        S    08:45   0:08 php-fpm: pool www
+www      19360  0.2  0.0 288984 16240 ?        S    08:46   0:06 php-fpm: pool www
+www      19361  0.2  0.0 376988 19436 ?        S    08:46   0:06 php-fpm: pool www
+www      19362  0.4  0.1 321160 48420 ?        S    08:46   0:09 php-fpm: pool www
+www      19363  0.4  0.1 409420 51880 ?        S    08:46   0:09 php-fpm: pool www
+www      19371  0.4  0.1 415308 57772 ?        S    08:46   0:10 php-fpm: pool www
+www      19375  0.4  0.0 376988 19456 ?        S    08:47   0:08 php-fpm: pool www
+www      19376  0.3  0.1 414540 57176 ?        S    08:47   0:07 php-fpm: pool www
+www      19413  0.3  0.0 288984 16248 ?        S    08:48   0:06 php-fpm: pool www
+www      19682  0.3  0.0 288968 16228 ?        S    09:05   0:03 php-fpm: pool www
+www      19683  0.2  0.0 289752 16844 ?        S    09:05   0:02 php-fpm: pool www
+www      19684  0.5  0.0 379036 21100 ?        S    09:05   0:05 php-fpm: pool www
+www      19687  0.5  0.2 352396 79656 ?        S    09:05   0:05 php-fpm: pool www
+www      19695  0.2  0.0 289240 16504 ?        S    09:05   0:02 php-fpm: pool www
+www      19696  0.4  0.0 288984 16344 ?        S    09:05   0:04 php-fpm: pool www
+www      19697  0.3  0.0 289240 16504 ?        S    09:05   0:03 php-fpm: pool www
+www      19698  0.3  0.1 320648 47912 ?        S    09:05   0:03 php-fpm: pool www
+www      19699  0.4  0.1 326536 53904 ?        S    09:05   0:05 php-fpm: pool www
+www      19700  0.1  0.2 344072 71332 ?        S    09:05   0:01 php-fpm: pool www
+www      19709  0.3  0.0 288984 16324 ?        S    09:06   0:03 php-fpm: pool www
+www      19712  0.5  0.2 352392 79656 ?        S    09:06   0:05 php-fpm: pool www
+www      19713  0.3  0.0 379036 21096 ?        S    09:06   0:03 php-fpm: pool www
+www      19715  0.2  0.2 352392 79664 ?        S    09:06   0:02 php-fpm: pool www
+www      19716  0.3  0.0 376988 19440 ?        S    09:06   0:03 php-fpm: pool www
+www      19717  0.1  0.0 376972 19424 ?        S    09:06   0:01 php-fpm: pool www
+
+--- systemd units ---
+memcached.service          loaded active running LSB: memcached - Memory caching daemon
+mysql.service              loaded active running MySQL Community Server
+nginx.service              loaded active running The NGINX HTTP and reverse proxy server
+php-fpm.service            loaded active running The PHP FastCGI Process Manager
+redis.service              loaded active running Redis
+
+--- service status snippets ---
+### systemctl nginx
+active
+enabled
+### systemctl php-fpm
+active
+enabled
+### systemctl mysql
+active
+enabled
+### systemctl redis
+active
+enabled
+
+================================================================
+## 4. PHP 运行时（本商城要求 PHP 5.6 + short_open_tag）
+================================================================
+
+--- php ---
+/usr/bin/php
+PHP 5.6.40 (cli) (built: May 26 2025 21:08:48) 
+Copyright (c) 1997-2016 The PHP Group
+Zend Engine v2.6.0, Copyright (c) 1998-2016 Zend Technologies
+[PHP Modules] bcmath Core ctype curl date dom ereg fileinfo filter ftp gd gettext hash iconv intl json libxml mbstring mcrypt memcached mhash mysql mysqli mysqlnd openssl pcntl pcre PDO pdo_mysql pdo_sqlite Phar posix redis Reflection session shmop SimpleXML soap sockets SPL sqlite3 standard sysvsem tokenizer xml xmlreader xmlrpc xmlwriter xsl Zend Guard Loader zip zlib  [Zend Modules] Zend Guard Loader  
+
+--- php-fpm configs ---
+/usr/local/php/etc:
+total 116
+drwxr-xr-x  2 root root  4096 Aug 22 11:28 .
+drwxr-xr-x 10 root root  4096 May 26  2025 ..
+-rw-r--r--  1 root root  1233 May 26  2025 pear.conf
+-rw-r--r--  1 root root   534 May 29 16:02 php-fpm.conf
+-rw-r--r--  1 root root 23046 May 26  2025 php-fpm.conf.default
+-rw-r--r--  1 root root 73858 Aug 22 11:28 php.ini
+
+--- which php* ---
+lrwxrwxrwx 1 root root 22 May 26  2025 /usr/bin/php -> /usr/local/php/bin/php
+lrwxrwxrwx 1 root root 27 May 26  2025 /usr/bin/php-fpm -> /usr/local/php/sbin/php-fpm
+lrwxrwxrwx 1 root root 25 May 26  2025 /usr/bin/phpize -> /usr/local/php/bin/phpize
+[skip/fail] bash -c ls -la /usr/bin/php* /usr/local/bin/php* 2>/dev/null
+
+================================================================
+## 5. Web 服务器配置与站点
+================================================================
+
+--- nginx -V ---
+nginx version: nginx/1.18.0
+built by gcc 4.8.5 20150623 (Red Hat 4.8.5-44) (GCC) 
+built with OpenSSL 1.1.1g  21 Apr 2020
+TLS SNI support enabled
+configure arguments: --user=www --group=www --prefix=/usr/local/nginx --with-http_stub_status_module --with-http_ssl_module --with-http_v2_module --with-http_gzip_static_module --with-http_sub_module --with-stream --with-stream_ssl_module --with-openssl=/root/lnmp1.7/src/openssl-1.1.1g --with-openssl-opt='enable-weak-ssl-ciphers'
+
+--- nginx conf list ---
+-rw-r--r-- 1 root root 2829 May 27  2025 /etc/nginx/nginx.conf
+[skip/fail] bash -c ls -la /etc/nginx/nginx.conf /etc/nginx/conf.d /etc/nginx/sites-enabled /www/server/nginx/conf 2>/dev/null
+
+--- nginx server_name/root/ssl ---
+### FILE /etc/nginx/nginx.conf
+26:        server_names_hash_bucket_size 128;
+65:        listen 80 default_server reuseport;
+66:        #listen [::]:80 default_server ipv6only=on;
+67:        server_name _;
+68:        index index.html index.htm index.php;
+69:        root  /home/wwwroot/default;
+74:        #location ~ /(wp-content|uploads|wp-includes|images)/.*\.php$ { deny all; }
+83:        location /nginx_status
+89:        location ~ .*\.(gif|jpg|jpeg|png|bmp|swf)$
+94:        location ~ .*\.(js|css)?$
+99:        location ~ /.well-known {
+103:        location ~ /\.
+### FILE /usr/local/nginx/conf/vhost/443.conf
+3:    listen 443 ssl http2;
+4:    server_name www.wenxinkj.top;
+5:    index index.php index.html index.htm default.php default.htm default.html;
+6:    root /home/wwwroot/default;
+10:    ssl_certificate    /etc/nginx/cert/wenxinkj.top.pem;
+11:    ssl_certificate_key /etc/nginx/cert/wenxinkj.top.key;
+36:    location ~ ^/(\.user.ini|\.htaccess|\.git|\.env|\.svn|\.project|LICENSE|README.md)
+42:    location ~ \.well-known{
+51:    location ~ .*\.(gif|jpg|jpeg|png|bmp|swf)$
+58:    location ~ .*\.(js|css)?$
+### FILE /usr/local/nginx/conf/vhost/443-shop.conf
+3:    listen 443 ssl http2;
+4:    server_name shop.wenxinkj.top;
+5:    index index.php index.html index.htm default.php default.htm default.html;
+6:    root /home/wwwroot/default2;
+10:    ssl_certificate    /etc/nginx/cert/wenxinkj.top.pem;
+11:    ssl_certificate_key /etc/nginx/cert/wenxinkj.top.key;
+36:    location ~ ^/(\.user.ini|\.htaccess|\.git|\.env|\.svn|\.project|LICENSE|README.md)
+42:    location ~ \.well-known{
+51:    location ~ .*\.(gif|jpg|jpeg|png|bmp|swf)$
+58:    location ~ .*\.(js|css)?$
+
+--- apache -V ---
+bash: httpd: command not found
+bash: apache2: command not found
+
+--- apache vhost ---
+
+--- bt panel paths ---
+
+================================================================
+## 6. 自动定位商城代码根（ZeroPHP 特征）
+================================================================
+--- 特征文件搜索（可能较慢，限深）---
+# scan under /home
+/home/wwwroot/backup0519/libraries/phpqrcode/index.php
+/home/wwwroot/backup0519/index.php
+/home/wwwroot/backup0519/account.php
+/home/wwwroot/backup0519/administrator.php
+/home/wwwroot/default2/libraries/phpqrcode/index.php
+/home/wwwroot/default2/index.php
+/home/wwwroot/default2/account.php
+/home/wwwroot/default2/administrator.php
+/home/wwwroot/default/libraries/phpqrcode/index.php
+/home/wwwroot/default/index.php
+/home/wwwroot/default/account.php
+/home/wwwroot/default/administrator.php
+# scan under /data
+# scan under /opt
+# scan under /home/wwwroot/default2
+/home/wwwroot/default2/libraries/Api/alipay/index.php
+/home/wwwroot/default2/libraries/phpqrcode/index.php
+/home/wwwroot/default2/index.php
+/home/wwwroot/default2/account.php
+/home/wwwroot/default2/shop/views/home-design/Index/index.php
+/home/wwwroot/default2/shop/views/default/Join/index.php
+/home/wwwroot/default2/shop/views/default/ChooseIndustry/index.php
+/home/wwwroot/default2/shop/views/default/Index/index.php
+/home/wwwroot/default2/shop/views/default/Cart/index.php
+/home/wwwroot/default2/shop/views/default/Point/index.php
+/home/wwwroot/default2/shop/views/default/Page/index.php
+/home/wwwroot/default2/administrator.php
+/home/wwwroot/default2/shop_admin/views/default/Index/index.php
+/home/wwwroot/default2/shop_admin/views/default/layouts/index.php
+/home/wwwroot/default2/account/views/default/Index/index.php
+/home/wwwroot/default2/account/api/wxproxy/index.php
+
+--- 含 ZeroPHP / shop/configs 的候选根 ---
+/home/wwwroot/backup0519
+/home/wwwroot/default
+/home/wwwroot/default2
+
+=== 选定 APP_ROOT: /home/wwwroot/default2 ===
+
+================================================================
+## 7. 部署目录详情: /home/wwwroot/default2
+================================================================
+
+--- top entries ---
+total 1136
+drwxrwxr-x 12 www  www    4096 Sep  9 20:30 .
+drwxr-xr-x  7 root root   4096 Jun  2 09:35 ..
+-rwxrwxrwx  1 www  www    2746 Jun  2  2021 404.html
+-rwxrwxrwx  1 www  www      53 Sep 28 09:43 66.txt
+-rwxrwxrwx  1 www  www     556 Mar  1  2026 77.txt
+-rwxrwxrwx  1 www  www       4 Aug 27  2025 88.txt
+-rwxrwxrwx  1 www  www     105 Jul 22  2025 996.txt
+-rwxrwxrwx  1 root root     32 Aug 24 10:54 a8fXgsC6Zj.txt
+drwxrwxrwx 12 www  www    4096 Jul 28  2023 account
+-rwxrwxrwx  1 www  www    5661 Aug  3  2022 account.php
+-rwxrwxrwx  1 www  www    7382 Aug  3  2022 administrator.php
+drwxrwxrwx  2 www  www    4096 Jul 28  2023 css
+-rw-r--r--  1 www  www  962647 May 19 09:34 dump.rdb
+-rwxrwxrwx  1 www  www    2074 Nov 23  2021 error.php
+-rwxrwxrwx  1 www  www    3126 Jan 11  2021 favicon.ico
+drwxrwxrwx  3 www  www    4096 Aug 25  2023 fonts
+-rwxrwxrwx  1 www  www     127 May 22  2024 .htaccess
+-rwxrwxrwx  1 www  www    5926 Sep  9  2024 image.php
+drwxrwxrwx  2 www  www    4096 Aug 25  2023 images
+-rwxrwxrwx  1 www  www    7250 May 23  2024 index.php
+drwxrwxrwx 35 www  www    4096 May 28 10:29 libraries
+-rwxrwxrwx  1 www  www    1622 Jan 11  2021 LICENSE.md
+-rwxrwxrwx  1 www  www      13 Sep 28 10:27 lock.txt
+-rwxrwxrwx  1 www  www      16 Jan 11  2021 MP_verify_eDygrGPFK9UA2KCU.txt
+-rwxrwxrwx  1 www  www      16 Jul  8  2025 MP_verify_kZht67fcxp9wicOW.txt
+-rwxrwxrwx  1 www  www     264 Nov 23  2020 README.md
+-rwxrwxrwx  1 www  www       6 Jan 11  2021 robots.txt
+-rwxrwxrwx  1 www  www      27 Jan 11  2021 seller.php
+-rwxrwxrwx  1 www  www      82 Sep  8 19:34 settlement.txt
+drwxrwxrwx 14 www  www    4096 Jul 28  2023 shop
+drwxrwxrwx 11 www  www    4096 Jul 28  2023 shop_admin
+-rwxrwxrwx  1 www  www     197 Jan 11  2021 sitemap_index.xml
+-rwxrwxrwx  1 www  www   32250 Jan 11  2021 sitemap.xml
+-rwxrwxrwx  1 www  www    2663 Sep 28 10:10 sw.js
+drwxrwxrwx  3 www  www    4096 Jul 28  2023 thumb
+-rwxrwxrwx  1 www  www    2268 Nov 17  2021 update_browser.html
+drwxrwxrwx  5 www  www    4096 Dec 31  2025 wap
+drwxrwxrwx  3 www  www    4096 Jul 28  2023 xcxfile
+
+--- entry points ---
+-rwxrwxrwx 1 www www 5661 Aug  3  2022 /home/wwwroot/default2/account.php
+-rwxrwxrwx 1 www www 7382 Aug  3  2022 /home/wwwroot/default2/administrator.php
+-rwxrwxrwx 1 www www 5926 Sep  9  2024 /home/wwwroot/default2/image.php
+-rwxrwxrwx 1 www www 7250 May 23  2024 /home/wwwroot/default2/index.php
+--- version.ini ---
+<?php
+$config_row = array (
+  'account' => '4.5.43',
+  'shop' => '4.5.43',
+  'shop_admin' => '4.5.43',
+  'db' => '4.5.43',
+  'data' => 1.031435000000146,
+); 
+return $config_row; 
+?>
+--- 关键配置文件存在性（内容脱敏）---
+### EXISTS shop/configs/config.ini.php  mode=755 www:www
+<?php
+/**
+ * main config
+ *
+ *
+ * @category   Config
+ * @package    Config
+ * @author     Javi <javi@xunyou021.com>
+ * @copyright  Copyright (c) 2010, 讯有公司
+ * @version    1.0
+ * @todo
+ */
+defined('SYS_TYPE') || define('SYS_TYPE', 'multi');
+defined('DIST') || define('DIST', 'src');
+defined('DS') || define('DS', DIRECTORY_SEPARATOR);
+//是否开启debug，如果为true，则不生成runtime缓存
+defined('DEBUG') || define('DEBUG', false);
+defined('EXT') || define('EXT', '.php');
+//是否开启runtime，如果为false，则不生成runtime缓存
+defined('RUNTIME') || define('RUNTIME', false);
+
+ 
+//错误显示
+if (DEBUG)
+{
+    ini_set('display_errors', 1);
+    error_reporting(E_ALL);
+}
+else
+{
+    ini_set('display_errors', 0);
+    error_reporting(E_ERROR | E_WARNING | E_PARSE);
+}
+
+
+//定义系统路径
+if (!defined('ROOT_PATH'))
+{
+    define('APP_DIR_NAME', 'shop');
+    define('ROOT_PATH', str_replace(DS, '/', substr(dirname(__FILE__), 0, -(7 + strlen(APP_DIR_NAME) + strlen(DS)*2))));
+
+### EXISTS shop/configs/global.ini.php  mode=777 www:www
+<?php
+$config_row = array('plugin_rows' => array('Zero_Plugin_Lock' => array('name' => 'Zero_Plugin_Lock'), 'Zero_Plugin_Log' => array('name' => 'Zero_Plugin_Log'), 'Zero_Plugin_Perm' => array('name' => 'Zero_Plugin_Perm'), 'Zero_Plugin_Test' => array('name' => 'Zero_Plugin_Test'),'Zero_Plugin_Statistics' => array('name' => 'Zero_Plugin_Statistics')), 'passport' => array('passport_app_id' => 100, 'passport_app_key' =****** '2248507670', 'passport_app_url' => 'https//
+shop.wenxinkj.top/account.php'), 'shop' => array('shop_app_id' => 102, 'shop_app_key' =****** 'KKOJIASaFR0Aw08PV1fka', 'shop_app_url' => 'https//shop.wenxinkj.top/index.php'), 'gzipcompress' => 1, 'loadctrl' => 50, 'rewrite_open' => 0, 'friendly_url_flag' => 0, 'date_default_timezone_set' => 'Asia/Shanghai', 'cache' => 1, 'theme_id' => 'default', 'site_status' => 1, 'time_zone_id' => '+08:00', 'default_typ' => 'e', 'minify' => 0, 'csrf' => 0, 'site_is_https' => 1,'pay_type' => 1);
+
+return $config_row;
+
+
+
+
+
+
+port' => 
+site_is_https' => 1
+### EXISTS shop/configs/db.ini.php  mode=777 www:www
+<?php
+$db_row = array('db_cfg' => array('master' => array('shop_data' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')), 'account' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')), 'pay' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')), 'shop_admin' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')),'ypos' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')), 'invoicing' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')), 'cms' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')), 'sns' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')),'catering' => array(array('host' => '127.0.0.1', 'port' => 3306, 'user' => 'wfwx', 'password' =****** 'z3hrNypL2spfFn7S@&', 'database' => 'wfwx2', 'charset' => 'UTF8')))));
+return $db_row;
+
+database' => 'wfwx2'
+host' => '127.0.0.1'
+port' => 3306
+user' => 'wfwx'
+### EXISTS shop/configs/redis.ini.php  mode=777 www:www
+<?php
+return [
+    'redis_cfg' => [
+        'host' => '127.0.0.1',  //服务器连接地址。默认='127.0.0.1'
+        'port' => '6379',  //端口号。默认='6379'
+        'expire' => 3600,  // 默认全局过期时间，单位秒。不填默认3600
+        'password' =****** 'foobared987',  // 连接密码，如果有设置密码的话
+        'db' => 1,   //缓存库选择。默认0
+        'timeout' => 10  // 连接超时时间（秒）。默认10
+    ]
+];
+host' => '127.0.0.1'
+port' => 
+### EXISTS shop/configs/cache.ini.php  mode=777 www:www
+<?php
+	//default 默认,必须有, 其它配置,如果没有设置,在调用default
+	$config_cache['memcache']['default'] = array(
+		array(
+			'127.0.0.1' => '11211'
+		),
+	);
+
+    $config_cache['memcache']['base'] = array(
+        array(
+            '127.0.0.1' => '11211'
+        ),
+    );
+
+	$config_cache['memcache']['html'] = array(
+		array(
+			'127.0.0.1' => '11211'
+		),
+	);
+
+
+	$config_cache['memcache']['wechat'] = array(
+		array(
+			'127.0.0.1' => '11211'
+		),
+	);
+
+    //redis 配置
+    $config_cache['redis']['default'] = array(
+        array(
+            '127.0.0.1' => '6379'
+        ),
+    );
+    $config_cache['redis']['redis_data'] = array(
+        array(
+            '127.0.0.1' => '6379'
+        ),
+    );
+
+    $config_cache['redis']['base'] = array(
+
+### MISSING shop/configs/passport.ini.php
+--- ZeroPHP vendor PHP 目录 ---
+total 52
+drwxrwxrwx  9 www www 4096 Jul 28  2023 .
+drwxrwxrwx 35 www www 4096 May 28 10:29 ..
+-rwxrwxrwx  1 www www  178 Aug  3  2022 autoload.php
+drwxrwxrwx  2 www www 4096 Jul 28  2023 composer
+drwxrwxrwx  4 www www 4096 Jul 28  2023 paragonie
+drwxrwxrwx  3 www www 4096 Jul 28  2023 php5.4
+drwxrwxrwx  4 www www 4096 Jul 28  2023 php5.5
+drwxrwxrwx  3 www www 4096 Jul 28  2023 php5.6
+drwxrwxrwx  3 www www 4096 Jul 28  2023 php-amqplib
+drwxrwxrwx  3 www www 4096 Jul 28  2023 phpseclib
+-rwxrwxrwx  1 www www 1107 Jun  2  2021 PKCS7Encoder.php
+-rwxrwxrwx  1 www www 5983 Jun  2  2021 Prpcrypt.php
+--- data 目录体积（日志/上传/缓存）---
+38G	/home/wwwroot/default2/shop/data
+total 40
+drwxrwxrwx  7 www www  4096 Jun  2 10:02 .
+drwxrwxrwx 14 www www  4096 Jul 28  2023 ..
+drwxrwxrwx  3 www www  4096 May 27  2025 202409120001
+drwxrwxrwx  3 www www  4096 May 27  2025 20250527001
+drwxr-xr-x  3 www www  4096 Aug 20 15:29 20260527001
+-rwxrwxrwx  1 www www    65 Jan 11  2021 .htaccess
+drwxrwxrwx  2 www www 12288 Oct 21 00:00 logs
+drwxrwxrwx  3 www www  4096 May 27  2025 upload
+13M	/home/wwwroot/default2/account/data
+total 44
+drwxrwxrwx 10 www www 4096 Jun  2 10:14 .
+drwxrwxrwx 12 www www 4096 Jul 28  2023 ..
+drwxrwxrwx  3 www www 4096 May 22  2024 10111113728002
+drwxrwxrwx  3 www www 4096 May 22  2024 1445556628002
+drwxrwxrwx  3 www www 4096 Sep 13  2024 202409120001
+drwxrwxrwx  3 www www 4096 May 27  2025 20250527001
+drwxr-xr-x  3 www www 4096 Aug 20 15:29 20260527001
+-rwxrwxrwx  1 www www   65 Jan 11  2021 .htaccess
+drwxrwxrwx  2 www www 4096 Nov 29  2023 locales
+drwxrwxrwx  2 www www 4096 Oct 20 14:20 logs
+drwxrwxrwx  3 www www 4096 Jul 28  2023 upload
+93M	/home/wwwroot/default2/shop_admin/data
+total 44
+drwxrwxrwx 10 www www 4096 Aug 20 14:40 .
+drwxrwxrwx 11 www www 4096 Jul 28  2023 ..
+drwxrwxrwx  3 www www 4096 May 22  2024 10111113728002
+drwxrwxrwx  3 www www 4096 May 22  2024 1445556628002
+drwxrwxrwx  3 www www 4096 Sep 13  2024 202409120001
+drwxrwxrwx  3 www www 4096 May 27  2025 20250527001
+drwxr-xr-x  3 www www 4096 Aug 20 15:29 20260527001
+-rwxrwxrwx  1 www www   65 Jan 11  2021 .htaccess
+drwxrwxrwx  4 www www 4096 Jul 28  2023 locales
+drwxrwxrwx  2 www www 4096 Oct 19 14:38 logs
+drwxrwxrwx  2 www www 4096 Nov 29  2023 upload
+37G	/home/wwwroot/default2/shop/data/upload
+total 12
+drwxrwxrwx 3 www www 4096 May 27  2025 .
+drwxrwxrwx 7 www www 4096 Jun  2 10:02 ..
+drwxrwxrwx 4 www www 4096 May 27  2025 media
+991M	/home/wwwroot/default2/shop/data/logs
+total 1013772
+drwxrwxrwx 2 www  www      12288 Oct 21 00:00 .
+drwxrwxrwx 7 www  www       4096 Jun  2 10:02 ..
+-rwxrwxrwx 1 root root      2156 Jun  2 09:46 crontab.log
+-rwxrwxrwx 1 www  www        238 Sep  7 15:26 db_error_2026-09-07.log
+-rwxrwxrwx 1 www  www        119 Sep 13 22:00 db_error_2026-09-13.log
+-rwxrwxrwx 1 www  www        238 Sep 30 03:25 db_error_2026-09-30.log
+-rwxrwxrwx 1 www  www        142 Sep  7 18:00 db_exec_2026-09-07.log
+-rwxrwxrwx 1 www  www       2565 Sep  8 14:48 db_exec_2026-09-08.log
+-rwxrwxrwx 1 www  www       1207 Sep  9 17:40 db_exec_2026-09-09.log
+-rwxrwxrwx 1 www  www        142 Sep 16 16:07 db_exec_2026-09-16.log
+-rwxrwxrwx 1 www  www         71 Sep 21 18:53 db_exec_2026-09-21.log
+-rwxrwxrwx 1 www  www       1065 Sep 28 11:14 db_exec_2026-09-28.log
+-rwxrwxrwx 1 www  www  462240250 Oct 21 09:22 default.log
+-rw-r--r-- 1 www  www     120435 Jun  2 23:33 error_log_2026-06-02.log
+--- 最近修改的 PHP（发布痕迹）---
+2026-09-04+16:59:12.0000000000 /home/wwwroot/default2/shop/configs/version.ini.php
+--- Git 部署痕迹 ---
+无 .git（可能是发布包拷贝）
+--- 入口文件头（确认框架）---
+<?php
+
+
+
+/**
+ * 入口文件
+ *
+ * Tel: 400-888-2815
+ *
+ * @category   Framework
+ * @package    __init__
+ * @author     Javi <javi@xunyou021.com>
+ * @copyright  Copyright (c) 2010, 讯有公司
+ * @version    1.0
+ * @todo
+ */
+error_reporting(0);
+ function cache_shutdown_error() {
+    $_error = error_get_last();
+if ($_error && in_array($_error['type'], array(1, 4, 16, 64, 256, 4096, E_ALL))) {
+        echo '<font color=red>你的代码出错了：</font></br>';
+        echo '致命错误:' . $_error['message'] . '</br>';
+        echo '文件:' . $_error['file'] . '</br>';
+         echo '在第' . $_error['line'] . '行</br>';
+     }
+}
+ register_shutdown_function("cache_shutdown_error");
+define('DIST', 'src');
+define('DS', DIRECTORY_SEPARATOR);
+
+
+================================================================
+## 8. MySQL / MariaDB
+================================================================
+
+--- mysqld version ---
+mysql  Ver 14.14 Distrib 5.5.62, for Linux (x86_64) using readline 5.1
+[skip/fail] bash -c mysql --version 2>/dev/null; mysqld --version 2>/dev/null; mariadb --version 2>/dev/null
+
+--- mysql service ---
+● mysql.service - MySQL Community Server
+   Loaded: loaded (/etc/systemd/system/mysql.service; enabled; vendor preset: disabled)
+   Active: active (running) since Mon 2026-09-07 13:38:47 CST; 1 months 13 days ago
+  Process: 979 ExecStart=/etc/init.d/mysql start (code=exited, status=0/SUCCESS)
+ Main PID: 1031 (mysqld_safe)
+   CGroup: /system.slice/mysql.service
+           ├─1031 /bin/sh /usr/local/mysql/bin/mysqld_safe --datadir=/usr/local/mysql/var --pid-file=/usr/local/mysql/var/iZ2ze2p4ob41x9b6tmifj3Z.pid
+           └─1667 /usr/local/mysql/bin/mysqld --basedir=/usr/local/mysql --datadir=/usr/local/mysql/var --plugin-dir=/usr/local/mysql/lib/plugin --user=mysql --log-error=iZ2ze2p4ob41x9b6tmifj3Z.err --open-files-limit=65535 --pid-file=/usr/local/mysql/var/iZ2ze2p4ob41x9b6tmifj3Z.pid --socket=/tmp/mysql.sock --port=3306
+
+Sep 07 13:38:47 iZ2ze2p4ob41x9b6tmifj3Z systemd[1]: Starting MySQL Community Server...
+Sep 07 13:38:47 iZ2ze2p4ob41x9b6tmifj3Z mysql[979]: Starting MySQL SUCCESS!
+Sep 07 13:38:47 iZ2ze2p4ob41x9b6tmifj3Z systemd[1]: Started MySQL Community Server.
+
+--- my.cnf locations ---
+-rw-r--r-- 1 root root 1361 Sep  2 22:40 /etc/my.cnf
+--- 从 db.ini.php 解析连接（密码不输出）---
+host: 127.0.0.1
+port: 3306
+user: wfwx
+database: wfwx2
+charset: UTF8
+password: ****** (redacted)
+
+--- 本地监听的数据库端口 ---
+LISTEN     0      50           *:3306                     *:*                  
+
+--- 若本机有 mysql 客户端且 socket 可无，尝试无密码/socket 只读状态（失败可忽略）---
+
+【可选手工只读】用应用账号执行（请在服务器本地敲，勿把密码写进工单）：
+  mysql -hHOST -PPORT -uUSER -p -e "SELECT VERSION(); SHOW DATABASES; SELECT table_schema,ROUND(SUM(data_length+index_length)/1024/1024,2) MB FROM information_schema.tables GROUP BY 1;"
+
+================================================================
+## 9. Redis / Memcached
+================================================================
+
+--- redis-cli ping ---
+
+--- redis conf ---
+
+--- memcached ---
+root      1718  0.0  0.0 413952  3276 ?        Ssl  Sep07   5:45 /usr/local/memcached/bin/memcached -d -l 127.0.0.1 -p 11211 -u root -m 64 -c 1024 -P /var/run/memcached.pid
+LISTEN     0      128    127.0.0.1:11211                    *:*                  
+--- redis.ini.php 脱敏摘录 ---
+<?php
+return [
+    'redis_cfg' => [
+        'host' => '127.0.0.1',  //服务器连接地址。默认='127.0.0.1'
+        'port' => '6379',  //端口号。默认='6379'
+        'expire' => 3600,  // 默认全局过期时间，单位秒。不填默认3600
+        'password' =****** 'foobared987',  // 连接密码，如果有设置密码的话
+        'db' => 1,   //缓存库选择。默认0
+        'timeout' => 10  // 连接超时时间（秒）。默认10
+    ]
+];
+================================================================
+## 10. SSL 证书与域名
+================================================================
+
+--- cert files ---
+
+--- certbot certificates ---
+
+--- openssl local certs expiry ---
+--- 对本机已解析域名做证书探测（从 nginx 配置提取 server_name）---
+
+================================================================
+## 11. 备份情况探测
+================================================================
+搜索常见备份目录与最近 dump 文件（只列元数据）...
+
+--- backup dirs ---
+
+--- find recent dumps system-wide (limited) ---
+
+--- cron backup keywords ---
+
+--- bt backup ---
+
+================================================================
+## 12. 定时任务 / 计划任务
+================================================================
+
+--- root crontab ---
+[skip/fail] bash -c crontab -l 2>/dev/null | mask_stream
+
+--- var spool cron ---
+/var/spool/cron:
+total 12
+drwx------. 2 root root 4096 Aug  8  2025 .
+drwxr-xr-x. 9 root root 4096 Jun 28  2024 ..
+-rw-------  1 root root   88 Aug  8  2025 root
+### /var/spool/cron/root
+
+--- etc cron* ---
+/etc/cron.d:
+total 16
+drwxr-xr-x.  2 root root 4096 Jun 28  2024 .
+drwxr-xr-x. 83 root root 4096 Sep  2 22:40 ..
+-rw-r--r--   1 root root  128 May 16  2023 0hourly
+-rw-------   1 root root  235 Dec 16  2022 sysstat
+
+/etc/cron.daily:
+total 16
+drwxr-xr-x.  2 root root 4096 Jun 28  2024 .
+drwxr-xr-x. 83 root root 4096 Sep  2 22:40 ..
+-rwx------.  1 root root  219 Apr  1  2020 logrotate
+-rwxr-xr-x.  1 root root  618 Oct 30  2018 man-db.cron
+
+/etc/cron.hourly:
+total 12
+drwxr-xr-x.  2 root root 4096 Jun 28  2024 .
+drwxr-xr-x. 83 root root 4096 Sep  2 22:40 ..
+-rwxr-xr-x   1 root root  392 May 16  2023 0anacron
+### /etc/cron.d/0hourly
+### /etc/cron.d/sysstat
+
+--- systemd timers ---
+NEXT                         LEFT          LAST                         PASSED  UNIT                         ACTIVATES
+Wed 2026-10-21 14:07:01 CST  4h 44min left Tue 2026-10-20 14:07:01 CST  19h ago systemd-tmpfiles-clean.timer systemd-tmpfiles-clean.service
+n/a                          n/a           n/a                          n/a     systemd-readahead-done.timer systemd-readahead-done.service
+
+2 timers listed.
+--- 应用内 cron 脚本目录 ---
+total 340
+drwxrwxrwx 2 www www  4096 Jul 28  2023 .
+drwxrwxrwx 3 www www  4096 Jul 28  2023 ..
+-rwxrwxrwx 1 www www   874 Aug  3  2022 analytics.php
+-rwxrwxrwx 1 www www  2841 Aug  3  2022 catering_order_cancle.php
+-rwxrwxrwx 1 www www  1728 Aug  3  2022 catering_order_finish.php
+-rwxrwxrwx 1 www www  1441 Aug  3  2022 chain_settlement.php
+-rwxrwxrwx 1 www www   403 Aug  3  2022 end_jdgoodspool.sh
+-rwxrwxrwx 1 www www   985 Aug  3  2022 groupbooking_cancel.php
+-rwxrwxrwx 1 www www    66 Aug  3  2022 .htaccess
+-rwxrwxrwx 1 www www   810 Aug  3  2022 message.php
+-rwxrwxrwx 1 www www   526 Aug  3  2022 pay_order_statussync.php
+-rwxrwxrwx 1 www www  3649 Aug  3  2022 platform_account_settlement.php
+-rwxrwxrwx 1 www www  2465 Aug  3  2022 product_img.php
+-rwxrwxrwx 1 www www   773 Aug  3  2022 product_name.php
+-rwxrwxrwx 1 www www   883 Aug  3  2022 product_quantity_notice.php
+-rwxrwxrwx 1 www www  1776 Aug  3  2022 pv.php
+-rwxrwxrwx 1 www www  2070 Aug  3  2022 README.txt
+-rwxrwxrwx 1 www www  1192 Aug  3  2022 rider_offline.php
+-rwxrwxrwx 1 www www  3590 Aug  3  2022 send_plus_conpon.php
+-rwxrwxrwx 1 www www   173 Aug  3  2022 shipin.php
+-rwxrwxrwx 1 www www   208 Aug  3  2022 start_jdgoodspool_batch.sh
+-rwxrwxrwx 1 www www   159 Aug  3  2022 start_jdgoodspool.sh
+-rwxrwxrwx 1 www www  1950 Aug  3  2022 store_account_settlement.php
+-rwxrwxrwx 1 www www  1942 Aug  3  2022 store_activity.php
+-rwxrwxrwx 1 www www  2680 Aug  3  2022 store_new_settlement.php
+-rwxrwxrwx 1 www www  3487 Aug  3  2022 store_settlement.php
+-rwxrwxrwx 1 www www   564 Aug  3  2022 store_stats.php
+-rwxrwxrwx 1 www www  2080 Aug  3  2022 subsite_settlement.php
+-rwxrwxrwx 1 www www  1466 Aug  3  2022 unfreeze_balance.php
+-rwxrwxrwx 1 www www  1451 Aug  3  2022 unipay_nomals_notify_settle.php
+-rwxrwxrwx 1 www www  1445 Aug  3  2022 unipay_notify_settle.php
+-rwxrwxrwx 1 www www  1682 Aug  3  2022 unipay_sftp_daipayreceive.php
+-rwxrwxrwx 1 www www  1243 Aug  3  2022 unipay_sftp_daipaysend.php
+-rwxrwxrwx 1 www www  1780 Aug  3  2022 unipay_sftp_receive.php
+-rwxrwxrwx 1 www www  1182 Aug  3  2022 unipay_sftp_send.php
+-rwxrwxrwx 1 www www  1826 Aug  3  2022 unipay_sftp_tranreceive.php
+-rwxrwxrwx 1 www www  1701 Aug  3  2022 unipay_sftp_transend.php
+-rwxrwxrwx 1 www www 15307 Aug  3  2022 unipay_static_records.php
+-rwxrwxrwx 1 www www  6112 Aug  3  2022 unipay_static_settlefenxiao_order_records.php
+-rwxrwxrwx 1 www www  6004 Aug  3  2022 unipay_static_settlefenxiao_withdrow_records.php
+-rwxrwxrwx 1 www www 12506 Aug  3  2022 unipay_static_settle_records.php
+-rwxrwxrwx 1 www www 10673 Aug  3  2022 unipay_synchronou_records.php
+-rwxrwxrwx 1 www www   706 Aug  3  2022 update_activity_base.php
+-rwxrwxrwx 1 www www  4188 Aug  3  2022 update_jd_checkgoods.php
+-rwxrwxrwx 1 www www  1503 Aug  3  2022 update_jd_goods.php
+-rwxrwxrwx 1 www www  3266 Aug  3  2022 update_jd_goods_pic.php
+-rwxrwxrwx 1 www www 18263 Aug  3  2022 update_jd_goods_test.php
+-rwxrwxrwx 1 www www  1402 Aug  3  2022 update_jd_price_change.php
+-rwxrwxrwx 1 www www  1018 Aug  3  2022 update_jd_product_change.php
+-rwxrwxrwx 1 www www  1424 Aug  3  2022 update_jd_qq.php
+-rwxrwxrwx 1 www www 11310 Aug  3  2022 update_jd_return.php
+-rwxrwxrwx 1 www www  1022 Aug  3  2022 update_jd_sxj_change.php
+-rwxrwxrwx 1 www www  1449 Aug  3  2022 update_member_level.php
+-rwxrwxrwx 1 www www  2097 Aug  3  2022 update_order_evaluation_expire.php
+-rwxrwxrwx 1 www www  2333 Aug  3  2022 update_order_return_states.php
+-rwxrwxrwx 1 www www  2325 Aug  8  2025 update_order_status.php
+-rwxrwxrwx 1 www www  2128 Aug  3  2022 update_product_shelves_status.php
+-rwxrwxrwx 1 www www  1480 Dec 17  2024 update_store_status.php
+-rwxrwxrwx 1 www www  1795 Aug  3  2022 update_store_voucher.php
+-rwxrwxrwx 1 www www  1551 Aug  3  2022 update_voucher_status.php
+-rwxrwxrwx 1 www www  1769 Aug  3  2022 voucher_will_be_expire_tips.php
+-rwxrwxrwx 1 www www   414 Aug  3  2022 yinlian01.sh
+-rwxrwxrwx 1 www www   124 Aug  3  2022 yinlian02.sh
+-rwxrwxrwx 1 www www   120 Aug  3  2022 yinlian03.sh
+-rwxrwxrwx 1 www www   126 Aug  3  2022 yinlian04.sh
+-rwxrwxrwx 1 www www   130 Aug  3  2022 yinlian05.sh
+-rwxrwxrwx 1 www www   129 Aug  3  2022 yinlian06.sh
+-rwxrwxrwx 1 www www   132 Aug  3  2022 yinlian07.sh
+2021/02/02
+配置京东商品池计划任务
+
+*/10 * * * * curl -L 域名/shop/task/crons/update_jd_goods_test.php
+*/10 * * * * curl -L 域名/shop/task/crons/update_jd_sxj_change.php
+*/10 * * * * curl -L 域名/shop/task/crons/update_jd_product_change.php
+*/10 * * * * curl -L 域名/shop/task/crons/update_jd_price_change.php
+*/90 * * * * curl -L 域名/shop/task/crons/update_jd_return.php
+*/10 * * * * curl -L 域名/shop/task/crons/update_jd_checkgoods.php
+
+初始化京东商品池商品
+cd    商城目录/shop/controllers/Product
+执行脚本拉取京东商品到京东商品池子，注意修改,里面的商城目录为绝对目录
+start_jdgoodspool.sh
+结束任务参考 
+end_jdgoodspool.sh
+
+
+更新订单状态
+*/5 * * * * curl -L 域名/shop/task/crons/update_order_status.php
+更新活动
+*/5 * * * * curl -L 域名/shop/task/crons/update_activity_base.php
+
+同步商品名称索引的计划任务
+*/10 * * * * curl -L 域名/shop/task/crons/product_name.php
+
+
+
+银联商务分账：
+脚本文件是
+yinlian02.sh  发送分账文件
+yinlian03.sh  发送划付文件
+yinlian04.sh  接收划付文件
+yinlian05.sh  接收分账文件
+yinlian06.sh  发送带付文件
+yinlian07.sh  接收代付文件
+store_new_settlement.php  店铺结算单脚本
+*/10 * * * * curl -L 域名/shop/task/crons/store_new_settlement.php
+*/10 * * * * curl -L 域名/shop/task/crons/unipay_sftp_transend.php
+*/10 * * * * curl -L 域名/shop/task/crons/unipay_sftp_send.php
+
+================================================================
+## 13. 日志位置与最近错误
+================================================================
+
+--- nginx/apache logs ---
+### /home/wwwroot/default2/shop/data/logs
+total 1013756
+-rw-r--r-- 1 www  www   11816197 Oct 21 09:22 error_log_2026-10-21.log
+-rwxrwxrwx 1 www  www  462240880 Oct 21 09:22 default.log
+-rw-r--r-- 1 www  www   30160075 Oct 20 23:59 error_log_2026-10-20.log
+-rw-r--r-- 1 www  www   29984322 Oct 19 23:59 error_log_2026-10-19.log
+-rw-r--r-- 1 www  www   29538380 Oct 18 23:59 error_log_2026-10-18.log
+-rw-r--r-- 1 www  www   30158071 Oct 17 23:59 error_log_2026-10-17.log
+-rw-r--r-- 1 www  www   65985190 Oct 16 23:59 error_log_2026-10-16.log
+-rw-r--r-- 1 www  www   86287938 Oct 16 00:00 error_log_2026-10-15.log
+-rw-r--r-- 1 www  www   27603788 Oct 14 23:59 error_log_2026-10-14.log
+-rw-r--r-- 1 www  www   58418590 Oct 13 23:59 error_log_2026-10-13.log
+-rw-r--r-- 1 www  www    7981957 Oct 12 23:59 error_log_2026-10-12.log
+-rw-r--r-- 1 www  www    2484937 Oct 11 23:38 error_log_2026-10-11.log
+-rw-r--r-- 1 www  www     506543 Oct 10 23:40 error_log_2026-10-10.log
+-rw-r--r-- 1 www  www     400650 Oct  9 23:58 error_log_2026-10-09.log
+-- tail /home/wwwroot/default2/shop/data/logs/error_log_2026-10-19.log
+[19-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:51 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 23:59:51 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:51 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:51 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[19-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+-- tail /home/wwwroot/default2/shop/data/logs/error_log_2026-10-21.log
+[21-Oct-2026 09:22:23 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:26 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[21-Oct-2026 09:22:26 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:26 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:26 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:28 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[21-Oct-2026 09:22:28 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:28 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:28 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:29 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[21-Oct-2026 09:22:29 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:29 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:29 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:31 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[21-Oct-2026 09:22:32 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:32 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:32 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:33 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[21-Oct-2026 09:22:33 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:33 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:33 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:35 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[21-Oct-2026 09:22:35 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:35 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:35 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:35 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/Product/lists.php on line 146
+[21-Oct-2026 09:22:37 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[21-Oct-2026 09:22:37 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:37 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[21-Oct-2026 09:22:37 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+-- tail /home/wwwroot/default2/shop/data/logs/error_log_2026-10-18.log
+[18-Oct-2026 23:59:46 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:46 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:46 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[18-Oct-2026 23:59:46 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:46 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:46 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:49 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[18-Oct-2026 23:59:49 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:49 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:49 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[18-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:50 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:54 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[18-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[18-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[18-Oct-2026 23:59:58 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+-- tail /home/wwwroot/default2/shop/data/logs/error_log_2026-10-20.log
+[20-Oct-2026 23:59:43 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:43 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[20-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:47 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:48 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[20-Oct-2026 23:59:48 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:48 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:48 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:52 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[20-Oct-2026 23:59:52 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:52 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:52 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:55 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[20-Oct-2026 23:59:55 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:55 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:55 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:56 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[20-Oct-2026 23:59:56 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:56 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:56 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[20-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:57 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:59 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[20-Oct-2026 23:59:59 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:59 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+[20-Oct-2026 23:59:59 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop/views/default/layouts/default.php on line 377
+### /home/wwwroot/default2/account/data/logs
+total 7968
+-rwxrwxrwx 1 www www 6219549 Oct 21 09:17 default.log
+-rw-r--r-- 1 www www     394 Oct 20 20:39 error_log_2026-10-20.log
+-rw-r--r-- 1 www www    2455 Oct 19 18:30 error_log_2026-10-19.log
+-rw-r--r-- 1 www www     394 Oct 18 07:43 error_log_2026-10-18.log
+-rw-r--r-- 1 www www    1605 Oct 17 09:02 error_log_2026-10-17.log
+-rw-r--r-- 1 www www     394 Oct 16 20:12 error_log_2026-10-16.log
+-rw-r--r-- 1 www www     197 Oct 15 04:33 error_log_2026-10-15.log
+-rw-r--r-- 1 www www    5898 Oct 14 18:45 error_log_2026-10-14.log
+-rw-r--r-- 1 www www   11978 Oct 13 23:15 error_log_2026-10-13.log
+-rw-r--r-- 1 www www    6072 Oct 12 23:37 error_log_2026-10-12.log
+-rw-r--r-- 1 www www    4278 Oct 11 23:29 error_log_2026-10-11.log
+-rwxrwxrwx 1 www www     281 Oct 11 16:05 code.log
+-rwxrwxrwx 1 www www      73 Oct 11 16:05 db_exec_2026-10-11.log
+-rwxrwxrwx 1 www www    6996 Oct 11 16:05 wx_decryptData.log
+-- tail /home/wwwroot/default2/account/data/logs/error_log_2026-10-19.log
+[19-Oct-2026 08:29:32 Asia/Shanghai] PHP Fatal error:  Call to undefined method Zero_Api_Mobile::getOauthPcRedirect() in /home/wwwroot/default2/account/controllers/Connect/MobileCtl.php on line 70
+[19-Oct-2026 10:14:53 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:55:45 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:55:45 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 18:30:16 Asia/Shanghai] PHP Warning:  Missing argument 1 for Zero_Registry::get() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Registry.php on line 49
+[19-Oct-2026 18:30:17 Asia/Shanghai] PHP Warning:  include(/home/wwwroot/default2/account/views/default/Credit/index.php): failed to open stream: No such file or directory in /home/wwwroot/default2/account/views/default/layouts/default.php on line 391
+[19-Oct-2026 18:30:17 Asia/Shanghai] PHP Warning:  include(): Failed opening '/home/wwwroot/default2/account/views/default/Credit/index.php' for inclusion (include_path='/home/wwwroot/default2/account/modules/pay/controllers:/home/wwwroot/default2/account/modules/pay/controllers:/home/wwwroot/default2/account/modules/pay/models:/home/wwwroot/default2/account/controllers:/home/wwwroot/default2/account/modules/pay/models:/home/wwwroot/default2/account/modules/service/models:/home/wwwroot/default2/account/modules/sns/models:/home/wwwroot/default2/account/modules/exchange/models:/home/wwwroot/default2/shop/modules/invoicing/models:/home/wwwroot/default2/shop/modules/mobile/models:/home/wwwroot/default2/shop/modules/cms/models:/home/wwwroot/default2/libraries:/home/wwwroot/default2/account/models:/home/wwwroot/default2/libraries/vendor:/home/wwwroot/default2/libraries/vendor/php5.6:/home/wwwroot/default2/account/models:/home/wwwroot/default2/account/modules/pay/models:/home/wwwroot/default2/shop/models:/home/wwwroot/default2/catering/models:/home/wwwroot/default2/ in /home/wwwroot/default2/account/views/default/layouts/default.php on line 391
+[19-Oct-2026 18:30:17 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+-- tail /home/wwwroot/default2/account/data/logs/error_log_2026-10-20.log
+[20-Oct-2026 14:20:20 Asia/Shanghai] PHP Fatal error:  Call to undefined method Zero_Api_Mobile::getOauthPcRedirect() in /home/wwwroot/default2/account/controllers/Connect/MobileCtl.php on line 70
+[20-Oct-2026 20:39:59 Asia/Shanghai] PHP Fatal error:  Call to undefined method Zero_Api_Mobile::getOauthPcRedirect() in /home/wwwroot/default2/account/controllers/Connect/MobileCtl.php on line 70
+### /home/wwwroot/default2/shop_admin/data/logs
+total 94960
+-rwxrwxrwx 1 www www  1255986 Oct 19 14:38 get_url_with_encrypt_2026-10-19.log
+-rwxrwxrwx 1 www www   720236 Oct 19 14:38 get_url_2026-10-19.log
+-rwxrwxrwx 1 www www  1303071 Oct 19 14:38 default.log
+-rw-r--r-- 1 www www     2459 Oct 19 14:38 error_log_2026-10-19.log
+-rwxrwxrwx 1 www www   844376 Oct 16 14:38 get_url_with_encrypt_2026-10-16.log
+-rwxrwxrwx 1 www www   484989 Oct 16 14:38 get_url_2026-10-16.log
+-rw-r--r-- 1 www www     1766 Oct 16 14:38 error_log_2026-10-16.log
+-rwxrwxrwx 1 www www   844368 Oct 14 13:25 get_url_with_encrypt_2026-10-14.log
+-rwxrwxrwx 1 www www   484981 Oct 14 13:25 get_url_2026-10-14.log
+-rw-r--r-- 1 www www     1766 Oct 14 13:25 error_log_2026-10-14.log
+-rwxrwxrwx 1 www www  1257137 Oct 12 14:37 get_url_with_encrypt_2026-10-12.log
+-rwxrwxrwx 1 www www   721163 Oct 12 14:37 get_url_2026-10-12.log
+-rw-r--r-- 1 www www     2459 Oct 12 14:37 error_log_2026-10-12.log
+-rwxrwxrwx 1 www www   844348 Oct  7 10:14 get_url_with_encrypt_2026-10-07.log
+-- tail /home/wwwroot/default2/shop_admin/data/logs/error_log_2026-10-19.log
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  array_filter() expects parameter 1 to be array, string given in /home/wwwroot/default2/shop_admin/controllers/IndexCtl.php on line 100
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:00 Asia/Shanghai] PHP Warning:  array_filter() expects parameter 1 to be array, string given in /home/wwwroot/default2/shop_admin/controllers/IndexCtl.php on line 100
+[19-Oct-2026 14:38:01 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:01 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:01 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/libraries/vendor/php5.6/Zero/Model.php on line 1906
+[19-Oct-2026 14:38:01 Asia/Shanghai] PHP Warning:  array_filter() expects parameter 1 to be array, string given in /home/wwwroot/default2/shop_admin/controllers/IndexCtl.php on line 100
+[19-Oct-2026 14:38:01 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop_admin/modules/seller/views/default/Index/dashboard.php on line 7293
+[19-Oct-2026 14:38:01 Asia/Shanghai] PHP Warning:  Invalid argument supplied for foreach() in /home/wwwroot/default2/shop_admin/modules/seller/views/default/Index/dashboard.php on line 7333
+
+================================================================
+## 14. 安全快速观察（只读）
+================================================================
+
+--- world-writable under app (sample) ---
+/home/wwwroot/default2/wap
+/home/wwwroot/default2/wap/static
+/home/wwwroot/default2/wap/static/vip
+/home/wwwroot/default2/wap/static/icon
+/home/wwwroot/default2/wap/static/shop
+/home/wwwroot/default2/wap/static/js
+/home/wwwroot/default2/wap/file
+/home/wwwroot/default2/wap/file/videojs
+/home/wwwroot/default2/wap/file/static
+/home/wwwroot/default2/wap/file/static/gif
+/home/wwwroot/default2/wap/file/static/icon
+/home/wwwroot/default2/wap/assets
+/home/wwwroot/default2/libraries
+/home/wwwroot/default2/libraries/PHPMailer
+/home/wwwroot/default2/libraries/PHPMailer/PHPMailer
+/home/wwwroot/default2/libraries/PHPMailer/PHPMailer/language
+/home/wwwroot/default2/libraries/PHPMailer/PHPMailer/extras
+/home/wwwroot/default2/libraries/Device
+/home/wwwroot/default2/libraries/data
+/home/wwwroot/default2/libraries/data/licence
+/home/wwwroot/default2/libraries/Jd
+/home/wwwroot/default2/libraries/Jd/biz
+/home/wwwroot/default2/libraries/Jd/biz/configs
+/home/wwwroot/default2/libraries/Jd/biz/lib
+/home/wwwroot/default2/libraries/Jd/biz/storage
+/home/wwwroot/default2/libraries/Jd/biz/request
+/home/wwwroot/default2/libraries/Cron
+/home/wwwroot/default2/libraries/PHPExcel
+/home/wwwroot/default2/libraries/PHPExcel/Chart
+/home/wwwroot/default2/libraries/PHPExcel/Chart/Renderer
+/home/wwwroot/default2/libraries/PHPMailer/Lite.php
+/home/wwwroot/default2/libraries/Device/Detect.php
+/home/wwwroot/default2/libraries/DB.php
+/home/wwwroot/default2/libraries/Curl.php
+/home/wwwroot/default2/libraries/Cron/FieldFactory.php
+/home/wwwroot/default2/libraries/Cron/FieldInterface.php
+/home/wwwroot/default2/libraries/Cron/CronExpression.php
+/home/wwwroot/default2/libraries/Cron/AbstractField.php
+/home/wwwroot/default2/libraries/Cron/MonthField.php
+/home/wwwroot/default2/libraries/Cron/DayOfMonthField.php
+/home/wwwroot/default2/libraries/Cron/YearField.php
+/home/wwwroot/default2/libraries/Cron/HoursField.php
+/home/wwwroot/default2/libraries/Cron/DayOfWeekField.php
+/home/wwwroot/default2/libraries/Cron/MinutesField.php
+/home/wwwroot/default2/libraries/PEAR.php
+/home/wwwroot/default2/libraries/PHPExcel/Style.php
+/home/wwwroot/default2/libraries/PHPExcel/Cell.php
+/home/wwwroot/default2/libraries/PHPExcel/DocumentSecurity.php
+/home/wwwroot/default2/libraries/PHPExcel/NamedRange.php
+/home/wwwroot/default2/libraries/PHPExcel/HashTable.php
+
+--- ssh config PermitRootLogin ---
+PermitRootLogin yes
+PasswordAuthentication yes
+
+--- failed ssh recent ---
+root     ssh:notty    124.221.132.102  Wed Oct 21 08:36 - 08:36  (00:00)    
+support  ssh:notty    80.94.95.115     Wed Oct 21 07:19 - 07:19  (00:00)    
+support  ssh:notty    80.94.95.115     Wed Oct 21 07:19 - 07:19  (00:00)    
+ubuntu   ssh:notty    183.239.22.123   Wed Oct 21 07:11 - 07:11  (00:00)    
+ubuntu   ssh:notty    183.239.22.123   Wed Oct 21 07:11 - 07:11  (00:00)    
+root     ssh:notty    159.89.128.162   Wed Oct 21 06:21 - 06:21  (00:00)    
+root     ssh:notty    49.232.185.5     Wed Oct 21 05:51 - 05:51  (00:00)    
+root     ssh:notty    111.228.26.130   Wed Oct 21 05:25 - 05:25  (00:00)    
+         ssh:notty    18.97.5.50       Wed Oct 21 00:58 - 00:58  (00:00)    
+orlc     ssh:notty    5.160.128.67     Tue Oct 20 22:04 - 22:04  (00:00)    
+Oct 20 08:04:21 iZ2ze2p4ob41x9b6tmifj3Z sshd[1594]: Invalid user  from 64.62.197.37 port 24287
+Oct 20 08:04:21 iZ2ze2p4ob41x9b6tmifj3Z sshd[1594]: input_userauth_request: invalid user  [preauth]
+Oct 20 10:11:56 iZ2ze2p4ob41x9b6tmifj3Z sshd[2881]: Invalid user admin from 34.14.25.25 port 39386
+Oct 20 10:11:56 iZ2ze2p4ob41x9b6tmifj3Z sshd[2881]: input_userauth_request: invalid user admin [preauth]
+Oct 20 10:11:59 iZ2ze2p4ob41x9b6tmifj3Z sshd[2881]: Failed password for invalid user admin from 34.14.25.25 port 39386 ssh2
+Oct 20 10:49:03 iZ2ze2p4ob41x9b6tmifj3Z sshd[3230]: invalid public DH value: >= p-1 [preauth]
+Oct 20 22:04:44 iZ2ze2p4ob41x9b6tmifj3Z sshd[12383]: Invalid user orlc from 5.160.128.67 port 36046
+Oct 20 22:04:44 iZ2ze2p4ob41x9b6tmifj3Z sshd[12383]: input_userauth_request: invalid user orlc [preauth]
+Oct 21 00:58:15 iZ2ze2p4ob41x9b6tmifj3Z sshd[13962]: Invalid user  from 18.97.5.50 port 55804
+Oct 21 00:58:15 iZ2ze2p4ob41x9b6tmifj3Z sshd[13962]: input_userauth_request: invalid user  [preauth]
+Oct 21 05:25:02 iZ2ze2p4ob41x9b6tmifj3Z sshd[17322]: Failed password for root from 111.228.26.130 port 55432 ssh2
+Oct 21 05:51:08 iZ2ze2p4ob41x9b6tmifj3Z sshd[17555]: Failed password for root from 49.232.185.5 port 48616 ssh2
+Oct 21 06:21:46 iZ2ze2p4ob41x9b6tmifj3Z sshd[17748]: Failed password for root from 159.89.128.162 port 36890 ssh2
+Oct 21 07:11:15 iZ2ze2p4ob41x9b6tmifj3Z sshd[18165]: Invalid user ubuntu from 183.239.22.123 port 59856
+Oct 21 07:11:15 iZ2ze2p4ob41x9b6tmifj3Z sshd[18165]: input_userauth_request: invalid user ubuntu [preauth]
+Oct 21 07:11:17 iZ2ze2p4ob41x9b6tmifj3Z sshd[18165]: Failed password for invalid user ubuntu from 183.239.22.123 port 59856 ssh2
+Oct 21 07:19:03 iZ2ze2p4ob41x9b6tmifj3Z sshd[18209]: Invalid user support from 80.94.95.115 port 16446
+Oct 21 07:19:03 iZ2ze2p4ob41x9b6tmifj3Z sshd[18209]: input_userauth_request: invalid user support [preauth]
+Oct 21 07:19:05 iZ2ze2p4ob41x9b6tmifj3Z sshd[18209]: Failed password for invalid user support from 80.94.95.115 port 16446 ssh2
+Oct 21 08:36:34 iZ2ze2p4ob41x9b6tmifj3Z sshd[19114]: Failed password for root from 124.221.132.102 port 58352 ssh2
+
+--- suid sample ---
+/usr/bin/crontab
+/usr/bin/su
+/usr/bin/chage
+/usr/bin/chfn
+/usr/bin/at
+/usr/bin/newgrp
+/usr/bin/passwd
+/usr/bin/umount
+/usr/bin/sudo
+/usr/bin/mount
+/usr/bin/gpasswd
+/usr/bin/chsh
+/usr/bin/fusermount
+/usr/bin/pkexec
+/usr/sbin/mount.nfs
+/usr/sbin/usernetctl
+/usr/sbin/pam_timestamp_check
+/usr/sbin/unix_chkpwd
+
+================================================================
+## 15. 云/面板痕迹
+================================================================
+
+--- cloud-init / vendor ---
+/usr/local/aegis:
+aegis_client
+Aegis-<Guid(5A2C30A2-A87D-490A-9281-6765EDAD7CBA)>
+aegis_update
+AliSecCheck
+AliSecCheckTmp
+AliSecGuard
+globalcfg
+PythonLoader
+SecureCheck
+root      1710  0.0  0.0 690792 10004 ?        Ssl  Sep07  60:19 /usr/local/share/aliyun-assist/aliyun-service.symlink
+root     21050  0.0  0.0 112820  1012 pts/0    S+   09:22   0:00 grep -E -i aliyun|tencent|huawei|agent|aegis|cloudmonitor
+root     23185  0.0  0.0  53276  6172 ?        Ssl  Sep11  32:47 /usr/local/aegis/aegis_update/AliYunDunUpdate
+root     23225  0.2  0.0 118636  8044 ?        Ssl  Sep11 141:10 /usr/local/aegis/aegis_client/aegis_13_03/AliYunDun
+root     23253  0.7  0.1 183928 36688 ?        Ssl  Sep11 433:58 /usr/local/aegis/aegis_client/aegis_13_03/AliYunDunMonitor
+
+--- 宝塔 ---
+
+================================================================
+## 16. 探测结束与建议下一步
+================================================================
+结束时间: 2026-10-21T09:22:38+0800
+完整报告: ./mall-probe-20261021-092231.txt
+
+建议人工补做（脚本无法代替）：
+1) 云控制台核对安全组：公网仅 80/443，SSH 仅运维 IP；3306/6379 不对公网
+2) 用应用只读账号执行库体积/表数量 SQL
+3) 确认异地备份是否存在（OSS/另一台机器），并安排恢复演练
+4) 域名解析与证书自动续期是否配置
+5) 把本报告中的 APP_ROOT、PHP 版本、DB 端口填入《生产运维方案》交接表
+摘要: ./mall-probe-20261021-092231-summary.md

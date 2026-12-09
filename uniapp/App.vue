@@ -1,10 +1,41 @@
 <script>
+	import { captureChannelFromOptions, bootstrapPropertyEntry, getPropertyEntry } from './common/propertyChannel.js'
 	export default {
-		onLaunch: function() {
+		onLaunch: function(options) {
+			// 物业渠道码 / 业主小程序跳转参数
+			try {
+				captureChannelFromOptions(options || {})
+			} catch (e) {}
+
+			var that = this
+			var runPropertyBootstrap = function(hasLogin) {
+				try {
+					if (!getPropertyEntry()) return
+					bootstrapPropertyEntry(
+						function(url, data) {
+							return that.$post ? that.$post(url, data || {}) : Promise.resolve(null)
+						},
+						function(user) {
+							if (user) that.$login(user)
+						},
+						!!hasLogin,
+						function(msg) {
+							if (msg) uni.showToast({ title: String(msg).slice(0, 40), icon: 'none' })
+						}
+					)
+				} catch (e2) {}
+			}
+
 			uni.getStorage({
 				key: 'userInfo',
 				success: (res) => {
 					this.$login(res.data)
+					// 入口 A（带手机号）静默登录+bind；入口 B / 已登录再进则 bind
+					runPropertyBootstrap(true)
+				},
+				fail: () => {
+					// 未本地登录：仍尝试入口 A 静默跳转
+					runPropertyBootstrap(false)
 				}
 			})
 			this.appCheck()
@@ -154,7 +185,9 @@
 	}
 	.uni-tabbar {
 		max-width: 750upx;
-		margin: 0 auto;		box-shadow: 0 -4upx 14upx 0 rgba(229, 229, 229, 0.5);	}
+		margin: 0 auto;
+		box-shadow: 0 -4upx 14upx 0 rgba(229, 229, 229, 0.5);
+	}
 	.emojiImg{
 		vertical-align: middle;
 	}
@@ -253,11 +286,17 @@
 		}
 	}
 	.bottomContainer {
-		box-shadow: 0 -4upx 14upx 0 rgba(229, 229, 229, 0.5);		padding-bottom: env(safe-area-inset-bottom);
+		box-shadow: 0 -4upx 14upx 0 rgba(229, 229, 229, 0.5);
+		padding-bottom: env(safe-area-inset-bottom);
 		display: flex;
-		align-items: center;		position: fixed;		left: 0;
+		align-items: center;
+		position: fixed;
+		left: 0;
 		right: 0;
-		margin: 0 auto;		bottom: 0;		width: 750upx;		background-color: #FFFFFF;
+		margin: 0 auto;
+		bottom: 0;
+		width: 750upx;
+		background-color: #FFFFFF;
 	}
 	.bottomFixed{
 		display: flex;

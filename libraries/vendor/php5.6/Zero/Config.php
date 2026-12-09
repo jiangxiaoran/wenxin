@@ -52,7 +52,10 @@ class Zero_Config extends Zero_Model
         else {
             if(!array_key_exists($key, self::$registry))
                 self::$registry[$key] = $config['config_value'];
-            $val = trim($config['config_value']) ? trim($config['config_value']) : $switch;
+            // 不可用 truthy 判断：配置值 '0' 在 PHP 中为假，会误落到 $switch(false)，
+            // 登录送积分等写入 decimal 时变成 ''，MySQL 8 STRICT 报 Incorrect decimal value
+            $raw = is_null($config['config_value']) ? '' : trim((string)$config['config_value']);
+            $val = ($raw !== '') ? $raw : $switch;
             return $val;
         }
     }

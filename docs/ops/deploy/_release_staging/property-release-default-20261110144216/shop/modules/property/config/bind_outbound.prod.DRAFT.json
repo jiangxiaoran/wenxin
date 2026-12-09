@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "default_profile": "541477594512961536",
+  "timeout_sec": 10,
+  "connect_timeout_sec": 3,
+  "retry_on_50000": 3,
+  "retry_interval_sec": 1,
+  "silent_jump_require_sign": true,
+  "silent_jump_sign_skew_sec": 600,
+  "silent_jump_sign_secret": "",
+  "profiles": {
+    "541477594512961536": {
+      "enabled": true,
+      "base_url": "https://tssf.hbzhsq.cn",
+      "bind_path": "/gateway/boss-enterprise-interface/gateway/mall/member/bind",
+      "secret_key": "e2e-sign-secret"
+    }
+  },
+  "comment": "A站 default 生产草稿。完整 URL = base_url + bind_path。跳转验签用渠道 channel_secret（10003），不是本文件 secret_key。secret_key 当前为物业提供的 e2e-sign-secret；若仅联调密钥，上线后应与物业约定轮换。"
+}

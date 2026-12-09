@@ -1,0 +1,13 @@
+# 复制到生产机后改名使用（不要把真实密码提交进 Git）：
+#   cp my-property-backup.cnf.example /root/.my-property-backup.cnf
+#   chmod 600 /root/.my-property-backup.cnf
+#   vi /root/.my-property-backup.cnf   # 填写真实 password
+#
+# 与 H:\wenxin\default\shop\configs\db.ini.php 常见生产本机库一致：
+#   host=127.0.0.1  port=3306  user=wfwx  database=wfwx（或 wfwx2）
+
+[client]
+host=127.0.0.1
+port=3306
+user=wfwx
+password=REPLACE_WITH_REAL_PASSWORD

@@ -73,5 +73,20 @@ else
 
 Zero_Log::log($jump_url, '$prefix', Zero_Log::INFO);
 
+// iOS / WKWebView：HTTP 302 的 Location 常丢弃 #hash，导致落到 WAP 根路径而非 orderFinish。
+// 含 hash 的成功页改用前端跳转，Android/PC 无 hash 仍走原 Location。
+if (!empty($jump_url) && strpos($jump_url, '#') !== false)
+{
+	$safe = htmlspecialchars($jump_url, ENT_QUOTES, 'UTF-8');
+	header('Content-Type: text/html; charset=utf-8');
+	echo '<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+	echo '<title>支付完成</title></head><body>';
+	echo '<p style="font-family:sans-serif;text-align:center;margin-top:40px;">支付完成，正在跳转…</p>';
+	echo '<script>location.replace(' . json_encode($jump_url) . ');</script>';
+	echo '<noscript><a href="' . $safe . '">点击进入订单完成页</a></noscript>';
+	echo '</body></html>';
+	exit;
+}
+
 location_to($jump_url);
 

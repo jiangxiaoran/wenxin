@@ -1,0 +1,15 @@
+*.iml
+.gradle/
+/local.properties
+/.idea/
+.DS_Store
+/build
+/app/build
+/captures
+.externalNativeBuild
+.cxx
+*.ap_
+*.aab
+# 保留 dist 预编译包便于真机安装；中间产物忽略
+/app/build/
+/build/

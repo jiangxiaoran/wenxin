@@ -1,0 +1,152 @@
+{
+  "meta": {
+    "name": "wenxin-mall",
+    "comment": "复制为 config.json 后填写 SMTP/Redis 密码；勿提交 config.json。instance 用于看板分组：www/shop/property/infra/backup"
+  },
+  "playbooks": "agent/playbooks.json",
+  "output": {
+    "status_json": "data/status.json",
+    "alert_state": "data/alert_state.json",
+    "history_json": "data/history.json",
+    "history_keep": 48
+  },
+  "http_checks": [
+    {
+      "id": "www_home",
+      "name": "主站首页",
+      "instance": "www",
+      "url": "https://www.wenxinkj.top/",
+      "timeout_sec": 8,
+      "ok_codes": [200, 301, 302]
+    },
+    {
+      "id": "shop_home",
+      "name": "副站首页",
+      "instance": "shop",
+      "url": "https://shop.wenxinkj.top/",
+      "timeout_sec": 8,
+      "ok_codes": [200, 301, 302]
+    },
+    {
+      "id": "account_entry",
+      "name": "账户入口 account.php",
+      "instance": "www",
+      "url": "https://www.wenxinkj.top/account.php",
+      "timeout_sec": 8,
+      "ok_codes": [200, 301, 302]
+    },
+    {
+      "id": "property_health",
+      "name": "物业 Open API health",
+      "instance": "property",
+      "url": "https://www.wenxinkj.top/open-api/property/v1/health",
+      "timeout_sec": 8,
+      "ok_codes": [200],
+      "expect_substr": "SUCCESS"
+    }
+  ],
+  "tls_checks": [
+    {
+      "id": "tls_www",
+      "name": "证书 www",
+      "instance": "www",
+      "host": "www.wenxinkj.top",
+      "port": 443,
+      "warn_days": 30,
+      "crit_days": 7
+    },
+    {
+      "id": "tls_shop",
+      "name": "证书 shop",
+      "instance": "shop",
+      "host": "shop.wenxinkj.top",
+      "port": 443,
+      "warn_days": 30,
+      "crit_days": 7
+    }
+  ],
+  "disk_checks": [
+    {"id": "disk_root", "name": "磁盘 /", "instance": "infra", "path": "/", "warn_pct": 85, "crit_pct": 92},
+    {"id": "disk_wwwroot", "name": "磁盘 /home/wwwroot", "instance": "infra", "path": "/home/wwwroot", "warn_pct": 85, "crit_pct": 92}
+  ],
+  "inode_checks": [
+    {"id": "inode_root", "name": "inode /", "instance": "infra", "path": "/", "warn_pct": 85, "crit_pct": 92}
+  ],
+  "port_checks": [
+    {"id": "port_nginx_80", "name": "Nginx :80", "instance": "infra", "host": "127.0.0.1", "port": 80},
+    {"id": "port_nginx_443", "name": "Nginx :443", "instance": "infra", "host": "127.0.0.1", "port": 443},
+    {"id": "port_mysql", "name": "MySQL :3306", "instance": "infra", "host": "127.0.0.1", "port": 3306},
+    {"id": "port_redis", "name": "Redis :6379", "instance": "infra", "host": "127.0.0.1", "port": 6379}
+  ],
+  "redis_checks": [
+    {
+      "id": "redis_ping",
+      "name": "Redis PING",
+      "instance": "infra",
+      "host": "127.0.0.1",
+      "port": 6379,
+      "password": "",
+      "enabled": true
+    }
+  ],
+  "backup_checks": [
+    {
+      "id": "backup_sql",
+      "name": "MySQL 逻辑备份",
+      "instance": "backup",
+      "globs": [
+        "/data/backup/mysql/*.sql.gz",
+        "/data/backup/*.sql.gz",
+        "/home/backup/*.sql.gz",
+        "/home/backup/mysql/*.sql.gz",
+        "/www/backup/*.sql.gz"
+      ],
+      "max_age_hours": 26,
+      "min_size_bytes": 10240,
+      "require_sha256": true,
+      "enabled": true
+    }
+  ],
+  "restore_drill_checks": [
+    {
+      "id": "restore_drill",
+      "name": "异地恢复演练",
+      "instance": "backup",
+      "path": "data/restore_drill.json",
+      "max_age_days": 40,
+      "enabled": true
+    }
+  ],
+  "log_checks": [
+    {
+      "id": "cron_heartbeat_www",
+      "name": "主站 crontab 心跳",
+      "instance": "www",
+      "path": "/home/wwwroot/default/shop/data/logs/crontab.log",
+      "max_age_hours": 24,
+      "enabled": true
+    },
+    {
+      "id": "cron_heartbeat_shop",
+      "name": "副站 crontab 心跳",
+      "instance": "shop",
+      "path": "/home/wwwroot/default2/shop/data/logs/crontab.log",
+      "max_age_hours": 24,
+      "enabled": true
+    }
+  ],
+  "email": {
+    "enabled": true,
+    "smtp_server": "smtp.qq.com",
+    "smtp_port": 587,
+    "use_tls": true,
+    "username": "1160491982@qq.com",
+    "password": "在此填写QQ邮箱授权码",
+    "from": "1160491982@qq.com",
+    "to": ["380753075@qq.com", "1160491982@qq.com"],
+    "only_on_change": true,
+    "notify_recovery": true,
+    "subject_prefix": "[MallOps]",
+    "dashboard_hint": "看板: http://服务器公网IP:18080/ （Basic Auth + IP 白名单）"
+  }
+}

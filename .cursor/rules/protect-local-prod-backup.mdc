@@ -1,0 +1,28 @@
+---
+description: H:\wenxin 下 default/default2/backup* 为生产全量备份，禁止任何改动
+alwaysApply: true
+---
+
+# 本地生产全量备份 — 禁止改动
+
+## 保护范围（只读）
+
+下列路径是**生产代码/数据全量备份**，不是可清理工作区：
+
+- `H:\wenxin\default`
+- `H:\wenxin\default2`
+- `H:\wenxin\backup0519`（及同目录下其它 `backup*`）
+- 上述路径下的 `shop/data`、`upload`、`logs`、配置、代码，**全部**纳入保护
+
+## 硬性禁止（无例外除非用户逐条点名确认）
+
+- 删除、truncate、Clear-Content、移动、重命名、覆盖写入
+- 「清日志腾空间」「收缩磁盘」「备份可迁走」等理由**一律不够**
+- 即使用户说清理磁盘 / 不要再问 —— **仍不得动这些目录**；只可只读 `ls`/`du` 汇报
+
+## 允许
+
+- 只读查看体积、文件列表、对比差异
+- 用户**逐条写出完整路径并明确「确认修改/删除 …」**之后，才可对该路径操作
+
+事故记录：`docs/ops/deploy/incidents/20261124-backup0519-partial-delete.md`

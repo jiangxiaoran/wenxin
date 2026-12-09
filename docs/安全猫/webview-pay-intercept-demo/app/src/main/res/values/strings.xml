@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WxPay WebView Demo</string>
+    <!-- 现网商城 H5；可按联调入口改 -->
+    <string name="default_start_url">https://www.wenxinkj.top/wap/</string>
+    <string name="selftest_url">file:///android_asset/pay_scheme_selftest.html</string>
+    <string name="hint_url">起始 URL</string>
+    <string name="btn_go">打开</string>
+    <string name="btn_selftest">本地自测页</string>
+    <string name="btn_back">后退</string>
+</resources>

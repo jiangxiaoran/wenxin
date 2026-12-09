@@ -1,0 +1,221 @@
+{
+  "_comment": "按 check.id 精确匹配；找不到则按 type；再找不到用 _default",
+  "www_home": {
+    "likely": ["Nginx/PHP-FPM 异常", "站点配置错误", "磁盘满导致无法写会话/临时文件", "上游超时"],
+    "actions": [
+      "curl -I https://www.wenxinkj.top/ 对照本机 curl -I http://127.0.0.1/",
+      "systemctl status nginx php-fpm（或 service php56-php-fpm status）",
+      "df -h / /home/wwwroot；查 inode: df -i",
+      "tail -n 80 业务 error_log 与 nginx error.log"
+    ],
+    "escalate_if": "15 分钟内首页仍不可达 → P0：公告 + 回滚最近发布 + 云快照评估"
+  },
+  "shop_home": {
+    "likely": ["副站 default2 独立故障", "PHP-FPM/站点配置", "磁盘满"],
+    "actions": [
+      "确认 default2 与 wfwx2 是否混用（禁止）",
+      "对照 www 是否同时失败：同时失败偏基础设施；仅 shop 失败查 default2",
+      "nginx -t && 查 shop 域名 server 块",
+      "tail shop 站点 error_log"
+    ],
+    "escalate_if": "副站交易受影响且 30 分钟未恢复 → 按 P0 处理该站"
+  },
+  "account_entry": {
+    "likely": ["account.php 入口异常", "passport 配置错误", "会话/Redis 异常"],
+    "actions": [
+      "本机 curl account.php 入口",
+      "核对 passport_app_url / shop_app_url 是否指向正式环境",
+      "Redis PING；必要时查会话相关配置",
+      "勿在生产临时改 passport 指向本机"
+    ],
+    "escalate_if": "登录全面失败 → P0（会员无法进入）"
+  },
+  "property_health": {
+    "likely": ["物业 Open API 未部署/nginx location 缺失", "PHP 报错", "模块文件缺失"],
+    "actions": [
+      "curl 本机 /open-api/property/v1/health",
+      "核对 nginx open-api-property location 与 reload",
+      "确认 shop/modules/property 与 open-api 已按改动清单部署",
+      "查 FPM/业务 error_log 中 property 关键字"
+    ],
+    "escalate_if": "联调窗口内持续失败 → 暂停物业写流量，保留只读 health 排查"
+  },
+  "tls_www": {
+    "likely": ["证书临期未续", "续期 cron/certbot 失败", "CDN/SLB 证书未同步"],
+    "actions": [
+      "openssl s_client -servername 域名 -connect 域名:443 | openssl x509 -noout -dates",
+      "certbot renew --dry-run 或云控制台证书状态",
+      "续期成功后 nginx -s reload / 更新 SLB 证书",
+      "核对 site_is_https 与强制跳转"
+    ],
+    "escalate_if": "剩余 ≤3 天仍未续上 → P0"
+  },
+  "tls_shop": {
+    "likely": ["副站证书临期", "与 www 证书不同源未分别续期"],
+    "actions": [
+      "单独检查 shop 域名证书到期日",
+      "确认是否与 www 共用证书；分别续期",
+      "续期后 reload"
+    ],
+    "escalate_if": "剩余 ≤3 天 → P0"
+  },
+  "disk_root": {
+    "likely": ["日志未切割", "备份堆在系统盘", "包缓存膨胀"],
+    "actions": [
+      "df -h /; du -sh /var/log /tmp /data/backup 2>/dev/null | sort -h",
+      "清理过期日志（保留策略内）与 yum 缓存",
+      "大备份迁到数据盘/异地后删本地超期文件",
+      "设置日志 logrotate"
+    ],
+    "escalate_if": "≥92% 且持续上升 → P0（可能导致 MySQL/Nginx 写失败）"
+  },
+  "disk_wwwroot": {
+    "likely": ["upload 图片过大", "历史 backup 目录", "data/logs 暴涨"],
+    "actions": [
+      "du -sh /home/wwwroot/*/* /home/wwwroot/*/shop/data/upload /home/wwwroot/*/shop/data/logs 2>/dev/null | sort -h | tail",
+      "归档冷图片到对象存储；清理明确过期 backup0519 类目录（先确认）",
+      "切割/清理 data/logs（保留 14～30 天）",
+      "df -i 同步看 inode"
+    ],
+    "escalate_if": "≥92% → P0；先保证日志与 DB 可写"
+  },
+  "inode_root": {
+    "likely": ["海量小文件（会话/缓存/日志）耗尽 inode"],
+    "actions": [
+      "df -i /",
+      "find 小文件热点目录（谨慎，免压盘）",
+      "清理过期缓存与日志小文件"
+    ],
+    "escalate_if": "inode ≥90% → 按磁盘满同级处理"
+  },
+  "port_nginx_80": {
+    "likely": ["Nginx 未启动", "配置语法错误未能起来", "端口被占用"],
+    "actions": [
+      "systemctl status nginx; nginx -t",
+      "ss -lntp | grep ':80'",
+      "查 error.log 启动失败原因"
+    ],
+    "escalate_if": "80/443 皆不可用 → P0"
+  },
+  "port_nginx_443": {
+    "likely": ["Nginx 未监听 443", "证书配置导致 server 未加载"],
+    "actions": [
+      "ss -lntp | grep ':443'",
+      "nginx -t && systemctl reload nginx",
+      "确认 ssl_certificate 路径存在"
+    ],
+    "escalate_if": "公网 HTTPS 全挂 → P0"
+  },
+  "port_mysql": {
+    "likely": ["mysqld 宕机", "磁盘满起不来", "误改 bind-address"],
+    "actions": [
+      "systemctl status mysqld / service mysql status",
+      "ss -lntp | grep 3306",
+      "df -h；查 mysqld.log 末尾",
+      "确认安全组未对公网开放 3306（本项仅查本机）"
+    ],
+    "escalate_if": "15 分钟无法恢复监听 → P0 + 评估云盘快照回滚"
+  },
+  "port_redis": {
+    "likely": ["Redis 未启动", "内存打满 OOM", "配置 requirepass 不影响端口探测"],
+    "actions": [
+      "systemctl status redis; ss -lntp | grep 6379",
+      "redis-cli -h 127.0.0.1 ping（按现网密码）",
+      "确认未对公网开放"
+    ],
+    "escalate_if": "登录/会话大面积异常且 Redis 长期不可用 → P1/P0 视业务"
+  },
+  "redis_ping": {
+    "likely": ["Redis 进程在但认证/配置异常", "打满 maxmemory"],
+    "actions": [
+      "redis-cli ping（带密码）",
+      "info memory; 查淘汰策略",
+      "重启需评估会话丢失影响"
+    ],
+    "escalate_if": "PING 持续失败 → 按会话故障升级"
+  },
+  "backup_sql": {
+    "likely": ["备份 cron 未跑", "路径变更", "磁盘满写失败", "假路径从未配准"],
+    "actions": [
+      "查 cron 与 /var/log/mall-backup.log",
+      "手动执行备份脚本一次，确认退出码 0",
+      "核对 config 中 backup globs 与真实目录",
+      "确认异地仍有今日对象；缺则优先修异地"
+    ],
+    "escalate_if": "连续 2 天无合格备份 → P0（数据安全）"
+  },
+  "backup_sql_sha": {
+    "likely": ["只产生了 sql.gz 未写校验文件", "脚本中断"],
+    "actions": [
+      "检查备份脚本是否写 .sha256",
+      "对最新包手工 sha256sum 核对",
+      "修复脚本后重跑"
+    ],
+    "escalate_if": "长期无校验 → 备份可信度不足，按 P1"
+  },
+  "restore_drill": {
+    "likely": ["本月未做异地恢复演练", "演练记录文件缺失"],
+    "actions": [
+      "按《生产运维方案》§6.4 执行异地恢复",
+      "更新 data/restore_drill.json 为 pass",
+      "记录耗时与问题"
+    ],
+    "escalate_if": "超过 40 天无 pass → 运维月报标红"
+  },
+  "cron_heartbeat_www": {
+    "likely": ["业务 crontab 未触发", "日志路径变更", "curl 任务失败"],
+    "actions": [
+      "crontab -l 对照 shop/task/crons",
+      "看 crontab.log 末尾与系统 cron 日志",
+      "确认触发 URL 鉴权/内网可达"
+    ],
+    "escalate_if": "订单类关键任务超 24h 无心跳 → P1"
+  },
+  "cron_heartbeat_shop": {
+    "likely": ["副站定时任务未跑"],
+    "actions": [
+      "检查 default2 对应 crontab 与日志路径",
+      "与 www 任务是否共用错目录"
+    ],
+    "escalate_if": "副站结算/同步停滞 → P1"
+  },
+  "agent_self": {
+    "likely": ["本条由看板根据 generated_at 推算；cron 停或磁盘只读"],
+    "actions": [
+      "crontab -l | grep mall_ops_agent",
+      "手动跑 agent；看 data/agent.log",
+      "df -h；确认 data 目录可写"
+    ],
+    "escalate_if": "超过 15 分钟无新 status → 监控本身失效，改用外置拨测"
+  },
+  "http": {
+    "likely": ["服务不可达或返回异常状态码"],
+    "actions": ["本机与公网各 curl 一次对照", "查 Nginx/PHP 日志", "查磁盘与负载"],
+    "escalate_if": "核心入口持续失败 → 按 P0"
+  },
+  "tls": {
+    "likely": ["证书问题"],
+    "actions": ["检查到期日与续期任务", "reload 证书"],
+    "escalate_if": "≤3 天 → P0"
+  },
+  "disk": {
+    "likely": ["磁盘空间不足"],
+    "actions": ["df -h; 清理日志与过期备份", "归档 upload"],
+    "escalate_if": "≥92% → P0"
+  },
+  "port": {
+    "likely": ["进程未监听"],
+    "actions": ["ss -lntp", "systemctl status 对应服务"],
+    "escalate_if": "核心端口失败 → P0"
+  },
+  "backup": {
+    "likely": ["备份缺失或过期"],
+    "actions": ["跑备份脚本", "核异地", "修 cron"],
+    "escalate_if": "连续 2 天失败 → P0"
+  },
+  "_default": {
+    "likely": ["见监控项原文"],
+    "actions": ["打开看板展开本项", "对照生产运维方案应急章节", "记录处置过程"],
+    "escalate_if": "不确定影响面时按更高一级处理"
+  }
+}

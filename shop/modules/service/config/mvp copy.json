@@ -1,0 +1,19 @@
+{
+  "mock_pay": false,
+  "max_orders_per_slot": 20,
+  "auto_confirm_hours": 48,
+  "withdraw_min_fen": 100,
+  "proof_upload_max_bytes": 20971520,
+  "notify_internal_secret": "2acb7b3082ec42f0a07a21f088aa593011ec2b520a084b44967852c29dd38b68",
+  "pay_platform_store_id": 14,
+  "pay_platform_seller_id": 0,
+  "default_payment_channel_code": "wx_native",
+  "notify_enabled": true,
+  "dispatch_notify_use_admin_accounts": true,
+  "dispatch_notify_menu_ids": [92000, 92030],
+  "dispatch_extra_emails": ["380753075@qq.com"],
+  "wecom_webhook_url": "",
+  "wap_base_url": "https://www.wenxinkj.top",
+  "notify_site_sender_user_id": 10001,
+  "comment": "生产 P→上传为 mvp.json。pay_platform_store_id=14：与现网 default 平台自营/主店一致(物业复制、商城主商品同 store_id)。pay_platform_seller_id=0：seller 运行时从 shop_store_base.user_id 读取，与后台店铺一致。default_payment_channel_code 须在该店 payment_channel 已启用。需 ServicePaymentAdapter::resolvePayPlatformStore。"
+}

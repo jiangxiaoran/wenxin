@@ -1,0 +1,81 @@
+{
+  "_comment_isolation": "业务参数=线上口径；默认打测试机。切正式需看板确认或 --env prod --confirm-prod。禁对正式压测。见 ENV-ISOLATION.md",
+  "active_env": "test",
+  "business": {
+    "tenant_id": "541477594512961536",
+    "community_mapped": "543049067815972864",
+    "community_name": "水榭花都",
+    "community_second": "566763709304881152",
+    "member_linked": "983526026253103104",
+    "member_linked_mobile": "15233115568",
+    "member_linked_user_id": 10001,
+    "mall_community_id": 1,
+    "property_channel_id": 1003,
+    "property_channel_code": "10003",
+    "property_user_level_id": 7,
+    "aqm_channel_id": 1001,
+    "aqm_user_level_id": 6,
+    "amount": "30.00",
+    "points_rule_mode": "amount_multiplier_by_months",
+    "points_per_yuan": 1,
+    "points_tiers": [[1, 5, 1.0], [6, 11, 1.2], [12, 120, 1.5]],
+    "fee_item_code": "B001",
+    "period_start": "2026-01-01",
+    "period_end": "2026-06-30"
+  },
+  "environments": {
+    "test": {
+      "label": "测试机 mall-dev",
+      "base_url": "http://154.9.226.169:8088",
+      "client_id": "property_dev_client",
+      "key_id": "key_v1",
+      "secret": "dev_only_secret_change_me",
+      "timeout_sec": 45,
+      "allow_stress": true,
+      "is_production": false,
+      "db": {
+        "host": "127.0.0.1",
+        "port": 3307,
+        "user": "wfwx",
+        "password": "CHANGE_ME",
+        "database": "wfwx"
+      },
+      "stress": {
+        "workers": 5,
+        "requests": 20,
+        "mode": "mixed"
+      }
+    },
+    "prod": {
+      "label": "正式 www",
+      "base_url": "https://www.wenxinkj.top",
+      "client_id": "property_prod_client_ts",
+      "key_id": "key_v1",
+      "secret": "REPLACE_WITH_PROD_HMAC_SECRET",
+      "timeout_sec": 30,
+      "allow_stress": false,
+      "is_production": true,
+      "db": null
+    }
+  },
+  "rule_disabled_ready": false,
+  "conflict_mobile_ready": false,
+  "bind_jump": {
+    "channel_code": "10003",
+    "channel_id": 1003,
+    "owner_mobile": "15233115568",
+    "non_owner_mobile": "17710605996",
+    "jump_sign_secret": "local_wy1000",
+    "jump_require_sign": true,
+    "silent_comm_id": "566763709304881152",
+    "allow_prod": false,
+    "outbound": {
+      "enabled": true,
+      "base_url": "https://tssf.hbzhsq.cn",
+      "bind_path": "/gateway/boss-enterprise-interface/gateway/mall/member/bind",
+      "secret_key": "e2e-sign-secret",
+      "comm_id": 566763709304881152,
+      "timeout_sec": 25
+    }
+  }
+}

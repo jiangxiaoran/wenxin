@@ -16,7 +16,15 @@ $sign       = $RequestData['sign'];
 $appKey     = $RequestData['appKey'];
 $timestamp  = $RequestData['timestamp'];
 
-Zero_Log::log(var_export($_REQUEST,true), "wy_notify".$method, 'INFO');
+// 库存校准回调体量大、频次高：不落 shop_wy_callback、不写整包 REQUEST 日志；业务 freshSkuStock 仍走下方 switch
+$wySkipCallbackPersistMethods = array(
+    'yicai.sku.inventory.count.check.callback',
+);
+$wySkipCallbackPersist = in_array($method, $wySkipCallbackPersistMethods, true);
+
+if (!$wySkipCallbackPersist) {
+    Zero_Log::log(var_export($_REQUEST, true), 'wy_notify' . $method, 'INFO');
+}
 
 WY_WY::checkSign($RequestData,$sign);
 
@@ -25,14 +33,16 @@ WY_WY::checkSign($RequestData,$sign);
 $paramJson = $RequestData['paramJson'];
 $paramList = json_decode($paramJson,true);
 
-$field = array();
-$field['method']      = $method;
-$field['status']      = 1;
-$field['timestamp']   = $timestamp;
-$field['paramJson']   = $paramList;
-$field['create_time'] = get_datetime();
-$field['update_time'] = get_datetime();
-WY_WYCallBack::getInstance()->save($field);
+if (!$wySkipCallbackPersist) {
+    $field = array();
+    $field['method']      = $method;
+    $field['status']      = 1;
+    $field['timestamp']   = $timestamp;
+    $field['paramJson']   = $paramList;
+    $field['create_time'] = get_datetime();
+    $field['update_time'] = get_datetime();
+    WY_WYCallBack::getInstance()->save($field);
+}
 
 
 switch($method)

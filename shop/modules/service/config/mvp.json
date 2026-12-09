@@ -1,0 +1,18 @@
+{
+  "mock_pay": true,
+  "max_orders_per_slot": 20,
+  "auto_confirm_hours": 48,
+  "withdraw_min_fen": 100,
+  "proof_upload_max_bytes": 20971520,
+  "notify_internal_secret": "svc_notify_dev_only_change_me",
+  "pay_platform_store_id": 14,
+  "pay_platform_seller_id": 10002,
+  "notify_enabled": true,
+  "dispatch_notify_use_admin_accounts": true,
+  "dispatch_notify_menu_ids": [92000, 92030],
+  "dispatch_extra_emails": [],
+  "wecom_webhook_url": "",
+  "wap_base_url": "http://127.0.0.1:8080",
+  "notify_site_sender_user_id": 10001,
+  "comment": "通知：站内信+邮件(兜底)；dispatch_extra_emails 最多2个运营邮箱；wecom_webhook_url 可选；wap_base_url 用于技师邮件链接。本机/测站可 mock_pay=true；生产必须 false 并更换 notify_internal_secret。"
+}

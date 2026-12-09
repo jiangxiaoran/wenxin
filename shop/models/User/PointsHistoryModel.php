@@ -86,6 +86,13 @@ class User_PointsHistoryModel extends Zero_Model
         $user_id       = $field_row['user_id'];
         $user_id_other = $field_row['user_id_other'];
 
+        // 默认禁止负余额；物业退款冲正可传 allow_negative（须在 add 前剥离，勿落流水表）
+        $allow_negative = !empty($field_row['allow_negative']);
+        if (isset($field_row['allow_negative']))
+        {
+            unset($field_row['allow_negative']);
+        }
+
         //当前积分
         $User_ResourceModel = User_ResourceModel::getInstance();
         $user_resource_row = $User_ResourceModel->getOne($user_id);
@@ -104,8 +111,8 @@ class User_PointsHistoryModel extends Zero_Model
     
         $chang_points = $field_row['points_log_points'];
         $user_resources=User_ResourceModel::getInstance()->getOne($user_id);
-          
-         if($user_resources['user_points']+$chang_points>=0)
+
+         if($allow_negative || $user_resources['user_points']+$chang_points>=0)
          {
           $flag = User_ResourceModel::getInstance()->edit($user_id, array('user_points' => $chang_points), true);
            

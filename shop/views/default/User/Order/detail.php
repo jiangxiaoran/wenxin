@@ -344,6 +344,12 @@ a.more-delivery:after {
                                             <p class="price"><?=$item['order_item_points_fee']?>积分 × <?=$item['order_item_quantity']?></p>
                                             <?php else: ?>
                                             <p class="price"><?=$item['order_item_unit_price']?>元 × <?=$item['order_item_quantity']?></p>
+                                            <?php
+                                                $unit_points = isset($item['item_unit_points']) ? floatval($item['item_unit_points']) : 0;
+                                                if ($unit_points > 0) :
+                                            ?>
+                                            <p class="price" style="color:#e4393c;"><?= rtrim(rtrim(number_format($unit_points, 2, '.', ''), '0'), '.') ?>积分 × <?=$item['order_item_quantity']?></p>
+                                            <?php endif; ?>
                                             <?php endif; ?>
                                         </td>
                                         <td class="col col-actions">
@@ -629,6 +635,29 @@ a.more-delivery:after {
                                         <th class="total"><?=__('总金额：')?></th>
                                         <td class="total"><span class="num"><?= $data['order_payment_amount']?></span>元</td>
                                     </tr>
+                                    <?php
+                                    $order_points_total = 0;
+                                    if (!empty($data['items'])) {
+                                        foreach ($data['items'] as $_it) {
+                                            $fee = isset($_it['order_item_points_fee']) ? floatval($_it['order_item_points_fee']) : 0;
+                                            if ($fee > 0) {
+                                                $order_points_total += $fee;
+                                            } else {
+                                                $up = isset($_it['item_unit_points']) ? floatval($_it['item_unit_points']) : 0;
+                                                $qty = isset($_it['order_item_quantity']) ? intval($_it['order_item_quantity']) : 1;
+                                                if ($up > 0) {
+                                                    $order_points_total += $up * max(1, $qty);
+                                                }
+                                            }
+                                        }
+                                    }
+                                    if ($order_points_total > 0) :
+                                    ?>
+                                    <tr>
+                                        <th class="total"><?=__('积分：')?></th>
+                                        <td class="total"><span class="num"><?= rtrim(rtrim(number_format($order_points_total, 2, '.', ''), '0'), '.') ?></span>积分</td>
+                                    </tr>
+                                    <?php endif; ?>
 
 
                                     </tbody></table>

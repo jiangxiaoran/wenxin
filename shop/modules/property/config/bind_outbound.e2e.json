@@ -1,0 +1,26 @@
+{
+  "enabled": true,
+  "default_profile": "541477594512961536",
+  "timeout_sec": 15,
+  "connect_timeout_sec": 5,
+  "retry_on_50000": 3,
+  "retry_interval_sec": 1,
+  "silent_jump_require_sign": true,
+  "silent_jump_sign_skew_sec": 600,
+  "silent_jump_sign_secret": "wy10001xzy",
+  "profiles": {
+    "541477594512961536": {
+      "enabled": true,
+      "base_url": "https://tssf.hbzhsq.cn",
+      "bind_path": "/gateway/boss-enterprise-interface/gateway/mall/member/bind",
+      "secret_key": "e2e-sign-secret"
+    },
+    "tenant_001": {
+      "enabled": true,
+      "base_url": "https://tssf.hbzhsq.cn",
+      "bind_path": "/gateway/boss-enterprise-interface/gateway/mall/member/bind",
+      "secret_key": "e2e-sign-secret"
+    }
+  },
+  "comment": "联调档备份；真实租户 541477594512961536；真正生效请同步到 bind_outbound.json"
+}

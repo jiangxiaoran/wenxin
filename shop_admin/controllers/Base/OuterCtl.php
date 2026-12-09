@@ -104,6 +104,15 @@ class Base_OuterCtl extends AdminController
             throw new Exception("请上传渠道专属logo");
         }
 
+        // 物业集成：渠道编码唯一性（独立服务，失败则拒绝保存）
+        $propQr = ROOT_PATH . '/shop/modules/property/services/PropertyChannelQrService.php';
+        if (is_file($propQr))
+        {
+            require_once ROOT_PATH . '/shop/modules/property/lib/PropertyDb.php';
+            require_once $propQr;
+            PropertyChannelQrService::assertChannelCodeUnique($channel_code, $channel_id);
+        }
+
         $save_data = array();
         if($channel_id)
         {

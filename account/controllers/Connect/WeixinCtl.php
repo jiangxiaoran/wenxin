@@ -1063,6 +1063,13 @@ EOT;
         {
             $status = 200 ;
             $msg = "登录成功" ;
+            // 物业集成：登录成功后显式关联待绑定会员（独立模块；异常不影响登录）
+            if (!empty($user_id) && !empty($phoneNumber)
+                && is_file(ROOT_PATH . '/shop/modules/property/services/PropertyLoginHook.php'))
+            {
+                require_once ROOT_PATH . '/shop/modules/property/services/PropertyLoginHook.php';
+                PropertyLoginHook::afterMobileLogin($user_id, $phoneNumber);
+            }
         }else{
             $status = 250 ;
             $msg = "登陆失败" ;

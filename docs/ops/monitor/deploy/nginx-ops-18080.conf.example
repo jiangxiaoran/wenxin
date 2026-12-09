@@ -1,0 +1,38 @@
+# 独立运维端口，不占用 80/443 业务站
+# 1) 复制到 /usr/local/nginx/conf/vhost/ops-monitor.conf
+# 2) htpasswd -c /opt/mall-ops-monitor/data/.htpasswd opsadmin
+# 3) 改下方 alias 为实际部署路径
+# 4) nginx -t && nginx -s reload
+# 5) 云安全组：18080 仅放行你的办公 IP（不要 0.0.0.0/0）
+
+server {
+    listen 18080;
+    server_name _;
+
+    # 强制认证
+    auth_basic "Mall Ops Monitor";
+    auth_basic_user_file /opt/mall-ops-monitor/data/.htpasswd;
+
+    root /opt/mall-ops-monitor/web;
+    index index.html;
+
+    location = /status.json {
+        alias /opt/mall-ops-monitor/data/status.json;
+        add_header Cache-Control "no-store";
+        default_type application/json;
+    }
+
+    # 可选：历史快照（看板当前已内嵌于 status.json 的 history_recent）
+    location = /history.json {
+        alias /opt/mall-ops-monitor/data/history.json;
+        add_header Cache-Control "no-store";
+        default_type application/json;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+
+    access_log /var/log/nginx/ops_monitor_access.log;
+    error_log  /var/log/nginx/ops_monitor_error.log;
+}

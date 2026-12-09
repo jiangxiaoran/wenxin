@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# MySQL 逻辑备份（生产落地：复制为 /usr/local/bin/mall-mysql-backup.sh 并 chmod 700）
+# 凭证：/etc/mall-ops/mysql-backup.env（权限 600），勿写入本仓库
+# 依赖：mysqldump、gzip、sha256sum；异地可选 rclone
+set -euo pipefail
+
+ENV_FILE="${MALL_BACKUP_ENV:-/etc/mall-ops/mysql-backup.env}"
+if [[ ! -f "$ENV_FILE" ]]; then
+  echo "missing env: $ENV_FILE" >&2
+  exit 2
+fi
+# shellcheck disable=SC1090
+source "$ENV_FILE"
+
+# 必需变量：DB_HOST DB_PORT DB_USER DB_PASS DB_NAMES（空格分隔，如 wfwx wfwx2）
+# 可选：BACKUP_DIR REMOTE_PREFIX（rclone 目标，如 oss:bucket/mall-mysql/）ALERT_CMD
+
+DATE="$(date +%F_%H%M)"
+BACKUP_DIR="${BACKUP_DIR:-/data/backup/mysql}"
+mkdir -p "$BACKUP_DIR"
+LOG="${LOG:-/var/log/mall-backup.log}"
+
+alert() {
+  local msg="$1"
+  echo "[$(date -Iseconds)] FAIL $msg" | tee -a "$LOG" >&2
+  if [[ -n "${ALERT_CMD:-}" ]]; then
+    eval "$ALERT_CMD" "\"MySQL备份失败: $msg\"" || true
+  fi
+}
+
+ok() {
+  echo "[$(date -Iseconds)] OK $*" | tee -a "$LOG"
+}
+
+trap 'alert "script aborted at line $LINENO"' ERR
+
+for DB_NAME in ${DB_NAMES}; do
+  OUT="${BACKUP_DIR}/${DB_NAME}_${DATE}.sql.gz"
+  ok "dump $DB_NAME -> $OUT"
+  mysqldump -h"$DB_HOST" -P"$DB_PORT" -u"$DB_USER" -p"$DB_PASS" \
+    --single-transaction --quick --routines --triggers --events \
+    --default-character-set=utf8mb4 \
+    "$DB_NAME" | gzip -c > "$OUT"
+  sha256sum "$OUT" > "${OUT}.sha256"
+  # 最小体积保护（空库/失败常见极小文件）
+  SZ=$(stat -c%s "$OUT" 2>/dev/null || stat -f%z "$OUT")
+  if [[ "$SZ" -lt 10240 ]]; then
+    alert "$OUT too small ($SZ bytes)"
+    exit 1
+  fi
+  if [[ -n "${REMOTE_PREFIX:-}" ]] && command -v rclone >/dev/null 2>&1; then
+    rclone copy "$OUT" "$REMOTE_PREFIX" --checksum
+    rclone copy "${OUT}.sha256" "$REMOTE_PREFIX" --checksum
+    ok "uploaded $DB_NAME to $REMOTE_PREFIX"
+  fi
+done
+
+# 本地保留 7 天
+find "$BACKUP_DIR" -type f \( -name '*.sql.gz' -o -name '*.sha256' \) -mtime +7 -delete || true
+ok "backup finished"
+exit 0

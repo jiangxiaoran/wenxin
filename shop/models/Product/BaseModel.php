@@ -5173,6 +5173,8 @@ class Product_BaseModel extends Zero_Model
             $product_base['product_id'] = $product_id;
             $product_base['product_add_time']      = get_datetime(); // 添加时间
             $product_base['product_sale_time']     = get_datetime(); // 添加时间
+            // MySQL 8 拒绝源商品遗留的 null/'0000-00-00' 写入 datetime
+            $product_base['product_update_time']   = get_datetime();
             $product_base['proportion_id']         = $proportion_id;
             unset($product_base['id']);
 

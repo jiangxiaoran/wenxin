@@ -119,6 +119,45 @@
 					this.toast('不可选择')
 				}
 			},
+			/** 支付前确保有 openId（兼容 undefined / 空串） */
+			ensureOpenIdThen(cb) {
+				var that = this
+				var u = (this.$state && this.$state.userInfo) || {}
+				var oid = u.openId || u.openid || ''
+				if (oid) {
+					cb && cb(oid)
+					return
+				}
+				// #ifdef MP-WEIXIN
+				uni.login({
+					provider: 'weixin',
+					success: function(loginRes) {
+						if (!loginRes || !loginRes.code) {
+							cb && cb('')
+							return
+						}
+						that.$post('account.php?ctl=Connect_Weixin&met=getOpendidByCode&typ=json&flag=app', {
+							code: loginRes.code
+						}).then(function(success) {
+							var id = success && success.data && (success.data.openid || success.data.openId)
+							if (id) {
+								that.$state.userInfo.openId = id
+								that.$login(that.$state.userInfo)
+							}
+							cb && cb(id || '')
+						}).catch(function() {
+							cb && cb('')
+						})
+					},
+					fail: function() {
+						cb && cb('')
+					}
+				})
+				// #endif
+				// #ifndef MP-WEIXIN
+				cb && cb(oid || '')
+				// #endif
+			},
 			confirmPay() {
 				var that=this
 				if(typeof(this.order_id)=='string'){
@@ -195,12 +234,17 @@
 					}else{
 						var order=this.order_id.toString()
 					}
-					this.$get('account.php?mdu=pay&ctl=Index&met=pay&typ=json', {
+					this.ensureOpenIdThen(function(openid) {
+					if (!openid) {
+						that.toast('微信身份缺失，请重新进入小程序后再支付')
+						return
+					}
+					that.$get('account.php?mdu=pay&ctl=Index&met=pay&typ=json', {
 						order_id:order,
-						openid:this.$state.userInfo.openId,
+						openid:openid,
 						payment_channel_code:'wx_native',
 						prepay_flag:1,
-						bag:this.bag
+						bag:that.bag
 					}).then(res => {
 						console.log(res)
 						if(res.status==200){
@@ -241,6 +285,7 @@
 						}else{
 							that.toast(res.msg)
 						}
+					})
 					})
 					// #endif
 					// #ifdef APP-PLUS

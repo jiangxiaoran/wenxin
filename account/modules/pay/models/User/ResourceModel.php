@@ -208,10 +208,23 @@ class User_ResourceModel extends Zero_Model
      * @return array $rows 返回的查询内容
      * @access public
      */
-    public static function points($user_id, $points, $points_type_id, $desc='', $store_id=0, $user_id_other=null)
+    /**
+     * @param bool $allow_negative 仅物业退款冲正等受控场景传 true；兑换/消费须保持默认 false
+     */
+    public static function points($user_id, $points, $points_type_id, $desc='', $store_id=0, $user_id_other=null, $allow_negative=false)
     {
         $date  = get_date();
-        
+        // getConfig('points_login') 曾因 '0' 假值返回 false；统一成数值，0 则无需写流水
+        if ($points === false || $points === null || $points === '')
+        {
+            $points = 0;
+        }
+        $points = floatval($points);
+        if ($points == 0.0)
+        {
+            return false;
+        }
+
         //通用判断， 注册和
         switch ($points_type_id)
         {
@@ -283,8 +296,12 @@ class User_ResourceModel extends Zero_Model
         $data['points_log_desc']        = $desc             ; // 描述
         $data['points_log_date']        = $date             ; // 积分日期
         $data['store_id']        = $store_id             ;
-        $data['user_id_other']        = $user_id_other             ;
-
+        // MySQL 8 严格模式：INT NOT NULL 不能写 PHP null（会变成字符串 'null'）
+        $data['user_id_other']        = ($user_id_other === null || $user_id_other === '') ? 0 : intval($user_id_other);
+        if ($allow_negative)
+        {
+            $data['allow_negative'] = 1;
+        }
 
         $points_log_id = User_PointsHistoryModel::getInstance()->addPoints($data, true);
         

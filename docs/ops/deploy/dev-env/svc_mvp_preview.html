@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>上门服务 MVP 预览</title>
+  <style>
+    :root { --ink:#1a1a1a; --muted:#666; --accent:#c45c26; --bg:#f4f1ec; --card:#fff; }
+    * { box-sizing: border-box; }
+    body { margin:0; font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif; background: linear-gradient(180deg,#efe8df 0%, var(--bg) 40%, #e7eee9 100%); color: var(--ink); min-height:100vh; }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 28px 18px 60px; }
+    .brand { font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+    h1 { font-size: 28px; margin: 6px 0 8px; font-weight: 650; }
+    .sub { color: var(--muted); margin-bottom: 22px; line-height: 1.5; }
+    .card { background: var(--card); border-radius: 14px; padding: 18px 18px 16px; margin-bottom: 14px; box-shadow: 0 8px 24px rgba(40,30,20,.06); border: 1px solid rgba(0,0,0,.04); }
+    .name { font-size: 18px; font-weight: 600; }
+    .price { color: var(--accent); font-size: 20px; margin-top: 8px; font-weight: 600; }
+    .desc { color: var(--muted); margin-top: 8px; font-size: 14px; line-height: 1.55; }
+    .meta { margin-top: 12px; font-size: 12px; color: #888; }
+    .err { background:#fff1f0; color:#a61d24; padding:12px 14px; border-radius:10px; }
+    .ok { background:#f0faf3; color:#1b6b3a; padding:10px 12px; border-radius:10px; font-size:13px; margin-bottom:16px; }
+    a.btn { display:inline-block; margin-top:10px; padding:8px 12px; background:var(--accent); color:#fff; text-decoration:none; border-radius:8px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="brand">Wenxin Service MVP</div>
+    <h1>上门服务</h1>
+    <p class="sub">本页直连本机 <code>Service_Catalog</code> 接口，用于快速看商品效果（非小程序壳）。</p>
+    <div id="status"></div>
+    <div id="list"></div>
+    <p class="meta">
+      API：<a href="/index.php?ctl=Service_Catalog&met=items&typ=json" target="_blank">items JSON</a>
+      · 后台：<a href="/administrator.php?ctl=Service_Manage&met=index&typ=e" target="_blank">Service_Manage</a>
+    </p>
+  </div>
+  <script>
+    (function () {
+      var status = document.getElementById('status');
+      var list = document.getElementById('list');
+      fetch('/index.php?ctl=Service_Catalog&met=items&typ=json')
+        .then(function (r) { return r.json(); })
+        .then(function (j) {
+          if (!j || j.status != 200) {
+            status.innerHTML = '<div class="err">接口失败：' + (j && j.msg ? j.msg : 'unknown') + '</div>';
+            return;
+          }
+          var items = (j.data && j.data.items) || [];
+          status.innerHTML = '<div class="ok">已加载 ' + items.length + ' 个上架服务</div>';
+          if (!items.length) {
+            list.innerHTML = '<div class="card">暂无上架服务，请到后台运营台创建。</div>';
+            return;
+          }
+          list.innerHTML = items.map(function (it) {
+            return '<div class="card">' +
+              '<div class="name">' + (it.service_name || '') + '</div>' +
+              '<div class="price">¥' + (it.base_price_yuan || '0.00') + '</div>' +
+              '<div class="desc">' + (it.description || it.service_content || '专业上门服务') + '</div>' +
+              '<div class="meta">#' + it.id + ' · ' + (it.pricing_type || '') + ' · code ' + (it.service_code || '') + '</div>' +
+              '</div>';
+          }).join('');
+        })
+        .catch(function (e) {
+          status.innerHTML = '<div class="err">请求失败：' + e + '</div>';
+        });
+    })();
+  </script>
+</body>
+</html>

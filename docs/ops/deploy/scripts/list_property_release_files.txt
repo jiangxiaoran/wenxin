@@ -1,0 +1,20 @@
+# 增量发布包应包含的相对路径（打包用；勿带 docs/、模拟器、本机 bind_outbound.json）
+shop/modules/property/lib/
+shop/modules/property/services/
+shop/modules/property/config/bind_outbound.example.json
+shop/modules/property/config/.gitignore
+shop/open-api/property/v1/index.php
+shop/controllers/Property/
+shop_admin/controllers/Property/
+shop_admin/views/default/Property/
+account/controllers/Connect/WeixinCtl.php
+shop_admin/controllers/Base/OuterCtl.php
+shop/models/User/PointsHistoryModel.php
+account/modules/pay/models/User/ResourceModel.php
+docs/ops/sql/property/001_property_integration_tables.sql
+docs/ops/sql/property/004_admin_menu.sql
+docs/ops/sql/property/007_admin_menu_api_client.sql
+docs/ops/sql/property/008_refund_check_and_reversal.sql
+docs/ops/deploy/nginx/open-api-property.conf.example
+docs/ops/deploy/scripts/backup_property_changed_files.sh
+docs/ops/deploy/plans/property-production-golive-20261109.md

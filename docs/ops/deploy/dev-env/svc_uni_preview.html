@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1" />
+  <title>到家服务 · 本机预览</title>
+  <style>
+    :root{--svc:#09bf8c;--dark:#1e2927;--gray:#818a8b}
+    *{box-sizing:border-box}
+    body{margin:0;background:#e9eded;font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--dark)}
+    .phone{width:min(100%,440px);height:100dvh;margin:auto;background:#fff;display:flex;flex-direction:column;box-shadow:0 6px 50px #17252114;overflow:hidden}
+    .bar{height:44px;display:flex;align-items:center;justify-content:center;font-weight:700;background:linear-gradient(115deg,#fff5e7,#fff1f4);border-bottom:1px solid #f0ebe4;position:relative}
+    .bar a{position:absolute;left:12px;color:#333;text-decoration:none;font-size:22px}
+    .top{background:linear-gradient(115deg,#fff5e7,#fff1f4);flex:none}
+    .search-row{display:flex;gap:8px;align-items:center;padding:8px 12px}
+    .search{flex:1;height:40px;border:2px solid #2cc6af;border-radius:28px;display:flex;align-items:center;padding:0 12px;background:#fff}
+    .search input{border:0;outline:0;flex:1;font-size:14px}
+    .link{font-size:13px;font-weight:650;white-space:nowrap}
+    .cats{display:flex;overflow:auto;padding:10px 6px 14px;gap:2px;scrollbar-width:none}
+    .cat{width:72px;flex:none;display:flex;flex-direction:column;align-items:center;border:0;background:none;padding:0}
+    .orb{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-size:26px;background:radial-gradient(circle at 27% 20%,#fff,#e2f9f4)}
+    .cat:nth-child(2) .orb{background:linear-gradient(140deg,#e7f8ff,#cce6ff)}
+    .cat:nth-child(3) .orb{background:linear-gradient(140deg,#e7fff7,#a3eee0)}
+    .cat:nth-child(4) .orb{background:linear-gradient(140deg,#f3f7ff,#c9e3ff)}
+    .cat:nth-child(5) .orb{background:linear-gradient(140deg,#fff8e9,#d4ebff)}
+    .cat.active .orb{outline:2px solid var(--svc);outline-offset:2px}
+    .cat-name{margin-top:8px;font-size:12px;font-weight:650;line-height:20px;max-width:70px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .cat.active .cat-name{background:var(--svc);color:#fff;padding:0 6px;border-radius:12px}
+    .main{display:flex;flex:1;min-height:0}
+    .side{width:92px;background:#f6f6f6;overflow:auto}
+    .side button{width:100%;min-height:70px;border:0;background:transparent;color:#727777;font-size:13px;position:relative;padding:6px}
+    .side button.active{background:#fff;color:#202828;font-weight:700}
+    .side button.active:before{content:'';position:absolute;left:0;top:24px;width:3px;height:20px;border-radius:0 3px 3px 0;background:var(--svc)}
+    .right{flex:1;overflow:auto;padding:8px 8px 40px}
+    .hint{text-align:center;font-size:11px;color:#adb4b3;margin:2px 0 10px}
+    .title{display:flex;justify-content:space-between;align-items:center;font-size:14px;font-weight:700;margin:0 2px 12px}
+    .title span{font-size:11px;color:#a0a8a6;font-weight:400}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px 6px}
+    .product{border:0;background:#fff;padding:0;text-align:center}
+    .art{height:78px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at 50% 70%,#f4f7f7,#fff);border-radius:8px;font-size:36px}
+    .pname{font-size:12px;line-height:1.4;color:#666f70;min-height:34px;padding-top:4px}
+    .pprice{color:#e86d47;font-size:11px}.pprice b{font-size:14px}
+    .empty{text-align:center;padding:60px 10px;color:#a0aaa8;grid-column:1/-1;font-size:13px;line-height:1.7}
+    .tip{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;background:#1e2927dd;color:#fff;padding:8px 14px;border-radius:20px;font-size:12px;z-index:9}
+    .sheet-mask{position:fixed;inset:0;background:#0007;display:none;align-items:flex-end;justify-content:center;z-index:20}
+    .sheet-mask.show{display:flex}
+    .sheet{background:#fff;width:min(100%,440px);border-radius:18px 18px 0 0;max-height:86dvh;overflow:auto;padding:18px}
+    .sheet h2{margin:0 0 12px;font-size:18px}
+    .hero{display:flex;gap:12px;background:linear-gradient(110deg,#ecfbf6,#f5fafb);border-radius:14px;padding:12px;margin-bottom:12px}
+    .hero .em{font-size:48px}
+    .money{color:#ec673e;font-weight:750;font-size:22px}
+    .sec{border-top:1px solid #edf0ef;padding:12px 0;font-size:13px;color:#707d79;line-height:1.7}
+    .sec h4{margin:0 0 8px;color:#1e2927;font-size:14px}
+    .primary{width:100%;background:var(--svc);color:#fff;border:0;border-radius:24px;padding:12px;font-size:15px;font-weight:700;margin-top:8px}
+    .ghost{width:100%;border:1px solid #e2e7e5;background:#fff;border-radius:24px;padding:11px;margin-top:8px}
+    .row{display:flex;justify-content:space-between;gap:10px;margin:8px 0;align-items:center;font-size:13px}
+    .row input{border:1px solid #e2e8e5;border-radius:8px;padding:8px;max-width:65%;outline-color:var(--svc)}
+    .notice{background:#f0faf6;color:#248467;border-radius:10px;padding:10px;font-size:12px;line-height:1.7;margin-top:8px}
+    .params{font-size:11px;color:#888;text-align:center;padding:4px 8px 0}
+  </style>
+</head>
+<body>
+<div class="phone">
+  <div class="bar"><a href="javascript:history.back()">‹</a>到家服务</div>
+  <div class="params" id="params"></div>
+  <div class="top">
+    <div class="search-row">
+      <label class="search"><input id="kw" placeholder="搜索空调 / 安装 / 保洁" /></label>
+      <a class="link" href="#orders" id="btnOrders">订单</a>
+    </div>
+    <div class="cats" id="cats"></div>
+  </div>
+  <div class="main">
+    <aside class="side" id="side"></aside>
+    <section class="right">
+      <div class="hint" id="hint">⌄ 下滑查看更多服务</div>
+      <div class="title" id="title"></div>
+      <div class="grid" id="grid"></div>
+    </section>
+  </div>
+</div>
+<div class="sheet-mask" id="mask"><div class="sheet" id="sheet"></div></div>
+<div class="tip" id="tip" style="display:none"></div>
+<script>
+(function () {
+  var qs = new URLSearchParams(location.search);
+  var entryCid = Number(qs.get('category_id') || qs.get('cid') || 0);
+  var API = '';
+  var tree = [], topIndex = 0, sideIndex = 0, items = [], keyword = qs.get('keyword') || '', current = null;
+  var EMOJI = [['空调','❄️'],['洗衣','🫧'],['冰箱','🧊'],['热水','🚿'],['油烟','🍳'],['保洁|清洁|清洗','🧹'],['疏通|马桶','🚽'],['打孔','🛠️'],['安装','🧰'],['维修','🔧']];
+  var TOP_E = ['🧰','🧺','🪣','🏠','🪠'];
+  function emoji(name, i) {
+    for (var k = 0; k < EMOJI.length; k++) if (new RegExp(EMOJI[k][0]).test(name || '')) return EMOJI[k][1];
+    return TOP_E[(i || 0) % TOP_E.length];
+  }
+  function tip(t) {
+    var el = document.getElementById('tip');
+    el.textContent = t; el.style.display = 'block';
+    clearTimeout(tip._t); tip._t = setTimeout(function () { el.style.display = 'none'; }, 2200);
+  }
+  function get(url, data) {
+    var q = Object.keys(data || {}).filter(function (k) { return data[k] !== '' && data[k] != null; })
+      .map(function (k) { return encodeURIComponent(k) + '=' + encodeURIComponent(data[k]); }).join('&');
+    return fetch(API + url + (q ? '&' + q : '')).then(function (r) { return r.json(); });
+  }
+  function sideCats() {
+    var top = tree[topIndex]; if (!top) return [];
+    var ch = top.children || [];
+    return [{ id: top.id, name: '全部', _all: true }].concat(ch);
+  }
+  function applyEntry() {
+    if (!entryCid) return;
+    for (var i = 0; i < tree.length; i++) {
+      if (Number(tree[i].id) === entryCid) { topIndex = i; sideIndex = 0; return; }
+      var ch = tree[i].children || [];
+      for (var j = 0; j < ch.length; j++) if (Number(ch[j].id) === entryCid) { topIndex = i; sideIndex = j + 1; return; }
+    }
+  }
+  function renderShell() {
+    document.getElementById('params').textContent = entryCid
+      ? ('入口参数 category_id=' + entryCid + ' → 已定位分类')
+      : '本机预览 · 对接 Service_Catalog（与 uniapp 同接口）';
+    document.getElementById('kw').value = keyword;
+    var tops = tree.map(function (c, i) {
+      return '<button class="cat ' + (i === topIndex ? 'active' : '') + '" data-i="' + i + '"><span class="orb">' + emoji(c.name, i) + '</span><span class="cat-name">' + c.name + '</span></button>';
+    }).join('');
+    document.getElementById('cats').innerHTML = tops || '<div class="empty">暂无分类</div>';
+    var sides = sideCats().map(function (s, i) {
+      return '<button class="' + (i === sideIndex ? 'active' : '') + '" data-i="' + i + '">' + s.name + '</button>';
+    }).join('');
+    document.getElementById('side').innerHTML = sides;
+  }
+  function renderItems() {
+    var side = sideCats()[sideIndex];
+    document.getElementById('hint').textContent = keyword ? ('正在搜索「' + keyword + '」') : '⌄ 下滑查看更多服务';
+    document.getElementById('title').innerHTML = (keyword ? '搜索结果' : (side && side.name) || '服务') + '<span>共 ' + items.length + ' 项服务</span>';
+    document.getElementById('grid').innerHTML = items.length
+      ? items.map(function (it) {
+          return '<button class="product" data-id="' + it.id + '"><div class="art">' + emoji(it.service_name, 0) + '</div><div class="pname">' + it.service_name + '</div><div class="pprice"><b>¥' + it.base_price_yuan + '</b> 起</div></button>';
+        }).join('')
+      : '<div class="empty">暂无匹配服务<br>试试「安装」「清洗」</div>';
+  }
+  function loadItems() {
+    var top = tree[topIndex], side = sideCats()[sideIndex], params = {};
+    if (keyword) {
+      params.keyword = keyword;
+      if (top) { params.category_id = top.id; params.include_children = 1; }
+    } else if (side && side._all && top) {
+      params.category_id = top.id; params.include_children = 1;
+    } else if (side) {
+      params.category_id = side.id; params.include_children = 0;
+    }
+    return get('/index.php?ctl=Service_Catalog&met=items&typ=json', params).then(function (j) {
+      items = (j && j.data && j.data.items) || [];
+      renderItems();
+    });
+  }
+  function openDetail(id) {
+    get('/index.php?ctl=Service_Catalog&met=item&typ=json', { id: id }).then(function (j) {
+      current = j && j.data;
+      if (!current) { tip('服务不存在'); return; }
+      document.getElementById('sheet').innerHTML =
+        '<h2>服务详情</h2><div class="hero"><div class="em">' + emoji(current.service_name, 0) + '</div><div><h3 style="margin:0 0 6px">' + current.service_name + '</h3><p style="margin:0;color:#71817d;font-size:12px;line-height:1.6">' + (current.description || '专业上门服务') + '</p><div class="money">¥' + current.base_price_yuan + '<small style="font-size:12px;color:#7b8783;font-weight:400"> 起</small></div></div></div>' +
+        '<div class="sec"><h4>服务保障</h4>明码标价 · 预约上门 · 现场增项须您确认后支付</div>' +
+        '<div class="sec"><h4>服务包含</h4>' + (current.service_content || '上门服务与基础处理') + '</div>' +
+        '<div class="sec"><h4>预约信息（演示）</h4>' +
+        '<div class="row"><span>联系人</span><input id="nm" value="测试用户"></div>' +
+        '<div class="row"><span>手机</span><input id="mb" value="13900001111"></div>' +
+        '<div class="row"><span>地址</span><input id="ad" value="测试路1号"></div>' +
+        '<div class="notice">完整下单需登录态；本预览可点「模拟下单」走接口（未登录会失败属正常）。</div></div>' +
+        '<button class="primary" id="btnBook">立即预约 · ¥' + current.base_price_yuan + '</button>' +
+        '<button class="ghost" onclick="document.getElementById(\'mask\').classList.remove(\'show\')">关闭</button>';
+      document.getElementById('mask').classList.add('show');
+      document.getElementById('btnBook').onclick = function () {
+        tip('下单需登录；请用 HBuilder H5/小程序带登录态测完整链路');
+      };
+    });
+  }
+  document.getElementById('cats').onclick = function (e) {
+    var b = e.target.closest('[data-i]'); if (!b) return;
+    topIndex = +b.dataset.i; sideIndex = 0; keyword = ''; document.getElementById('kw').value = '';
+    renderShell(); loadItems();
+  };
+  document.getElementById('side').onclick = function (e) {
+    var b = e.target.closest('[data-i]'); if (!b) return;
+    sideIndex = +b.dataset.i; keyword = ''; document.getElementById('kw').value = '';
+    renderShell(); loadItems();
+  };
+  document.getElementById('grid').onclick = function (e) {
+    var b = e.target.closest('[data-id]'); if (b) openDetail(+b.dataset.id);
+  };
+  document.getElementById('mask').onclick = function (e) { if (e.target === this) this.classList.remove('show'); };
+  var t = null;
+  document.getElementById('kw').oninput = function (e) {
+    keyword = e.target.value.trim();
+    clearTimeout(t); t = setTimeout(loadItems, 280);
+  };
+  document.getElementById('btnOrders').onclick = function (e) {
+    e.preventDefault(); tip('订单页请在 uniapp pages/service/orders 中测（需登录）');
+  };
+
+  get('/index.php?ctl=Service_Catalog&met=categories&typ=json', {}).then(function (j) {
+    tree = (j && j.data && j.data.tree) || [];
+    applyEntry();
+    renderShell();
+    return loadItems();
+  }).catch(function () {
+    document.getElementById('grid').innerHTML = '<div class="empty">接口失败，请确认本机 8080 已启动</div>';
+  });
+})();
+</script>
+</body>
+</html>
