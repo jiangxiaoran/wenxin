@@ -5,7 +5,7 @@
 				<view class="hx-nav-left" @click="goBack" v-if="showBack">
 					<uni-icons type="back" size="22" color="#fff" />
 				</view>
-				<view class="hx-nav-left" @click="$emit('left')" v-else-if="leftText">
+				<view class="hx-nav-left" @click="$emit('left')" v-if="leftText">
 					<uni-icons type="location-filled" size="16" color="#fff" />
 					<text class="hx-nav-left-text">{{ leftText }}</text>
 					<uni-icons type="arrowdown" size="12" color="#fff" />
@@ -24,7 +24,9 @@
 		props: {
 			title: { type: String, default: '' },
 			back: { type: Boolean, default: true },
-			leftText: { type: String, default: '' }
+			leftText: { type: String, default: '' },
+			// 页面栈只剩本页时（分享直达等）返回到哪：二级页回家乡首页，家乡首页回商城首页
+			backUrl: { type: String, default: '/pages/index/hometown' }
 		},
 		data() {
 			return { statusBar: 0, barHeight: 44, capsuleSpace: 12, canBack: false }
@@ -52,7 +54,8 @@
 				if (getCurrentPages().length > 1) {
 					uni.navigateBack()
 				} else {
-					uni.reLaunch({ url: '/pages/index/hometown' })
+					const url = this.backUrl
+					uni.switchTab({ url, fail: () => uni.reLaunch({ url }) })
 				}
 			}
 		}

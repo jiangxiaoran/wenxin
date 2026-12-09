@@ -11,11 +11,8 @@ Vue.use(vueJsonp)
 // #endif
 
 function jump(url) {
-	// tabBar 页面（沿用商城 5 个 Tab，仅「首页」换成「家乡」；商城首页 /index/index 改为普通页）
-	var arr=['/index/hometown','/goods/cate','/find/find','/goods/car','/user/user']
-	url = String(url)
-	var path = url.split('?')[0]
-	if(arr.indexOf(path)>-1){
+	var arr=['/index/index','/goods/cate','/find/find','/goods/car','/user/user']
+	if(arr.toString().indexOf(url)>-1){
 		uni.reLaunch({
 			url: '/pages' + url
 		})
@@ -25,10 +22,7 @@ function jump(url) {
 		})
 	}
 }
-// 「返回首页」统一回到家乡首页（首页 Tab 已换成家乡）；要进商城首页请用 jump('/index/index')
 function reLaunch(url) {
-	url = String(url)
-	if (url === '/index/index') url = '/index/hometown'
 	uni.reLaunch({
 		url: '/pages' + url
 	})
@@ -272,7 +266,15 @@ function appCheck(){
 		if(res.data[0]){
 			var appShow=res.data[0]?1:2
 			Vue.prototype.appShow =  appShow
-			// 家乡模块：「发现」已不在 tabBar（下标 2 现为购物车），不再把下标 2 替换成「消息」
+			if(appShow==2){
+				uni.setTabBarItem({
+					index:2,
+					text: "消息",
+					pagePath: "/pages/user/message2",
+					iconPath: "static/icon/tab_message.png",
+					selectedIconPath: "static/icon/tab_message_select.png",
+				})
+			}
 		}else{
 			Vue.prototype.appShow = 1
 		}
@@ -339,8 +341,12 @@ Vue.prototype.$lowColor ='#E2EDE3'
 Vue.prototype.$redColor ='#16913F'
 Vue.prototype.$foodMain ='#FF6400'
 Vue.prototype.$foodLight ='#ffa200'
-// 购物车在 tabBar 中的下标（家乡 0 / 商城 1 / 购物车 2 / 我的 3）
+// #ifndef MP-WEIXIN
+Vue.prototype.carIndex =3
+// #endif
+// #ifdef MP-WEIXIN
 Vue.prototype.carIndex =2
+// #endif
 
 Vue.prototype.$state = store.state
 Vue.prototype.$login = store._mutations.login[0]

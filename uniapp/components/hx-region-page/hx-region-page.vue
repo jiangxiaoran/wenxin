@@ -1,6 +1,6 @@
 <template>
 	<view class="hx-page hx-rp">
-		<hx-nav :title="navTitle" :back="!isTab" :left-text="isTab ? homeName : ''" @left="goPicker" />
+		<hx-nav :title="navTitle" :left-text="isTab ? homeName : ''" :back-url="isTab ? '/pages/index/index' : '/pages/index/hometown'" @left="goPicker" />
 
 		<view v-if="loading && !page" class="hx-state">
 			<uni-load-more status="loading" />
@@ -326,7 +326,7 @@
 				<view class="hx-foot" v-if="page.blocks.length === 0">该区域内容正在建设中</view>
 				<view class="hx-foot" v-else>内容由{{ page.region.name }}提供 · 如有疏漏欢迎指正</view>
 			</view>
-			<hx-tabbar v-if="!isTab" />
+			<hx-tabbar />
 		</block>
 	</view>
 </template>

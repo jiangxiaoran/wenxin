@@ -48,7 +48,7 @@
 		</view>
 		<view class="bottomContainer">
 			<view @click="reLaunch('/find/find')">首页</view>
-			<view @click="jump('/index/index')">商城</view>
+			<view @click="reLaunch('/index/index')">商城</view>
 			<view><text @click="jump('/find/write')">+</text></view>
 			<view>消息</view>
 			<view @click="jump('/find/person?user_id='+user_id)">我</view>

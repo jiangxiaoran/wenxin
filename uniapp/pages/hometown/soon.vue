@@ -12,6 +12,7 @@
 </template>
 
 <script>
+	import { goHometown } from '@/common/hometown.js'
 	/** 建设中占位页（P0 未开放的入口） */
 	export default {
 		data() {
@@ -23,7 +24,7 @@
 		methods: {
 			back() {
 				if (getCurrentPages().length > 1) uni.navigateBack()
-				else uni.reLaunch({ url: '/pages/index/hometown' })
+				else goHometown()
 			}
 		}
 	}

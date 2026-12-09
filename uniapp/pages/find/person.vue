@@ -142,7 +142,7 @@
 		<!-- 底部栏 -->
 		<view class="bottomContainer" v-if="self">
 			<view @click="reLaunch('/find/find')">首页</view>
-			<view @click="jump('/index/index')">商城</view>
+			<view @click="reLaunch('/index/index')">商城</view>
 			<view><text @click="jump('/find/write')">+</text></view>
 			<view @click="jump('/find/message')">消息</view>
 			<view>我</view>

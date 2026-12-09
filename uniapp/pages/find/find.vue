@@ -270,7 +270,7 @@
 		methods: {
 			goIndex() {
 				this.showBottom = false
-				this.jump('/index/index') // 「商城」打开商城首页（首页 Tab 已换成家乡）
+				this.reLaunch('/index/index')
 			},
 			like(id, index) {
 				if (this.$state.hasLogin) {

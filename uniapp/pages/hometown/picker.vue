@@ -37,7 +37,7 @@
 </template>
 
 <script>
-	import { hxGet, hxPost, openPage, regionUrl, localHome, saveLocalHome, toast } from '@/common/hometown.js'
+	import { hxGet, hxPost, openPage, regionUrl, localHome, saveLocalHome, toast , goHometown } from '@/common/hometown.js'
 
 	/** 区域选择：县 > 镇街 > 村；town_id 参数时只显示该镇（村史村情入口） */
 	export default {
@@ -86,7 +86,7 @@
 					this.homeId = r.id
 					uni.setStorageSync('hx_home_changed', 1)
 					toast('已设为我的家乡')
-					setTimeout(() => uni.reLaunch({ url: '/pages/index/hometown' }), 600)
+					setTimeout(() => goHometown(), 600)
 				}
 				if (!this.$state.hasLogin) {
 					saveLocalHome(r.id)

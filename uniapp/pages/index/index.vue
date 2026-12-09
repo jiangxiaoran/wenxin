@@ -21,17 +21,11 @@
 					<uni-icons type="mic-filled" color="#999" class="voiceIcon" @click="$refs.voice.open()" />
 					<!-- #endif -->
 				</view>
-				<!-- 家乡模块：分类、发现不再占底部 Tab，入口并入商城页顶部 -->
-				<view class="shopEntry" @click="jump('/goods/cate')">
-					<uni-icons type="bars" size="20" color="#fff" />
-					<text>分类</text>
+				<!-- 家乡模块入口：App 底栏与原商城一致，家乡只从商城首页这里进入 -->
+				<view class="shopEntry" @click="jump('/index/hometown')">
+					<uni-icons type="home-filled" size="22" color="#fff" />
+					<text>家乡</text>
 				</view>
-				<!-- #ifndef MP-WEIXIN -->
-				<view class="shopEntry" @click="jump('/find/find')">
-					<uni-icons type="pyq" size="20" color="#fff" />
-					<text>发现</text>
-				</view>
-				<!-- #endif -->
 				<view class="right">
 					<image src="/static/icon/message2.png" @click="navTo('/user/message')" class="message" />
 					<text v-if="number>0" :class="{num:number<10}">{{number}}</text>
@@ -83,6 +77,16 @@
 				<view v-else class="svc-emoji">{{ item.emoji }}</view>
 				<view>{{ item.name }}</view>
 			</view>
+		</view>
+
+		<!-- 家乡模块入口卡片（与顶部「家乡」图标同一入口） -->
+		<view class="hxEntry" @click="jump('/index/hometown')">
+			<image class="hxEntryIcon" src="/static/hometown/st-village.png" mode="aspectFit" />
+			<view class="hxEntryText">
+				<view class="hxEntryTitle">我的家乡</view>
+				<view class="hxEntryDesc">家乡风貌 · 村史村志 · 名人名企 · 好物直达</view>
+			</view>
+			<view class="hxEntryGo">进入</view>
 		</view>
 
 		<view class="tipBox" v-if="notice.length>0">
@@ -345,8 +349,6 @@
 				<image :src="getStaticImgPath('/static/icon/qiyekefu.jpg')" :show-menu-by-longpress="true" mode="widthFix"></image>
 			</view>
 		</uni-popup>
-		<!-- 商城首页已不是 Tab 页（首页 Tab 换成家乡），底部用家乡导航，可回家乡 -->
-		<hx-tabbar active="mall" />
 		<!-- 拼团弹窗 -->
 	
 	</view>
@@ -1207,12 +1209,12 @@
 					align-items: center;
 					margin: 0 18upx 0 0;
 					color: #fff;
-					font-size: 18upx;
-					line-height: 22upx;
+					font-size: 22upx;
+					line-height: 26upx;
 				}
 
 				.center2 {
-					/* 家乡模块：顶部加了分类/发现入口，搜索框改为自适应宽度 */
+					/* 家乡模块：顶部加了家乡入口，搜索框改为自适应宽度 */
 					width: auto;
 					min-width: 0;
 				}
@@ -2048,5 +2050,55 @@
 	  background-position: center;
 	  background-color:#fff;
 	  padding:8upx;
+	}
+	.hxEntry {
+		display: flex;
+		align-items: center;
+		margin: 20upx 24upx 0;
+		padding: 24upx 28upx;
+		border-radius: 20upx;
+		background: linear-gradient(100deg, #E9F5EC 0%, #F6FBF7 100%);
+		box-shadow: 0 4upx 16upx rgba(46, 163, 83, .10);
+	}
+
+	.hxEntryIcon {
+		width: 84upx;
+		height: 84upx;
+		padding: 14upx;
+		box-sizing: border-box;
+		border-radius: 50%;
+		background: $mainColor;
+		flex-shrink: 0;
+		margin-right: 20upx;
+	}
+
+	.hxEntryText {
+		flex: 1;
+		min-width: 0;
+	}
+
+	.hxEntryTitle {
+		font-size: 32upx;
+		font-weight: bold;
+		color: #1F3A27;
+	}
+
+	.hxEntryDesc {
+		margin-top: 6upx;
+		font-size: 24upx;
+		color: #6B7A6F;
+		white-space: nowrap;
+		overflow: hidden;
+		text-overflow: ellipsis;
+	}
+
+	.hxEntryGo {
+		flex-shrink: 0;
+		margin-left: 16upx;
+		padding: 10upx 28upx;
+		border-radius: 32upx;
+		background: $mainColor;
+		color: #fff;
+		font-size: 26upx;
 	}
 </style>

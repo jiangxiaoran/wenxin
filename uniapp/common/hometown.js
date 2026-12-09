@@ -36,7 +36,7 @@ export function saveLocalHome(regionId) {
 	uni.setStorageSync(HOME_KEY, parseInt(regionId) || 0)
 }
 
-const TAB_PAGES = ['/pages/index/hometown', '/pages/goods/cate', '/pages/find/find', '/pages/goods/car', '/pages/user/user']
+const TAB_PAGES = ['/pages/index/index', '/pages/goods/cate', '/pages/find/find', '/pages/goods/car', '/pages/user/user']
 
 /** 打开站内页面（自动区分 tabBar 页） */
 export function openPage(url) {
@@ -50,6 +50,23 @@ export function openPage(url) {
 			fail: () => uni.redirectTo({ url })
 		})
 	}
+}
+
+export const HOMETOWN_HOME = '/pages/index/hometown'
+
+/** 回到家乡首页（非 Tab 页）：栈里有就退回去，没有再打开，避免层层压栈 */
+export function goHometown() {
+	const pages = getCurrentPages()
+	for (let i = pages.length - 1; i >= 0; i--) {
+		const p = pages[i]
+		const route = '/' + String(p.route || (p.$page && p.$page.path) || '').replace(/^\//, '')
+		if (route === HOMETOWN_HOME) {
+			const delta = pages.length - 1 - i
+			if (delta > 0) uni.navigateBack({ delta })
+			return
+		}
+	}
+	uni.navigateTo({ url: HOMETOWN_HOME, fail: () => uni.redirectTo({ url: HOMETOWN_HOME }) })
 }
 
 export function regionUrl(id) {

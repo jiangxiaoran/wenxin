@@ -12,11 +12,13 @@
 
 <script>
 	/**
-	 * 家乡体系二级页面的底部导航（效果图每页都有底栏）。
-	 * App 主 Tab 沿用商城（家乡/分类/发现/购物车/我的）；进入家乡二级页后用本组件的家乡导航（家乡/商城/购物车/我的）。
+	 * 家乡页面的底部导航（效果图：家乡/商城/购物车/我的）。
+	 * App 主 Tab 与原商城一致（首页/分类/发现/购物车/我的），家乡从商城首页的入口进入；
+	 * 「商城」回到商城首页（即 App 首页），购物车/我的切到对应 Tab。
 	 */
+	import { goHometown, HOMETOWN_HOME as HOME } from '@/common/hometown.js'
 	const TABS = [
-		{ key: 'home', name: '家乡', url: '/pages/index/hometown' },
+		{ key: 'home', name: '家乡', url: HOME },
 		{ key: 'mall', name: '商城', url: '/pages/index/index' },
 		{ key: 'car', name: '购物车', url: '/pages/goods/car' },
 		{ key: 'my', name: '我的', url: '/pages/user/user' }
@@ -31,16 +33,11 @@
 		},
 		methods: {
 			go(t) {
-				if (t.key === 'mall' && this.active === 'mall') return // 已在商城首页
-				// 商城首页不是 Tab 页（首页 Tab 已换成家乡），压栈打开，可返回
-				if (t.key === 'mall') {
-					uni.navigateTo({ url: t.url, fail: () => uni.redirectTo({ url: t.url }) })
-					return
-				}
-				uni.switchTab({
-					url: t.url,
-					fail: () => uni.reLaunch({ url: t.url })
-				})
+				if (t.key === 'home') return this.goHome()
+				uni.switchTab({ url: t.url, fail: () => uni.reLaunch({ url: t.url }) })
+			},
+			goHome() {
+				goHometown()
 			}
 		}
 	}

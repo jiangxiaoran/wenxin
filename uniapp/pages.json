@@ -1,15 +1,5 @@
 {
 	"pages": [{
-			"path": "pages/index/hometown",
-			"style": {
-				"navigationStyle": "custom",
-				"navigationBarTextStyle": "white",
-				"navigationBarTitleText": "家乡",
-				"enablePullDownRefresh": true,
-				"backgroundColor": "#F2F1EE"
-			}
-		},
-		{
 			"path": "pages/index/index",
 			"style": {
 				"enablePullDownRefresh": true,
@@ -19,6 +9,16 @@
 				"app-plus": {
 					"titleNView": false
 				}
+			}
+		},
+		{
+			"path": "pages/index/hometown",
+			"style": {
+				"navigationStyle": "custom",
+				"navigationBarTextStyle": "white",
+				"navigationBarTitleText": "家乡",
+				"enablePullDownRefresh": true,
+				"backgroundColor": "#F2F1EE"
 			}
 		},
 		{
@@ -707,7 +707,7 @@
 	],
 	"subPackages": [
 		{
-			// 家乡模块分包（Tab 页 pages/index/hometown 在主包）
+			// 家乡模块分包（家乡首页 pages/index/hometown 在主包，从商城首页顶部入口进入）
 			"root": "pages/hometown",
 			"pages": [
 				{
@@ -1768,7 +1768,7 @@
 		}
 	],
 	"preloadRule": {
-		"pages/index/hometown": {
+		"pages/index/index": {
 			"network": "all",
 			"packages": ["pages/hometown"]
 		}
@@ -1786,10 +1786,10 @@
 		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
 		"list": [{
-				"pagePath": "pages/index/hometown",
+				"pagePath": "pages/index/index",
 				"iconPath": "static/icon/tab_home.png",
 				"selectedIconPath": "static/icon/tab_home_select_green.png",
-				"text": "家乡"
+				"text": "首页"
 			},
 			{
 				"pagePath": "pages/goods/cate",

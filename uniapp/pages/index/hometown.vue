@@ -34,8 +34,7 @@
 			// #endif
 		},
 		onShow() {
-			uni.showTabBar && uni.showTabBar()
-			// 在区域选择页改了「我的家乡」后回到 Tab 刷新
+			// 在区域选择页改了「我的家乡」后回到本页刷新
 			const changed = uni.getStorageSync('hx_home_changed')
 			if (changed) {
 				uni.removeStorageSync('hx_home_changed')
