@@ -1,16 +1,19 @@
 <template>
 	<view class="hx-page">
 		<hx-nav title="搜索结果" />
-		<view class="hx-sbar">
+		<view class="hx-shead">
 			<view class="hx-sbox">
-				<uni-icons type="search" size="18" color="#999" />
-				<input class="hx-sinput" v-model="kw" placeholder="搜索镇街/村庄/服务/商品" confirm-type="search" :focus="!kw" maxlength="30" @confirm="search" />
-				<uni-icons v-if="kw" type="clear" size="16" color="#bbb" @click="kw = ''" />
+				<image class="hx-sicon" src="/static/hometown/search.png" mode="aspectFit" />
+				<input class="hx-sinput" v-model="kw" placeholder="搜索镇街/村庄/服务/商品" placeholder-class="hx-ph" confirm-type="search" :focus="!kw" maxlength="30" @confirm="search" />
+				<view class="hx-sclear" v-if="kw" @click="kw = ''"><text>×</text></view>
+				<view class="hx-sbtn" @click="search">搜索</view>
 			</view>
-			<view class="hx-sbtn" @click="search">搜索</view>
-		</view>
-		<view class="hx-stabs">
-			<text class="hx-stab" v-for="t in tabs" :key="t.key" :class="{ on: type === t.key }" @click="pick(t.key)">{{ t.name }}</text>
+			<view class="hx-stabs">
+				<view class="hx-stab" v-for="t in tabs" :key="t.key" :class="{ on: type === t.key }" @click="pick(t.key)">
+					<text>{{ t.name }}</text>
+					<view class="hx-stab-line" v-if="type === t.key"></view>
+				</view>
+			</view>
 		</view>
 
 		<view class="hx-body">
@@ -21,72 +24,79 @@
 			<block v-if="res && !loading">
 				<!-- 镇街 + 村庄 -->
 				<block v-for="g in regionGroups" :key="g.key">
-					<view class="hx-card" v-if="show(g.key) && cnt(g.key) > 0">
+					<block v-if="show(g.key) && cnt(g.key) > 0">
 						<view class="hx-ghead">
-							<view class="hx-gicon" :style="{ background: g.color }"><text>{{ g.name.slice(0, 1) }}</text></view>
+							<image class="hx-gicon" :src="'/static/hometown/grp-' + g.icon + '.png'" mode="aspectFit" />
 							<text class="hx-gname">{{ g.name }}</text>
 							<text class="hx-gcount">共 {{ res.groups[g.key].total }} 条结果</text>
 						</view>
-						<view class="hx-ritem" v-for="r in res.groups[g.key].items" :key="r.id" @click="goRegion(r.id)">
-							<hx-img :src="r.cover_image" width="180rpx" height="120rpx" radius="12rpx" :text="r.name" />
+						<view class="hx-card hx-ritem" v-for="r in res.groups[g.key].items" :key="r.id" @click="goRegion(r.id)">
+							<hx-img :src="r.cover_image" width="200rpx" height="136rpx" radius="14rpx" :text="r.name" />
 							<view class="hx-ritem-body">
 								<text class="hx-ritem-name">{{ r.name }}</text>
-								<text class="hx-ritem-loc">{{ r.location }}</text>
-								<view>
+								<text class="hx-ritem-loc" v-if="r.location">{{ g.key === 'village' ? '所属镇街：' : '' }}{{ r.location }}</text>
+								<view class="hx-ritem-tags" v-if="r.tags.length">
 									<text class="hx-mtag" v-for="t in r.tags.slice(0, 2)" :key="t.id" :style="{ color: t.text_color, background: t.bg_color }">{{ t.name }}</text>
 								</view>
 							</view>
 						</view>
-					</view>
+					</block>
 				</block>
 
 				<!-- 服务 -->
-				<view class="hx-card" v-if="show('service') && cnt('service') > 0">
+				<block v-if="show('service') && cnt('service') > 0">
 					<view class="hx-ghead">
-						<view class="hx-gicon" style="background:#4C7BE0"><text>服</text></view>
+						<image class="hx-gicon" src="/static/hometown/grp-service.png" mode="aspectFit" />
 						<text class="hx-gname">服务</text>
 						<text class="hx-gcount">共 {{ res.groups.service.total }} 条结果</text>
 					</view>
-					<view class="hx-sitem" v-for="s in res.groups.service.items" :key="s.kind + s.id" @click="tapService(s)">
-						<view class="hx-sitem-icon" :style="{ background: s.icon_bg || '#2EA353' }">
-							<image v-if="s.icon" :src="s.icon" mode="aspectFit" />
-							<text v-else>{{ s.name.slice(0, 1) }}</text>
+					<view class="hx-card hx-list-card">
+						<view class="hx-sitem" v-for="s in res.groups.service.items" :key="s.kind + s.id" @click="tapService(s)">
+							<view class="hx-sitem-icon">
+								<image :src="s.icon || '/static/hometown/ent-building.png'" mode="aspectFit" :class="{ tint: !s.icon }" />
+							</view>
+							<text class="hx-sitem-name">{{ s.name }}</text>
+							<image class="hx-arrow" src="/static/hometown/arrow.png" mode="aspectFit" />
 						</view>
-						<text class="hx-sitem-name">{{ s.name }}</text>
-						<uni-icons type="arrowright" size="14" color="#bbb" />
 					</view>
-				</view>
+				</block>
 
 				<!-- 商品 -->
-				<view class="hx-card" v-if="show('goods') && cnt('goods') > 0">
+				<block v-if="show('goods') && cnt('goods') > 0">
 					<view class="hx-ghead">
-						<view class="hx-gicon" style="background:#F0782F"><text>商</text></view>
+						<image class="hx-gicon" src="/static/hometown/grp-goods.png" mode="aspectFit" />
 						<text class="hx-gname">商品</text>
 						<text class="hx-gcount">共 {{ res.groups.goods.total }} 条结果</text>
 					</view>
-					<view class="hx-goods">
-						<view class="hx-good" v-for="gd in res.groups.goods.items" :key="gd.product_id" @click="goGoods(gd.product_id)">
-							<hx-img :src="gd.image" width="100%" height="200rpx" radius="12rpx" :text="gd.name" />
+					<view class="hx-card hx-good" v-for="gd in res.groups.goods.items" :key="gd.product_id" @click="goGoods(gd.product_id)">
+						<hx-img :src="gd.image" width="160rpx" height="136rpx" radius="14rpx" :text="gd.name" />
+						<view class="hx-good-body">
 							<text class="hx-good-name">{{ gd.name }}</text>
 							<text class="hx-good-price">¥{{ gd.price }}</text>
 						</view>
 					</view>
-				</view>
+				</block>
 
 				<!-- 文化内容（仅「全部」中显示） -->
-				<view class="hx-card" v-if="type === 'all' && cnt('content') > 0">
+				<block v-if="type === 'all' && cnt('content') > 0">
 					<view class="hx-ghead">
-						<view class="hx-gicon" style="background:#C88729"><text>文</text></view>
+						<image class="hx-gicon" src="/static/hometown/grp-content.png" mode="aspectFit" />
 						<text class="hx-gname">文化内容</text>
 						<text class="hx-gcount">共 {{ res.groups.content.total }} 条结果</text>
 					</view>
-					<view class="hx-sitem" v-for="c in res.groups.content.items" :key="c.id" @click="goContent(c)">
-						<text class="hx-sitem-name">{{ c.title }}</text>
-						<text class="hx-gcount">{{ c.region_name }} · {{ c.column_name }}</text>
+					<view class="hx-card hx-list-card">
+						<view class="hx-sitem" v-for="c in res.groups.content.items" :key="c.id" @click="goContent(c)">
+							<view class="hx-sitem-main">
+								<text class="hx-sitem-name">{{ c.title }}</text>
+								<text class="hx-sitem-sub">{{ c.region_name }} · {{ c.column_name }}</text>
+							</view>
+							<image class="hx-arrow" src="/static/hometown/arrow.png" mode="aspectFit" />
+						</view>
 					</view>
-				</view>
+				</block>
 			</block>
 		</view>
+		<hx-tabbar />
 	</view>
 </template>
 
@@ -106,8 +116,8 @@
 					{ key: 'goods', name: '商品' }
 				],
 				regionGroups: [
-					{ key: 'town', name: '镇街', color: '#2EA353' },
-					{ key: 'village', name: '村庄', color: '#21A89A' }
+					{ key: 'town', name: '镇街', icon: 'town' },
+					{ key: 'village', name: '村庄', icon: 'village' }
 				]
 			}
 		},
@@ -167,87 +177,106 @@
 <style lang="scss">
 	@import './hometown.scss';
 
-	.hx-sbar {
-		display: flex;
-		align-items: center;
-		padding: 20rpx $hx-gap;
-		background: #fff;
+	.hx-shead {
+		padding: 16rpx $hx-gap 0;
 	}
 
 	.hx-sbox {
-		flex: 1;
 		display: flex;
 		align-items: center;
-		height: 72rpx;
-		padding: 0 24rpx;
-		border-radius: 36rpx;
-		background: #F3F3F1;
+		height: 84rpx;
+		padding: 0 8rpx 0 28rpx;
+		border-radius: 42rpx;
+		background: rgba(255, 255, 255, .95);
+		box-shadow: 0 4rpx 16rpx rgba(48, 72, 52, .07);
+	}
+
+	.hx-sicon {
+		width: 36rpx;
+		height: 36rpx;
 	}
 
 	.hx-sinput {
 		flex: 1;
-		margin: 0 10rpx;
-		font-size: $hx-fs-body;
+		min-width: 0;
+		margin: 0 12rpx;
+		font-size: $hx-fs-h3;
+	}
+
+	.hx-ph {
+		color: #A0A4A0;
+	}
+
+	.hx-sclear {
+		width: 40rpx;
+		height: 40rpx;
+		line-height: 36rpx;
+		margin-right: 12rpx;
+		text-align: center;
+		border-radius: 50%;
+		background: #D8DBD7;
+		color: #fff;
+		font-size: 30rpx;
 	}
 
 	.hx-sbtn {
-		width: 120rpx;
-		height: 64rpx;
-		line-height: 64rpx;
-		margin-left: 16rpx;
+		width: 128rpx;
+		height: 68rpx;
+		line-height: 68rpx;
 		text-align: center;
-		border-radius: 32rpx;
-		background: $mainColor;
+		border-radius: 34rpx;
+		background: linear-gradient(180deg, #3E9A52 0%, #2E7F41 100%);
 		color: #fff;
-		font-size: $hx-fs-body;
+		font-size: $hx-fs-h3;
+		font-weight: bold;
 	}
 
 	.hx-stabs {
 		display: flex;
-		background: #fff;
-		border-bottom: 1rpx solid #eee;
+		margin-top: 12rpx;
 	}
 
 	.hx-stab {
-		flex: 1;
+		position: relative;
 		height: 80rpx;
 		line-height: 80rpx;
-		text-align: center;
+		margin-right: 48rpx;
 		font-size: $hx-fs-tab;
-		color: $hx-text-2;
+		color: #6E736E;
 
 		&.on {
 			color: $hx-green-text;
 			font-weight: bold;
-			box-shadow: inset 0 -6rpx 0 $hx-green-text;
 		}
+	}
+
+	.hx-stab-line {
+		position: absolute;
+		left: 50%;
+		bottom: 6rpx;
+		width: 44rpx;
+		height: 6rpx;
+		margin-left: -22rpx;
+		border-radius: 3rpx;
+		background: $hx-green-text;
 	}
 
 	.hx-ghead {
 		display: flex;
 		align-items: center;
-		margin-bottom: 16rpx;
+		padding: 16rpx 6rpx 18rpx;
 	}
 
 	.hx-gicon {
-		width: 44rpx;
-		height: 44rpx;
-		border-radius: 12rpx;
-		display: flex;
-		align-items: center;
-		justify-content: center;
-
-		text {
-			color: #fff;
-			font-size: 24rpx;
-			font-weight: bold;
-		}
+		width: 48rpx;
+		height: 48rpx;
 	}
 
 	.hx-gname {
-		margin-left: 12rpx;
-		font-size: $hx-fs-h3;
+		margin-left: 14rpx;
+		font-size: $hx-fs-h2;
 		font-weight: bold;
+		color: $hx-green-text;
 	}
 
 	.hx-gcount {
@@ -258,80 +287,122 @@
 
 	.hx-ritem {
 		display: flex;
-		padding: 16rpx 0;
-		border-top: 1rpx solid #f2f2f2;
+		align-items: center;
+		padding: 20rpx;
 	}
 
 	.hx-ritem-body {
 		flex: 1;
 		min-width: 0;
-		margin-left: 20rpx;
+		margin-left: 24rpx;
 		display: flex;
 		flex-direction: column;
-		justify-content: space-between;
+		align-items: flex-start;
 	}
 
 	.hx-ritem-name {
-		font-size: $hx-fs-h3;
+		font-size: $hx-fs-h2;
 		font-weight: bold;
 	}
 
 	.hx-ritem-loc {
+		margin-top: 6rpx;
 		font-size: $hx-fs-caption;
 		color: $hx-text-2;
 	}
 
+	.hx-ritem-tags {
+		margin-top: 10rpx;
+	}
+
 	.hx-mtag {
 		display: inline-block;
-		height: 36rpx;
-		line-height: 36rpx;
-		padding: 0 12rpx;
+		height: 40rpx;
+		line-height: 40rpx;
+		padding: 0 14rpx;
 		margin-right: 8rpx;
 		border-radius: 6rpx;
-		font-size: 22rpx;
+		font-size: $hx-fs-small;
+	}
+
+	.hx-list-card {
+		padding-top: 4rpx;
+		padding-bottom: 4rpx;
 	}
 
 	.hx-sitem {
 		display: flex;
 		align-items: center;
-		padding: 20rpx 0;
-		border-top: 1rpx solid #f2f2f2;
+		padding: 22rpx 0;
+		border-bottom: 1rpx solid #ECEEEA;
+
+		&:last-child {
+			border-bottom: none;
+		}
 	}
 
 	.hx-sitem-icon {
-		width: 64rpx;
-		height: 64rpx;
-		border-radius: 50%;
+		flex: none;
+		width: 80rpx;
+		height: 80rpx;
+		margin-right: 24rpx;
+		border-radius: 16rpx;
+		background: #E3EFE0;
 		display: flex;
 		align-items: center;
 		justify-content: center;
-		margin-right: 16rpx;
 
 		image {
-			width: 40rpx;
-			height: 40rpx;
+			width: 48rpx;
+			height: 48rpx;
 		}
 
-		text {
-			color: #fff;
-			font-weight: bold;
+		.tint {
+			filter: brightness(0) saturate(100%) invert(31%) sepia(39%) saturate(800%) hue-rotate(83deg) brightness(92%);
 		}
+	}
+
+	.hx-sitem-main {
+		flex: 1;
+		min-width: 0;
+		display: flex;
+		flex-direction: column;
 	}
 
 	.hx-sitem-name {
 		flex: 1;
+		min-width: 0;
 		font-size: $hx-fs-body;
+		color: $hx-text-1;
 	}
 
-	.hx-goods {
-		display: flex;
-		flex-wrap: wrap;
-		justify-content: space-between;
+	.hx-sitem-sub {
+		margin-top: 4rpx;
+		font-size: $hx-fs-small;
+		color: $hx-text-3;
+	}
+
+	.hx-arrow {
+		flex: none;
+		width: 28rpx;
+		height: 28rpx;
+		opacity: .7;
 	}
 
 	.hx-good {
-		width: 31.5%;
-		margin-bottom: 16rpx;
+		display: flex;
+		align-items: stretch;
+		padding: 20rpx;
+	}
+
+	.hx-good-body {
+		flex: 1;
+		min-width: 0;
+		margin-left: 24rpx;
+		display: flex;
+		flex-direction: column;
+		justify-content: space-between;
+		padding: 4rpx 0;
 	}
 
 	.hx-good-name {
@@ -339,16 +410,13 @@
 		-webkit-box-orient: vertical;
 		-webkit-line-clamp: 2;
 		overflow: hidden;
-		margin-top: 8rpx;
-		font-size: $hx-fs-caption;
+		font-size: $hx-fs-body;
 		line-height: 1.4;
-		height: 2.8em;
+		color: $hx-text-1;
 	}
 
 	.hx-good-price {
-		display: block;
-		margin-top: 4rpx;
-		font-size: $hx-fs-body;
+		font-size: 34rpx;
 		font-weight: bold;
 		color: $hx-green-price;
 	}

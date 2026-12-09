@@ -204,6 +204,25 @@ class HometownPageService
         return false;
     }
 
+    /** 栏目页头图（hx_banner.position = 栏目编码，如 CELEBRITY 名人馆） */
+    public static function bannersAt($regionId, $position, $limit = 3)
+    {
+        if (!preg_match('/^[A-Z][A-Z0-9_]{1,31}$/', $position))
+        {
+            return array();
+        }
+        $rows = HometownDb::fetchAll(
+            'SELECT * FROM `hx_banner` WHERE `region_id`=' . intval($regionId)
+            . " AND `position`='" . $position . "' AND `status`='ENABLED' ORDER BY `sort_order` ASC, `id` ASC LIMIT " . max(1, intval($limit))
+        );
+        $list = array();
+        foreach ($rows ? $rows : array() as $r)
+        {
+            $list[] = self::presentBanner($r);
+        }
+        return $list;
+    }
+
     public static function presentBanner($r)
     {
         return array(

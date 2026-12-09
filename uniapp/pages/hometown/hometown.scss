@@ -1,7 +1,8 @@
 /* 家乡分包页面公共样式（变量来自 uni.scss） */
 .hx-page {
 	min-height: 100vh;
-	background: $hx-page-bg;
+	background: $hx-page-grad;
+	background-color: $hx-page-bg;
 	font-size: $hx-fs-body;
 	color: $hx-text-1;
 }
@@ -28,40 +29,25 @@
 }
 
 .hx-body {
-	padding: 20rpx $hx-gap 60rpx;
+	padding: 8rpx $hx-gap 24rpx;
 }
 
 .hx-card {
+	position: relative;
 	margin-bottom: 20rpx;
-	padding: $hx-card-pad;
+	padding: 24rpx $hx-card-pad $hx-card-pad;
 	border-radius: $hx-radius;
 	background: $hx-card-bg;
+	border: 1rpx solid $hx-card-border;
 	box-shadow: $hx-shadow;
+	overflow: hidden;
 }
 
+/* 米黄宣纸卡 */
+.hx-card.paper,
 .hx-beige {
-	background: $hx-culture-bg;
-}
-
-.hx-sec-title {
-	position: relative;
-	padding-left: 20rpx;
-	margin-bottom: 18rpx;
-	font-size: $hx-fs-h2;
-	font-weight: bold;
-	color: $hx-text-1;
-
-	&::before {
-		content: '';
-		position: absolute;
-		left: 0;
-		top: 50%;
-		width: 8rpx;
-		height: 32rpx;
-		margin-top: -16rpx;
-		border-radius: 4rpx;
-		background: linear-gradient(180deg, $hx-nav-start, $hx-green-text);
-	}
+	background: linear-gradient(180deg, #F7F3EA 0%, #F3EEE2 100%);
+	border: 2rpx solid $hx-culture-border;
 }
 
 .hx-text {
@@ -93,20 +79,39 @@
 	line-height: 40rpx;
 	padding: 0 14rpx;
 	margin-right: 10rpx;
-	border-radius: 6rpx;
-	font-size: $hx-fs-caption;
+	border-radius: 20rpx;
+	font-size: $hx-fs-small;
 	color: $hx-green-text;
 	background: $hx-green-tag-bg;
 
 	&.gray {
 		color: $hx-text-2;
-		background: #EFEFEF;
+		background: #EFEFEC;
 	}
 }
 
+/* 横滑：隐藏滚动条，内容贴卡片右缘 */
 .hx-hscroll {
 	width: 100%;
 	white-space: nowrap;
+}
+
+.hx-hscroll ::-webkit-scrollbar,
+.hx-hscroll::-webkit-scrollbar {
+	display: none;
+	width: 0;
+	height: 0;
+}
+
+.hx-bleed {
+	width: auto;
+	margin-right: -$hx-card-pad;
+}
+
+.hx-hscroll-end {
+	display: inline-block;
+	width: 12rpx;
+	height: 1rpx;
 }
 
 .hx-grid2 {
@@ -115,6 +120,7 @@
 	justify-content: space-between;
 }
 
+/* 时间轴 */
 .hx-timeline {
 	position: relative;
 	padding-left: 36rpx;
@@ -122,63 +128,105 @@
 	&::before {
 		content: '';
 		position: absolute;
-		left: 6rpx;
-		top: 18rpx;
-		bottom: 18rpx;
-		width: 4rpx;
+		left: 7rpx;
+		top: 22rpx;
+		bottom: 22rpx;
+		width: 3rpx;
 		background: $hx-green-dark;
-		opacity: .6;
+		opacity: .75;
 	}
 
 	&.detail .hx-tl-node {
-		padding: 16rpx 0 20rpx;
+		padding: 12rpx 0 14rpx;
+	}
+
+	&.compact .hx-tl-title {
+		font-weight: normal;
+		font-size: $hx-fs-body;
 	}
 }
 
 .hx-tl-node {
 	position: relative;
-	padding: 10rpx 0;
+	padding: 8rpx 0;
 }
 
 .hx-tl-dot {
 	position: absolute;
-	left: -38rpx;
-	top: 24rpx;
-	width: 16rpx;
-	height: 16rpx;
+	left: -36rpx;
+	top: 22rpx;
+	width: 18rpx;
+	height: 18rpx;
 	border-radius: 50%;
 	background: $hx-green-dark;
 }
 
 .hx-tl-title {
 	display: block;
-	font-size: $hx-fs-body;
+	font-size: $hx-fs-h3;
 	font-weight: bold;
 	color: $hx-text-1;
 }
 
 .hx-tl-text {
 	display: block;
-	margin: 6rpx 0 10rpx;
+	margin-top: 4rpx;
 	font-size: $hx-fs-caption;
 	line-height: 1.6;
 	color: $hx-text-2;
 }
 
+/* 提示条 */
 .hx-tip {
+	position: relative;
 	display: flex;
-	align-items: flex-start;
-	padding: 20rpx 24rpx;
+	align-items: center;
+	padding: 22rpx 24rpx;
 	margin-bottom: 20rpx;
-	border-radius: 16rpx;
-	background: $hx-culture-bg;
-	font-size: $hx-fs-caption;
-	color: #8A7A5C;
-	line-height: 1.6;
+	border-radius: 18rpx;
+	overflow: hidden;
 
-	text {
-		margin-left: 10rpx;
+	&.paper {
+		background: linear-gradient(90deg, #F5EEDF 0%, #F2EBDB 100%);
+		border: 1rpx solid $hx-culture-border;
+		box-shadow: $hx-shadow;
 	}
+
+	&.green {
+		margin: 20rpx 0 0;
+		background: #E8F1E4;
+	}
+}
+
+.hx-tip-icon {
+	flex: none;
+	width: 40rpx;
+	height: 40rpx;
+
+	&.big {
+		width: 88rpx;
+		height: 88rpx;
+	}
+}
+
+.hx-tip-text {
+	position: relative;
+	z-index: 1;
+	flex: 1;
+	min-width: 0;
+	margin-left: 16rpx;
+	font-size: $hx-fs-caption;
+	line-height: 1.6;
+	color: #3B3A33;
+}
+
+.hx-tip-deco {
+	position: absolute;
+	right: 0;
+	bottom: 0;
+	width: 220rpx;
+	height: 110rpx;
+	opacity: .4;
 }
 
 .hx-main-btn {
@@ -188,13 +236,14 @@
 	height: 88rpx;
 	margin: 30rpx 0 10rpx;
 	border-radius: 44rpx;
-	background: $mainColor;
+	background: linear-gradient(180deg, #3E9A52 0%, #2E7F41 100%);
+	box-shadow: 0 6rpx 16rpx rgba(46, 127, 65, .3);
 	color: #fff;
 	font-size: $hx-fs-h3;
 	font-weight: bold;
 
 	text {
-		margin-left: 10rpx;
+		margin-left: 12rpx;
 	}
 }
 

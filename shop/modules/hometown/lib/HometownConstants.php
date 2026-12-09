@@ -67,6 +67,7 @@ class HometownConstants
     const ITEM_LANDMARK  = 'LANDMARK';
     const ITEM_PROTECT   = 'PROTECT';
     const ITEM_TIP       = 'TIP';
+    const ITEM_SECTION   = 'SECTION';
 
     // 宫格入口跳转类型
     const LINK_NONE    = 'NONE';
@@ -110,6 +111,7 @@ class HometownConstants
             self::ITEM_LANDMARK  => '文化地标',
             self::ITEM_PROTECT   => '保护传承',
             self::ITEM_TIP       => '提示条',
+            self::ITEM_SECTION   => '图文段落',
         );
     }
 

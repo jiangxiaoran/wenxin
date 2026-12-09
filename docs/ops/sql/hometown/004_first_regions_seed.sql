@@ -64,7 +64,8 @@ BEGIN
       (v_town,'TOWN','BOARD_SLIDER','镇级排行榜','',NULL,110,1,v_now,v_now);
 
     INSERT INTO `hx_banner` (`region_id`,`position`,`image`,`title`,`subtitle`,`link_type`,`link_value`,`show_share`,`sort_order`,`status`,`created_at`,`updated_at`)
-    VALUES (v_town,'REGION_HOME','','活力圣城','寿光政治·经济·文化中心','NONE','',0,10,'ENABLED',v_now,v_now);
+    VALUES (v_town,'REGION_HOME','','活力圣城','寿光政治·经济·文化中心','NONE','',0,10,'ENABLED',v_now,v_now),
+           (v_town,'CELEBRITY','','寿光人杰地灵，名人荟萃','','NONE','',0,10,'ENABLED',v_now,v_now);
 
     INSERT INTO `hx_honor` (`region_id`,`name`,`honor_level`,`badge_text`,`awarded_year`,`issuer`,`sort_order`,`created_at`,`updated_at`) VALUES
       (v_town,'千强乡镇','NATIONAL','全国',0,'待核实',10,v_now,v_now),
@@ -89,14 +90,15 @@ BEGIN
 
     -- 圣城由来
     INSERT INTO `hx_content` (`region_id`,`column_id`,`template`,`title`,`summary`,`quote`,`body`,`status`,`publish_at`,`sort_order`,`created_at`,`updated_at`)
-    VALUES (v_town,c_origin,'ARTICLE','圣城由来','圣城街道为纪念汉字鼻祖仓颉而得名。',
-      '圣城街道为纪念汉字鼻祖仓颉而得名，境内建有圣城公园与仓颉纪念堂，是一片拥有诗墨情怀的文化热土。',
+    VALUES (v_town,c_origin,'ARTICLE','圣城由来','圣城街道为纪念汉字鼻祖仓颉而得名，境内建有圣城公园与仓颉纪念堂，是一片拥有诗墨情怀的文化热土。',
+      '圣城街道为纪念汉字鼻祖仓颉而得名。仓颉墓原在旧县城西门外，历代为寿光名区，后墓毁；为传承仓颉文化，城区命名为圣城街道，并先后建成仓圣公园与仓颉纪念堂。',
       '<p>圣城街道为纪念汉字鼻祖仓颉而得名。相传仓颉观鸟兽之迹而创造文字，后人在此建圣城公园与仓颉纪念堂以志纪念。</p>',
       'PUBLISHED',v_now,10,v_now,v_now);
     SET v_cid = LAST_INSERT_ID();
-    INSERT INTO `hx_content_item` (`content_id`,`item_type`,`title`,`text`,`sort_order`,`created_at`,`updated_at`) VALUES
-      (v_cid,'LANDMARK','仓颉纪念堂','仓圣公园主体建筑',10,v_now,v_now),
-      (v_cid,'LANDMARK','仓圣公园','城区文化公园',20,v_now,v_now);
+    INSERT INTO `hx_content_item` (`content_id`,`item_type`,`era_label`,`title`,`text`,`sort_order`,`created_at`,`updated_at`) VALUES
+      (v_cid,'SECTION','鸟迹书（二十八字）','仓颉与鸟迹书','仓颉为黄帝史官，始创象形文字，开启中华文明之先河。传说仓颉墓中出土二十八字，后人称为鸟迹书，被视为汉字文明的重要渊源。',5,v_now,v_now),
+      (v_cid,'LANDMARK','','仓圣公园','城区文化公园',10,v_now,v_now),
+      (v_cid,'LANDMARK','','仓颉纪念堂','仓圣公园主体建筑',20,v_now,v_now);
 
     -- 历史沿革（时间轴，效果图「历史沿革」详情页）
     INSERT INTO `hx_content` (`region_id`,`column_id`,`template`,`title`,`summary`,`status`,`publish_at`,`sort_order`,`created_at`,`updated_at`)
@@ -118,18 +120,18 @@ BEGIN
 
     -- 历史名人
     INSERT INTO `hx_content` (`region_id`,`column_id`,`template`,`title`,`subtitle`,`summary`,`ext_json`,`status`,`publish_at`,`sort_order`,`created_at`,`updated_at`) VALUES
-      (v_town,c_celebrity,'PERSON','仓颉','汉字鼻祖','汉字鼻祖，始创象形文字','{"dynasty":"上古","honor":"汉字鼻祖"}','PUBLISHED',v_now,10,v_now,v_now),
-      (v_town,c_celebrity,'PERSON','公孙弘','西汉丞相','西汉丞相，以儒术起家','{"dynasty":"西汉","honor":"西汉丞相"}','PUBLISHED',v_now,20,v_now,v_now),
-      (v_town,c_celebrity,'PERSON','徐干','建安七子','建安七子之一，著《中论》','{"dynasty":"东汉","honor":"建安七子"}','PUBLISHED',v_now,30,v_now,v_now),
-      (v_town,c_celebrity,'PERSON','王猛','前秦丞相','前秦丞相，辅佐苻坚','{"dynasty":"十六国","honor":"前秦丞相"}','PUBLISHED',v_now,40,v_now,v_now),
-      (v_town,c_celebrity,'PERSON','任昉','南朝文学家','南朝文学家，「竟陵八友」之一','{"dynasty":"南朝","honor":"南朝文学家"}','PUBLISHED',v_now,50,v_now,v_now),
-      (v_town,c_celebrity,'PERSON','贾思勰','齐民要术作者','北魏农学家，著《齐民要术》','{"dynasty":"北魏","honor":"齐民要术作者"}','PUBLISHED',v_now,60,v_now,v_now);
+      (v_town,c_celebrity,'PERSON','仓颉','汉字鼻祖','汉字鼻祖，始创象形文字','{"dynasty":"上古","tag":"黄帝史官","honor":"汉字鼻祖"}','PUBLISHED',v_now,10,v_now,v_now),
+      (v_town,c_celebrity,'PERSON','公孙弘','西汉丞相','西汉丞相，以儒术起家','{"dynasty":"西汉","tag":"西汉丞相","honor":"西汉丞相"}','PUBLISHED',v_now,20,v_now,v_now),
+      (v_town,c_celebrity,'PERSON','徐干','建安七子','建安七子之一，著《中论》','{"dynasty":"东汉","tag":"东汉末哲学家文学家","honor":"建安七子"}','PUBLISHED',v_now,30,v_now,v_now),
+      (v_town,c_celebrity,'PERSON','王猛','前秦丞相','前秦丞相，辅佐苻坚','{"dynasty":"十六国","tag":"前秦丞相","honor":"前秦丞相"}','PUBLISHED',v_now,40,v_now,v_now),
+      (v_town,c_celebrity,'PERSON','任昉','南朝文学家','南朝文学家，「竟陵八友」之一','{"dynasty":"南朝","tag":"南朝梁文学家","honor":"南朝文学家"}','PUBLISHED',v_now,50,v_now,v_now),
+      (v_town,c_celebrity,'PERSON','贾思勰','齐民要术作者','北魏农学家，著《齐民要术》','{"dynasty":"北魏","tag":"北魏农学家","honor":"齐民要术作者"}','PUBLISHED',v_now,60,v_now,v_now);
 
     -- 文物古迹（古迹详情：仓颉纪念堂）
     INSERT INTO `hx_content` (`region_id`,`column_id`,`template`,`title`,`subtitle`,`summary`,`ext_json`,`address`,`status`,`publish_at`,`sort_order`,`created_at`,`updated_at`)
     VALUES (v_town,c_relic,'PLACE','仓颉纪念堂','纪念文圣仓颉，传承千年文脉',
       '仓颉纪念堂是仓圣公园的主体建筑，正殿塑仓颉像，身后金龙神龛内藏鸟迹书石刻，四周绘有仓颉造字传说壁画。',
-      '{"intro_title":"纪念堂简介","open_time":"详情请以景区公示为准","ticket":"免费","highlight_title":"主要看点","highlight_sub":"走进历史，感受文脉传承"}',
+      '{"intro_title":"纪念堂简介","slogan":"文化圣城·字祖故里","open_time":"详情请以景区公示为准","ticket":"免费","highlight_title":"主要看点","highlight_sub":"走进历史，感受文脉传承"}',
       '山东省潍坊市寿光市圣城街道仓圣公园内','PUBLISHED',v_now,20,v_now,v_now);
     SET v_cid = LAST_INSERT_ID();
     INSERT INTO `hx_content_item` (`content_id`,`item_type`,`title`,`sort_order`,`created_at`,`updated_at`) VALUES
@@ -145,16 +147,19 @@ BEGIN
     -- 非物质文化遗产（效果图「名人示例.png」实为非遗详情）
     INSERT INTO `hx_content` (`region_id`,`column_id`,`template`,`title`,`subtitle`,`summary`,`ext_json`,`body`,`status`,`publish_at`,`sort_order`,`created_at`,`updated_at`)
     VALUES (v_town,c_heritage,'HERITAGE','仓颉造字的传说','潍坊市级非遗',
-      '流传于寿光一带的民间传说，讲述仓颉观鸟兽足迹创造文字的故事。',
-      '{"level":"CITY","level_text":"潍坊市级非遗","inheritor":""}',
+      '相传仓颉为黄帝史官，仰观奎星之势、俯察鸟兽龟纹之迹，博采众美，初造书契，被尊为文祖。',
+      '{"level":"CITY","level_text":"潍坊市级非遗","level_full":"潍坊市级非物质文化遗产","protect_text":"收录于《寿光传说》，成立仓颉研究会，举办汉字艺术节","inheritor":""}',
       '<p>仓颉造字的传说在寿光民间世代相传，讲述黄帝史官仓颉观察鸟兽足迹、依类象形而创造文字的故事。</p>',
       'PUBLISHED',v_now,10,v_now,v_now);
     SET v_cid = LAST_INSERT_ID();
     INSERT INTO `hx_content_item` (`content_id`,`item_type`,`title`,`text`,`sort_order`,`created_at`,`updated_at`) VALUES
-      (v_cid,'STORY','观迹造字','仓颉观鸟兽足迹，依类象形，始创文字。',10,v_now,v_now),
-      (v_cid,'STORY','天雨粟','文字既成，天雨粟，鬼夜哭。',20,v_now,v_now),
-      (v_cid,'STORY','鸟迹书','后人刻二十八字鸟迹书以志纪念。',30,v_now,v_now),
-      (v_cid,'PROTECT','传承保护','通过纪念活动、进校园讲述等方式传承。',10,v_now,v_now);
+      (v_cid,'STORY','天雨粟','仓颉造字成功，上天降下粟米，庆贺文字诞生。',10,v_now,v_now),
+      (v_cid,'STORY','鬼夜哭','鬼怪夜哭，惊骇于文字带来的文明之光。',20,v_now,v_now),
+      (v_cid,'STORY','龙潜藏','真龙潜藏，震慑于文字开启的文明力量。',30,v_now,v_now),
+      (v_cid,'TIP','','文字诞生与谷雨节由来：上天降粟之日被称为谷雨，后人为纪念仓颉，将谷雨节与文字诞生联系起来。',100,v_now,v_now),
+      (v_cid,'PROTECT','收录《寿光传说》','',10,v_now,v_now),
+      (v_cid,'PROTECT','仓颉研究会','',20,v_now,v_now),
+      (v_cid,'PROTECT','汉字艺术节','',30,v_now,v_now);
   END IF;
 
   -- ======================================================================
@@ -233,8 +238,8 @@ BEGIN
       (v_vil,c_scene,'ARTICLE','乡风文明','乡村文化活动日','PUBLISHED',v_now,40,v_now,v_now);
 
     -- 村史村志（村01）：简介 + 建置沿革 + 村志目录 + 历史影像
-    INSERT INTO `hx_content` (`region_id`,`column_id`,`template`,`title`,`summary`,`status`,`publish_at`,`sort_order`,`created_at`,`updated_at`)
-    VALUES (v_vil,c_record,'ARTICLE','村史村志','三元朱村地处寿光最南端，昌潍平原南端，相传立村时取三元吉祥之意而得名，是历史悠久的农业村落。','PUBLISHED',v_now,10,v_now,v_now);
+    INSERT INTO `hx_content` (`region_id`,`column_id`,`template`,`title`,`summary`,`ext_json`,`status`,`publish_at`,`sort_order`,`created_at`,`updated_at`)
+    VALUES (v_vil,c_record,'ARTICLE','村史村志','三元朱村地处寿光最南端，昌潍平原南端，相传立村时取三元吉祥之意而得名，是历史悠久的农业村落。','{"intro_title":"村庄简介","node_title":"建置沿革"}','PUBLISHED',v_now,10,v_now,v_now);
     SET v_cid = LAST_INSERT_ID();
     INSERT INTO `hx_content_item` (`content_id`,`item_type`,`era_label`,`year_value`,`title`,`text`,`sort_order`,`created_at`,`updated_at`) VALUES
       (v_cid,'NODE','古代',0,'古代·先民聚落','',10,v_now,v_now),
@@ -257,11 +262,13 @@ BEGIN
     VALUES (v_vil,c_chronicle,'TIMELINE','大事记','PUBLISHED',v_now,10,v_now,v_now);
     SET v_cid = LAST_INSERT_ID();
     INSERT INTO `hx_content_item` (`content_id`,`item_type`,`era_label`,`year_value`,`title`,`text`,`sort_order`,`created_at`,`updated_at`) VALUES
-      (v_cid,'NODE','2010年',2010,'获评国家A级旅游景区','三元朱村获评国家A级旅游景区。',10,v_now,v_now),
-      (v_cid,'NODE','2000年代',2005,'蔬菜大棚技术推广全国','村里技术员赴全国各地传授冬暖式大棚技术。',20,v_now,v_now),
-      (v_cid,'NODE','1989年',1989,'首创冬暖式蔬菜大棚','在王乐义带领下试验成功冬暖式蔬菜大棚。',30,v_now,v_now),
-      (v_cid,'NODE','1978年',1978,'王乐义任村党支部书记','王乐义担任村党支部书记，带领村民发展生产。',40,v_now,v_now),
-      (v_cid,'NODE','古代',500,'农圣贾思勰在此研农著书','相传北魏贾思勰在此一带研究农学。',50,v_now,v_now);
+      (v_cid,'NODE','1978年',1978,'村干部带领村民探索发展新路','',10,v_now,v_now),
+      (v_cid,'NODE','1989年',1989,'首创冬暖式蔬菜大棚，17个大棚试种成功','',20,v_now,v_now),
+      (v_cid,'NODE','1990年',1990,'全县推广大棚，带动菜篮子革命','',30,v_now,v_now),
+      (v_cid,'NODE','2000年代',2005,'注册蔬菜品牌、成立专业合作社','',40,v_now,v_now),
+      (v_cid,'NODE','2010年',2010,'组建农业企业集团，产业升级','',50,v_now,v_now),
+      (v_cid,'NODE','2015年',2015,'发展智能温室与乡村旅游','',60,v_now,v_now),
+      (v_cid,'NODE','近年',2023,'获评全国文明村，大棚智能化、水肥一体化','',70,v_now,v_now);
   END IF;
 END$$
 DELIMITER ;

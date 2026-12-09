@@ -7,18 +7,22 @@ $foodMain:#FF6400;
 $foodLight:#ffa200;
 
 /* ---------- 家乡模块设计变量（见《家乡模块-产品与技术设计》15.2/15.3） ---------- */
-$hx-nav-start:#4CAA66;
-$hx-nav-end:#3B9656;
+$hx-nav-start:#46A55A;
+$hx-nav-end:#3A9450;
 $hx-green-dark:#2F7436;
-$hx-green-text:#1F6B35;
+$hx-green-text:#2B6E37;
 $hx-green-price:#16913F;
 $hx-green-tag-bg:#E2EDE3;
 $hx-stat-green:#3E9B57;
-$hx-page-bg:#F2F1EE;
-$hx-card-bg:rgba(255,255,255,0.88);
-$hx-culture-bg:#F5EFE3;
-$hx-text-1:#1A1A1A;
-$hx-text-2:#666666;
+$hx-page-bg:#F2F2EF;
+/* 页面背景：顶部淡绿渐变到米白（效果图宣纸底） */
+$hx-page-grad:linear-gradient(180deg,#E3EDE0 0,#EDF1EA 320rpx,#F2F2EF 760rpx,#F2F2EF 100%);
+$hx-card-bg:rgba(255,255,255,0.82);
+$hx-card-border:rgba(255,255,255,0.95);
+$hx-culture-bg:#F4EEE1;
+$hx-culture-border:#EADFC6;
+$hx-text-1:#1F1F1F;
+$hx-text-2:#5C615C;
 $hx-text-3:#999999;
 $hx-gold:#C88729;
 $hx-silver:#9EA3A8;
@@ -35,9 +39,11 @@ $hx-fs-h3:32rpx;
 $hx-fs-body:28rpx;
 $hx-fs-caption:24rpx;
 $hx-fs-tab:30rpx;
+$hx-fs-crumb:26rpx;
+$hx-fs-small:22rpx;
 
 /* 尺寸 */
 $hx-gap:24rpx;
 $hx-radius:24rpx;
 $hx-card-pad:28rpx;
-$hx-shadow:0 4rpx 16rpx rgba(0,0,0,.05);
+$hx-shadow:0 6rpx 24rpx rgba(48,72,52,.06);

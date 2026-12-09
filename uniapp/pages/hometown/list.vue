@@ -1,10 +1,19 @@
 <template>
 	<view class="hx-page">
 		<hx-nav :title="title" />
-		<hx-head :channels="channels" :crumbs="crumbs" :tail="title" />
+		<hx-head :channels="channels" :crumbs="crumbs" />
 
 		<view class="hx-body">
-			<scroll-view scroll-x class="hx-subtabs" v-if="subTabs.length">
+			<!-- 栏目头图（后台 横幅管理 · 位置=栏目） -->
+			<view class="hx-hero" v-if="banner" @click="tapBanner">
+				<hx-img :src="banner.image" width="702rpx" height="210rpx" radius="24rpx" text="" />
+				<view class="hx-hero-mask">
+					<text class="hx-hero-title">{{ banner.title }}</text>
+					<text class="hx-hero-sub" v-if="banner.subtitle">{{ banner.subtitle }}</text>
+				</view>
+			</view>
+
+			<scroll-view scroll-x class="hx-subtabs" :show-scrollbar="false" v-if="subTabs.length">
 				<text class="hx-subtab" :class="{ on: subTab === '' }" @click="pickTab('')">全部</text>
 				<text class="hx-subtab" v-for="t in subTabs" :key="t.name" :class="{ on: subTab === t.name }" @click="pickTab(t.name)">{{ t.name }}</text>
 			</scroll-view>
@@ -12,15 +21,13 @@
 			<!-- 名人馆 -->
 			<block v-if="template === 'PERSON'">
 				<view class="hx-card hx-celebrity" v-for="p in items" :key="p.id" @click="go(p.id)">
-					<hx-img :src="p.cover_image" width="160rpx" height="160rpx" round :text="p.title" />
+					<hx-img :src="p.cover_image" width="150rpx" height="150rpx" round :text="p.title" />
 					<view class="hx-celebrity-body">
-						<view class="hx-celebrity-head">
-							<text class="hx-celebrity-name">{{ p.title }}</text>
-							<text class="hx-tag" v-if="p.subtitle">{{ p.subtitle }}</text>
-						</view>
+						<text class="hx-celebrity-name">{{ p.title }}·</text>
+						<view><text class="hx-tag" v-if="tagOf(p)">{{ tagOf(p) }}</text></view>
 						<text class="hx-celebrity-text">{{ p.summary }}</text>
 					</view>
-					<uni-icons type="arrowright" size="16" color="#bbb" />
+					<image class="hx-arrow" src="/static/hometown/arrow.png" mode="aspectFit" />
 				</view>
 			</block>
 
@@ -51,11 +58,12 @@
 			<view class="hx-empty" v-if="!loading && items.length === 0">{{ error || '暂无内容' }}</view>
 			<uni-load-more v-if="items.length > 0 || loading" :status="loading ? 'loading' : (page >= total ? 'noMore' : 'more')" />
 		</view>
+		<hx-tabbar />
 	</view>
 </template>
 
 <script>
-	import { hxGet, openPage, contentUrl } from '@/common/hometown.js'
+	import { hxGet, openPage, openLink, contentUrl } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -70,7 +78,7 @@
 		data() {
 			return {
 				regionId: 0, column: '', title: '', channels: CHANNELS, crumbs: [],
-				template: '', subTabs: [], subTab: '', items: [], page: 0, total: 1, loading: false, error: ''
+				template: '', banner: null, subTabs: [], subTab: '', items: [], page: 0, total: 1, loading: false, error: ''
 			}
 		},
 		onLoad(e) {
@@ -101,6 +109,7 @@
 					this.page = d.page
 					this.total = d.total
 					this.crumbs = d.breadcrumb || []
+					if (p === 1) this.banner = (d.banners || [])[0] || null
 					this.template = d.column.template
 					this.subTabs = d.column.sub_tabs || []
 					if (!this.title) this.title = d.column.name
@@ -114,6 +123,13 @@
 				if (this.subTab === name) return
 				this.subTab = name
 				this.reload()
+			},
+			/** 名人馆标签：ext.tag（如「黄帝史官」），无则用副标题 */
+			tagOf(p) {
+				return (p.ext && p.ext.tag) || p.subtitle || ''
+			},
+			tapBanner() {
+				if (this.banner) openLink(this, this.banner.link_type, this.banner.link_value)
 			},
 			go(id) {
 				openPage(contentUrl(id, this.title))
@@ -147,27 +163,65 @@
 		}
 	}
 
+	.hx-hero {
+		position: relative;
+		margin-bottom: 20rpx;
+		border-radius: $hx-radius;
+		overflow: hidden;
+		box-shadow: 0 6rpx 20rpx rgba(30, 60, 35, .12);
+	}
+
+	.hx-hero-mask {
+		position: absolute;
+		left: 0;
+		top: 0;
+		right: 0;
+		bottom: 0;
+		padding: 0 32rpx;
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		background: linear-gradient(90deg, rgba(14, 44, 22, .7) 0%, rgba(14, 44, 22, .35) 55%, rgba(0, 0, 0, 0) 85%);
+	}
+
+	.hx-hero-title {
+		color: #fff;
+		font-size: 40rpx;
+		font-weight: bold;
+		letter-spacing: 2rpx;
+		text-shadow: 0 2rpx 8rpx rgba(0, 0, 0, .3);
+	}
+
+	.hx-hero-sub {
+		margin-top: 6rpx;
+		color: rgba(255, 255, 255, .92);
+		font-size: $hx-fs-caption;
+	}
+
 	.hx-celebrity {
 		display: flex;
 		align-items: center;
+		padding: 22rpx 24rpx;
 	}
 
 	.hx-celebrity-body {
 		flex: 1;
 		min-width: 0;
-		margin: 0 16rpx 0 24rpx;
-	}
-
-	.hx-celebrity-head {
+		margin: 0 16rpx 0 28rpx;
 		display: flex;
-		align-items: center;
-		flex-wrap: wrap;
+		flex-direction: column;
+		align-items: flex-start;
 	}
 
 	.hx-celebrity-name {
-		font-size: $hx-fs-h3;
+		font-size: $hx-fs-h2;
 		font-weight: bold;
-		margin-right: 12rpx;
+		margin-bottom: 8rpx;
+	}
+
+	.hx-celebrity .hx-tag {
+		border-radius: 6rpx;
+		font-size: $hx-fs-caption;
 	}
 
 	.hx-celebrity-text {
@@ -176,9 +230,16 @@
 		-webkit-line-clamp: 2;
 		overflow: hidden;
 		margin-top: 10rpx;
-		font-size: $hx-fs-caption;
-		line-height: 1.6;
+		font-size: $hx-fs-body;
+		line-height: 1.5;
 		color: $hx-text-2;
+	}
+
+	.hx-arrow {
+		flex: none;
+		width: 30rpx;
+		height: 30rpx;
+		opacity: .7;
 	}
 
 	.hx-place-name {

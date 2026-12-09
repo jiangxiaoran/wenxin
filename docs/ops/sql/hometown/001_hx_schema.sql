@@ -287,7 +287,7 @@ CREATE TABLE IF NOT EXISTS `hx_content` (
 CREATE TABLE IF NOT EXISTS `hx_content_item` (
   `id` BIGINT UNSIGNED NOT NULL AUTO_INCREMENT COMMENT '主键',
   `content_id` BIGINT UNSIGNED NOT NULL COMMENT '所属内容ID',
-  `item_type` VARCHAR(16) NOT NULL COMMENT '子项类型：NODE时间轴节点 HIGHLIGHT看点 STORY传说故事 PHOTO影像 CHAPTER村志章节 LANDMARK文化地标 PROTECT保护传承 TIP提示条',
+  `item_type` VARCHAR(16) NOT NULL COMMENT '子项类型：NODE时间轴节点 HIGHLIGHT看点 STORY传说故事 PHOTO影像 CHAPTER村志章节 LANDMARK文化地标 PROTECT保护传承 TIP提示条 SECTION图文段落',
   `era_label` VARCHAR(30) NOT NULL DEFAULT '' COMMENT '年代标签（如 西汉·公元前148年、2000年代）',
   `year_value` SMALLINT NOT NULL DEFAULT 0 COMMENT '年份数值（用于 2020s/2000s/1990s/更早 筛选；公元前为负数）',
   `title` VARCHAR(100) NOT NULL DEFAULT '' COMMENT '标题（如 置寿光县、天雨粟）',

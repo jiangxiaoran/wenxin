@@ -32,6 +32,7 @@
 			<view class="hx-empty" v-if="!loading && !error && shownTree.length === 0">没有匹配的镇街或村庄</view>
 			<view class="hx-foot">更多镇村正在陆续开通</view>
 		</view>
+		<hx-tabbar />
 	</view>
 </template>
 

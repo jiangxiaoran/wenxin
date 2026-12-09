@@ -5,6 +5,7 @@
 			<uni-load-more v-if="loading" status="loading" />
 			<text v-else class="hx-state-text">{{ error || '本村村志正在编纂中' }}</text>
 		</view>
+		<hx-tabbar />
 	</view>
 </template>
 

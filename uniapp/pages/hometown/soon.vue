@@ -2,11 +2,12 @@
 	<view class="hx-page">
 		<hx-nav :title="title" />
 		<view class="hx-soon">
-			<view class="hx-soon-icon"><uni-icons type="gear-filled" size="48" color="#2EA353" /></view>
+			<view class="hx-soon-icon"><image class="hx-soon-img" src="/static/hometown/sec-sprout.png" mode="aspectFit" /></view>
 			<text class="hx-soon-title">{{ title }}正在建设中</text>
 			<text class="hx-soon-text">我们正在和镇村一起整理内容，敬请期待</text>
 			<view class="hx-btn-line" @click="back">返回</view>
 		</view>
+		<hx-tabbar />
 	</view>
 </template>
 
@@ -45,6 +46,11 @@
 		display: flex;
 		align-items: center;
 		justify-content: center;
+	}
+
+	.hx-soon-img {
+		width: 88rpx;
+		height: 88rpx;
 	}
 
 	.hx-soon-title {

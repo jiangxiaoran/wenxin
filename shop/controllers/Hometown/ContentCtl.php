@@ -38,6 +38,7 @@ class Hometown_ContentCtl extends PlatformController
             ));
             $res['region'] = HometownRegionService::present($region);
             $res['breadcrumb'] = HometownRegionService::breadcrumb($region);
+            $res['banners'] = HometownPageService::bannersAt($region['id'], $code, 3);
             return $this->hxOk($res);
         }
         catch (Exception $e)
