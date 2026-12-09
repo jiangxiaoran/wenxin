@@ -368,9 +368,9 @@
 									this.reLaunch('/user/user')
 								}
 								this.logining=false
-							})
+							}).catch(() => { this.logining = false })
 						}
-					})
+					}).catch(() => { this.logining = false }) // 网络/服务异常时恢复登录按钮，避免一直「登录中」
 					// #endif
 					// #ifndef MP-WEIXIN
 					this.logining=true
@@ -395,7 +395,7 @@
 							}
 						}
 						this.logining=false
-					})
+					}).catch(() => { this.logining = false }) // 网络/服务异常时恢复登录按钮，避免一直「登录中」
 					// #endif
 				}
 			},
