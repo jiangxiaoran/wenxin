@@ -36,7 +36,7 @@ export function saveLocalHome(regionId) {
 	uni.setStorageSync(HOME_KEY, parseInt(regionId) || 0)
 }
 
-const TAB_PAGES = ['/pages/index/hometown', '/pages/index/index', '/pages/goods/car', '/pages/user/user']
+const TAB_PAGES = ['/pages/index/hometown', '/pages/goods/cate', '/pages/find/find', '/pages/goods/car', '/pages/user/user']
 
 /** 打开站内页面（自动区分 tabBar 页） */
 export function openPage(url) {

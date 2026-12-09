@@ -11,8 +11,8 @@ Vue.use(vueJsonp)
 // #endif
 
 function jump(url) {
-	// tabBar 页面（家乡模块：家乡 / 商城 / 购物车 / 我的；分类、发现改为商城内入口）
-	var arr=['/index/hometown','/index/index','/goods/car','/user/user']
+	// tabBar 页面（沿用商城 5 个 Tab，仅「首页」换成「家乡」；商城首页 /index/index 改为普通页）
+	var arr=['/index/hometown','/goods/cate','/find/find','/goods/car','/user/user']
 	url = String(url)
 	var path = url.split('?')[0]
 	if(arr.indexOf(path)>-1){
@@ -25,7 +25,10 @@ function jump(url) {
 		})
 	}
 }
+// 「返回首页」统一回到家乡首页（首页 Tab 已换成家乡）；要进商城首页请用 jump('/index/index')
 function reLaunch(url) {
+	url = String(url)
+	if (url === '/index/index') url = '/index/hometown'
 	uni.reLaunch({
 		url: '/pages' + url
 	})

@@ -13,7 +13,7 @@
 <script>
 	/**
 	 * 家乡体系二级页面的底部导航（效果图每页都有底栏）。
-	 * 原生 tabBar 只在 Tab 页显示，分包页用本组件补齐；样式与 pages.json 的 tabBar 一致。
+	 * App 主 Tab 沿用商城（家乡/分类/发现/购物车/我的）；进入家乡二级页后用本组件的家乡导航（家乡/商城/购物车/我的）。
 	 */
 	const TABS = [
 		{ key: 'home', name: '家乡', url: '/pages/index/hometown' },
@@ -31,6 +31,11 @@
 		},
 		methods: {
 			go(t) {
+				// 商城首页不是 Tab 页（首页 Tab 已换成家乡），压栈打开，可返回
+				if (t.key === 'mall') {
+					uni.navigateTo({ url: t.url, fail: () => uni.redirectTo({ url: t.url }) })
+					return
+				}
 				uni.switchTab({
 					url: t.url,
 					fail: () => uni.reLaunch({ url: t.url })

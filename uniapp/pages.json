@@ -1781,32 +1781,40 @@
 		"backgroundColor": "#fff"
 	},
 	"tabBar": {
-		"color": "#7B7F7A",
+		"color": "#333333",
 		"selectedColor": "#2EA353",
-		"borderStyle": "black",
+		"borderStyle": "white",
 		"backgroundColor": "#ffffff",
 		"list": [{
 				"pagePath": "pages/index/hometown",
-				"iconPath": "static/hometown/tab-home.png",
-				"selectedIconPath": "static/hometown/tab-home-on.png",
+				"iconPath": "static/icon/tab_home.png",
+				"selectedIconPath": "static/icon/tab_home_select_green.png",
 				"text": "家乡"
 			},
 			{
-				"pagePath": "pages/index/index",
-				"iconPath": "static/hometown/tab-mall.png",
-				"selectedIconPath": "static/hometown/tab-mall-on.png",
-				"text": "商城"
+				"pagePath": "pages/goods/cate",
+				"iconPath": "static/icon/tab_cate.png",
+				"selectedIconPath": "static/icon/tab_cate_select_green.png",
+				"text": "分类"
 			},
+			//#ifndef MP-WEIXIN
+			{
+				"pagePath": "pages/find/find",
+				"iconPath": "static/icon/tab_find.png",
+				"selectedIconPath": "static/icon/tab_find_select_green.png",
+				"text": "发现"
+			},
+			//#endif
 			{
 				"pagePath": "pages/goods/car",
-				"iconPath": "static/hometown/tab-car.png",
-				"selectedIconPath": "static/hometown/tab-car-on.png",
+				"iconPath": "static/icon/tab_car.png",
+				"selectedIconPath": "static/icon/tab_car_select_green.png",
 				"text": "购物车"
 			},
 			{
 				"pagePath": "pages/user/user",
-				"iconPath": "static/hometown/tab-my.png",
-				"selectedIconPath": "static/hometown/tab-my-on.png",
+				"iconPath": "static/icon/tab_my.png",
+				"selectedIconPath": "static/icon/tab_my_select_green.png",
 				"text": "我的"
 			}
 		]

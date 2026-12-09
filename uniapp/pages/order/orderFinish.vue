@@ -44,7 +44,7 @@
 				if(this.is_mp){
 					this.jump('/shop/index?id='+uni.getStorageSync('shopId'))
 				}else{
-					this.jump('/index/index')
+					this.jump('/index/hometown') // 返回首页 = 家乡首页
 				}
 			},
 			goOrder(){
