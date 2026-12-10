@@ -123,6 +123,12 @@
 					</view>
 					<view>技师工作台</view>
 				</view>
+				<view class="icon" v-if="isVillageAdmin" @click="navTo('/hometown/admin/index')">
+					<view>
+						<image src="/static/hometown/tab-home-on.png" mode="aspectFit">
+					</view>
+					<view>村务管理</view>
+				</view>
 			</view>
 		</view>
 
@@ -308,6 +314,7 @@
 				applyShow: false, //是否显示商家入驻
 				loginStatus: 0, //1未登录2已登录
 				isTechnician: false,
+				isVillageAdmin: false,
 				distributionShow: '',
 				company: '',
 				plusTime: '',
@@ -517,6 +524,16 @@
 					})
 				}
 			},
+			/** 家乡：绑定了镇/村管理员的会员显示「村务管理」 */
+			checkVillageAdmin() {
+				this.$get('index.php?ctl=Hometown_Mgr&met=entry&typ=json', {})
+					.then((res) => {
+						this.isVillageAdmin = !!(res && Number(res.status) === 200 && res.data && res.data.enabled)
+					})
+					.catch(() => {
+						this.isVillageAdmin = false
+					})
+			},
 			checkTechnician() {
 				if (!this.$state || !this.$state.hasLogin) {
 					this.isTechnician = false
@@ -551,8 +568,10 @@
 				this.getResult()
 				this.getMessage()
 				this.checkTechnician()
+				this.checkVillageAdmin()
 			} else {
 				this.isTechnician = false
+				this.isVillageAdmin = false
 				this.waitPay = 0
 				this.waitSend = 0
 				this.waitReceipt = 0

@@ -656,11 +656,15 @@ class HometownGuestService
         if ($notify !== '')
         {
             HometownNotify::site($m['user_id'], '【家乡】' . $notify);
-            $words = array('accept' => '已受理', 'reply' => '已回复', 'finish' => '已办结', 'close' => '已关闭');
-            HometownNotify::push($m['user_id'], 'GUEST', array(
-                'title' => $m['title'], 'status' => isset($words[$key]) ? $words[$key] : '有进展',
-                'remark' => isset($data['reply']) ? $data['reply'] : ($remark !== '' ? $remark : $notify), 'page_query' => 'id=' . $m['id'],
-            ));
+            // 一次性订阅很宝贵：「已受理」只发站内信，留给回复、办结、关闭这些用户最关心的进展
+            $words = array('reply' => '已回复', 'finish' => '已办结', 'close' => '已关闭');
+            if (isset($words[$key]))
+            {
+                HometownNotify::push($m['user_id'], 'GUEST', array(
+                    'title' => $m['title'], 'status' => $words[$key],
+                    'remark' => isset($data['reply']) ? $data['reply'] : ($remark !== '' ? $remark : $notify), 'page_query' => 'id=' . $m['id'],
+                ));
+            }
         }
         self::forgetStats($m['region_id']);
         HometownCache::bump();
@@ -919,7 +923,7 @@ class HometownGuestService
         return $out;
     }
 
-    private static function presentMine($m)
+    public static function presentMine($m)
     {
         $ch = self::channels();
         $cat = self::categories();
@@ -975,7 +979,7 @@ class HometownGuestService
         return $t;
     }
 
-    private static function actionName($a)
+    public static function actionName($a)
     {
         $n = array('SUBMIT' => '提交留言', 'ACCEPT' => '已受理', 'REPLY' => '回复', 'TRANSFER' => '转镇街办理', 'FINISH' => '已办结', 'CLOSE' => '已关闭', 'RATE' => '评价');
         return isset($n[$a]) ? $n[$a] : $a;

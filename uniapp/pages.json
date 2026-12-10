@@ -910,6 +910,64 @@
 					}
 				},
 				{
+					"path": "admin/index",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"enablePullDownRefresh": true,
+						"navigationBarTitleText": "村务管理",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "admin/messages",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"enablePullDownRefresh": true,
+						"navigationBarTitleText": "留言办理",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "admin/message",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "留言详情",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "admin/appointments",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"enablePullDownRefresh": true,
+						"navigationBarTitleText": "预约面谈",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "admin/audits",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"enablePullDownRefresh": true,
+						"navigationBarTitleText": "审核",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "admin/civil-grant",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "发放文明积分",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "soon",
 					"style": {
 						"navigationStyle": "custom",

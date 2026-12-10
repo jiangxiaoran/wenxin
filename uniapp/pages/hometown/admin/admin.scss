@@ -1,0 +1,143 @@
+/* 村长手机管理端公共样式（在页面里 @import '../hometown.scss' 之后引入） */
+.mg-tabs {
+	display: flex;
+	margin-bottom: 20rpx;
+	border-radius: 12rpx;
+	background: #fff;
+	overflow: hidden;
+}
+
+.mg-tab {
+	flex: 1;
+	height: 80rpx;
+	line-height: 80rpx;
+	text-align: center;
+	font-size: $hx-fs-body;
+	color: $hx-text-2;
+
+	&.on {
+		color: #fff;
+		background: $hx-green-dark;
+	}
+}
+
+.mg-chips {
+	white-space: nowrap;
+	margin-bottom: 20rpx;
+}
+
+.mg-chip {
+	display: inline-block;
+	height: 56rpx;
+	line-height: 56rpx;
+	padding: 0 24rpx;
+	margin-right: 14rpx;
+	border-radius: 28rpx;
+	font-size: $hx-fs-body;
+	color: $hx-text-2;
+	background: #fff;
+
+	&.on {
+		color: #fff;
+		background: $hx-green-dark;
+	}
+}
+
+.mg-item {
+	padding: 24rpx;
+	margin-bottom: 20rpx;
+	border-radius: 16rpx;
+	background: #fff;
+}
+
+.mg-row {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+}
+
+.mg-title {
+	flex: 1;
+	font-size: $hx-fs-h3;
+	font-weight: bold;
+	color: $hx-text-1;
+}
+
+.mg-meta {
+	display: block;
+	margin-top: 10rpx;
+	font-size: $hx-fs-caption;
+	color: $hx-text-3;
+}
+
+.mg-text {
+	display: block;
+	margin-top: 12rpx;
+	font-size: $hx-fs-body;
+	line-height: 1.6;
+	color: $hx-text-2;
+	word-break: break-all;
+}
+
+.mg-status {
+	flex-shrink: 0;
+	margin-left: 16rpx;
+	font-size: $hx-fs-caption;
+	color: $hx-green-text;
+
+	&.warn {
+		color: $hx-orange;
+	}
+
+	&.gray {
+		color: $hx-text-3;
+	}
+}
+
+.mg-badge {
+	display: inline-block;
+	margin-left: 10rpx;
+	padding: 0 10rpx;
+	border-radius: 6rpx;
+	font-size: $hx-fs-caption;
+	line-height: 36rpx;
+	color: #fff;
+	background: $hx-red;
+}
+
+.mg-btns {
+	display: flex;
+	justify-content: flex-end;
+	flex-wrap: wrap;
+	margin-top: 20rpx;
+}
+
+.mg-btn {
+	height: 60rpx;
+	line-height: 60rpx;
+	padding: 0 28rpx;
+	margin-left: 16rpx;
+	margin-top: 8rpx;
+	border-radius: 30rpx;
+	font-size: $hx-fs-body;
+	color: $hx-green-text;
+	border: 1rpx solid $hx-green-text;
+
+	&.main {
+		color: #fff;
+		background: $hx-green-dark;
+		border-color: $hx-green-dark;
+	}
+
+	&.danger {
+		color: $hx-red;
+		border-color: $hx-red;
+	}
+}
+
+.mg-more {
+	padding: 20rpx 0 40rpx;
+	text-align: center;
+	font-size: $hx-fs-caption;
+	color: $hx-text-3;
+}
