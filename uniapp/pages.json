@@ -901,6 +901,16 @@
 					}
 				},
 				{
+					"path": "civil-goods",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "兑换本村好物",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "civil-exchange",
 					"style": {
 						"navigationStyle": "custom",

@@ -392,6 +392,10 @@ class HometownAdminCrudService
         {
             $list = self::exchangeEnrich($entity, $list);
         }
+        if ($entity === 'civil_goods')
+        {
+            $list = HometownCivilGoodsService::enrich($list);
+        }
         foreach ($list as &$r)
         {
             if ($boardInfo)
@@ -1446,7 +1450,7 @@ class HometownAdminCrudService
             {
                 $uid = intval($r['user_id']);
                 $r['user_text'] = (isset($acc[$uid]) ? $acc[$uid] : '#' . $uid) . ' ' . HometownMember::maskMobile(HometownMember::mobile($uid));
-                $r['got_text'] = $r['exchange_type'] === 'MALL_POINTS' ? (intval($r['mall_points']) . ' 商城积分') : ('订单 ' . $r['order_id']);
+                $r['got_text'] = $r['exchange_type'] === 'MALL_POINTS' ? (intval($r['mall_points']) . ' 商城积分') : ($r['order_id'] !== '' ? '订单 ' . $r['order_id'] : '未下单');
                 $r['cost_text'] = $fen($r['cost_fen']);
             }
         }
@@ -1520,6 +1524,12 @@ class HometownAdminCrudService
     private static function beforeInvest_project($adminId, $data, $old, $virtual)
     {
         return HometownInvestService::beforeSaveProject($adminId, $data, $old, $virtual);
+    }
+
+    private static function beforeCivil_goods($adminId, $data, $old, $virtual)
+    {
+        HometownCivilGoodsService::beforeSave($adminId, $data, $old);
+        return $data;
     }
 
     private static function beforeBulk_apply($adminId, $data, $old, $virtual)

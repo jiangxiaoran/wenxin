@@ -1115,8 +1115,8 @@ class HometownAdminSchema
                 'order'   => '`status` ASC, `region_id` ASC, `id` ASC',
                 'search'  => array('payee_name'),
                 'tips'    => array(
-                    '每个村关联一家承担兑换成本的村级店铺（商城店铺ID），并设定兑换比例：比例为 0 或停用的村不开放兑换。',
-                    '「每分折算成本」用于给店铺记成本：成本 = 兑换的文明积分 × 每分折算成本。「每月成本上限」到了以后本村当月不能再兑换（0 = 不限）。',
+                    '每个村关联一家承担兑换成本的村级店铺（商城店铺ID），并设定兑换比例：比例为 0 的村不开放兑换商城积分，但仍可在「兑换商品」里上架商品；停用则都不开放。',
+                    '「每分折算成本」用于给店铺记成本：成本 = 兑换的文明积分 × 每分折算成本；兑换商品的成本按商品原价加运费计。「每月成本上限」两种兑换合计，到了以后本村当月不能再兑换（0 = 不限）。',
                     '兑换出的商城积分直接进入会员的商城积分账户（积分类型「文明积分兑换」），和其它来源的商城积分一样使用。只有平台运营可修改本页。',
                 ),
                 'columns' => array(
@@ -1177,6 +1177,49 @@ class HometownAdminSchema
                     array('field' => 'created_at', 'title' => '时间', 'width' => 140),
                 ),
                 'fields'          => array(),
+            ),
+
+            'civil_goods' => array(
+                'title'   => '文明积分兑换商品',
+                'table'   => 'hx_civil_goods',
+                'module'  => 'CIVIL',
+                'scope'   => 'platform',
+                'delete'  => 'hard',
+                'order'   => '`status` ASC, `region_id` ASC, `sort_order` ASC, `id` DESC',
+                'search'  => array('title'),
+                'tips'    => array(
+                    '从该村绑定的村级店铺里选商城商品，标上每件需要多少文明积分，村民就能在「我的文明积分 → 兑换本村好物」里兑换。商品在商城照常按原价卖。',
+                    '兑换时自动生成 0 元商城订单，订单里「店铺优惠」记全额，货款和运费由村级店铺承担，计入本村每月兑换成本上限；店铺在商城后台照常发货。',
+                    '订单取消后文明积分自动退回（每日任务）。下架只影响兑换专区，不影响商城销售。',
+                ),
+                'filters' => array(
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => HometownCivilGoodsService::statuses()),
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '村', 'width' => 100),
+                    array('field' => 'image_thumb', 'title' => '图片', 'width' => 70, 'fmt' => 'image'),
+                    array('field' => 'product_text', 'title' => '商城商品', 'align' => 'left'),
+                    array('field' => 'title', 'title' => '展示名称', 'width' => 140),
+                    array('field' => 'price_text', 'title' => '原价', 'width' => 80),
+                    array('field' => 'civil_points', 'title' => '所需文明积分', 'width' => 100),
+                    array('field' => 'year_limit', 'title' => '每人每年限兑', 'width' => 100),
+                    array('field' => 'exchanged', 'title' => '已兑件数', 'width' => 80),
+                    array('field' => 'mall_text', 'title' => '商城状态', 'width' => 130),
+                    array('field' => 'status', 'title' => '状态', 'width' => 70, 'fmt' => 'status', 'map' => HometownCivilGoodsService::statuses()),
+                    array('field' => 'sort_order', 'title' => '排序', 'width' => 60),
+                ),
+                'fields'  => array(
+                    array('name' => 'region_id', 'label' => '村', 'type' => 'region', 'required' => 1, 'levels' => array(5)),
+                    array('name' => 'product_id', 'label' => '商城商品', 'type' => 'select', 'required' => 1, 'options_handler' => array('HometownCivilGoodsService', 'productOptions'), 'help' => '只列村级店铺的在售商品；须是该村绑定的店铺'),
+                    array('name' => 'item_id', 'label' => '规格ID', 'type' => 'number', 'help' => '多规格商品填 SKU ID；不填用默认规格'),
+                    array('name' => 'title', 'label' => '展示名称', 'type' => 'text', 'max' => 60, 'help' => '不填用商品名'),
+                    array('name' => 'civil_points', 'label' => '每件所需文明积分', 'type' => 'number', 'required' => 1),
+                    array('name' => 'year_limit', 'label' => '每人每年限兑（件）', 'type' => 'number', 'help' => '0 = 不限'),
+                    array('name' => 'sort_order', 'label' => '排序', 'type' => 'number', 'help' => '小的在前'),
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => HometownCivilGoodsService::statuses(), 'default' => 'ONLINE'),
+                ),
+                'dialog'  => array(560, 520),
             ),
 
             'civil_account' => array(

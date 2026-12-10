@@ -661,6 +661,13 @@ class Order_BaseModel extends Zero_Model
             //是否有满减总额已经计算，这里不需要加
             $base_row['order_payment_amount'] = $store_item['order_money_select_items'] + $store_item['freight'] - @$order_voucher_row['voucher_price']- @$order_redenvelopes_row['redenvelopes_price'];//总金额 - 满减
             $base_row['order_payment_amount'] = $base_row['order_payment_amount'] - $order_voucher_row['platform_order_price'] ;  // 减去平台抵扣的优惠券
+            // 家乡文明积分兑换商品：仅由服务端 HometownCivilGoodsService 设置此标记（不读请求参数），货款和运费由村级店铺承担，应付 0 元，下面按 0 元订单自动置为已支付
+            $hx_civil_adjust = 0;
+            if (!empty($cart_data['hx_civil_exchange_id']))
+            {
+                $hx_civil_adjust = $base_row['order_payment_amount'];
+                $base_row['order_payment_amount'] = 0;
+            }
 
             //微店
             if($micro_store_id){
@@ -1284,7 +1291,7 @@ class Order_BaseModel extends Zero_Model
 
 
                 $data_row['order_item_amount']     = $store_item['order_money_select_items']; // 商品总价格/商品金额, 不包含运费
-                $data_row['order_adjust_fee']      = 0; // 手工调整费用店铺优惠
+                $data_row['order_adjust_fee']      = $hx_civil_adjust; // 手工调整费用店铺优惠（文明积分兑换时为店铺承担的全部金额）
                 $data_row['order_points_fee']      = 2 == $cart_type_id ? $item['points_amount'] : 0; // 积分费用, 只考虑每次兑换一个，此处直接复用item变量，反正只有一个
                 ; // 积分抵扣费用 是否采用负数？
                

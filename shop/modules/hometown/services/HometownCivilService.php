@@ -92,6 +92,7 @@ class HometownCivilService
             'clear_tip'    => ($acc['balance'] > 0 && $days <= 30) ? ('本年度积分将于 12 月 31 日清零，还剩 ' . max(0, $days) . ' 天') : '',
             'rules'        => $rules,
             'exchange_open' => (bool) HometownCivilExchangeService::setting($region['id']),
+            'goods_open'    => HometownCivilGoodsService::isOpen($region['id']),
             'logs'         => self::logs($uid, $region['id'], 1, 20),
         );
     }

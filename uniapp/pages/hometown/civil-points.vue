@@ -36,7 +36,14 @@
 						<text class="cp-ex-btn">去兑换</text>
 					</view>
 					<text class="cp-text" v-else>本村暂未开放兑换商城积分，开放后会通知大家。</text>
-					<text class="cp-text cp-soon">兑换本村好物即将开放。</text>
+					<view class="cp-ex cp-ex-goods" v-if="d.goods_open" @click="goGoods">
+						<view class="cp-ex-body">
+							<text class="cp-ex-title">兑换本村好物</text>
+							<text class="cp-ex-sub">村级店铺包邮发货，0 元下单</text>
+						</view>
+						<text class="cp-ex-btn">去兑换</text>
+					</view>
+					<text class="cp-text cp-soon" v-else>兑换本村好物暂未上架商品，上架后会通知大家。</text>
 				</view>
 
 				<view class="hx-card">
@@ -99,6 +106,9 @@
 				}).catch(err => {
 					this.error = (err && err.msg) || '加载失败'
 				})
+			},
+			goGoods() {
+				uni.navigateTo({ url: '/pages/hometown/civil-goods?region_id=' + this.regionId })
 			},
 			goExchange() {
 				uni.navigateTo({ url: '/pages/hometown/civil-exchange?region_id=' + this.regionId })
