@@ -1,5 +1,5 @@
 -- =============================================================================
--- 006：家乡第二期（治理互动）后台菜单，93040 起
+-- 006：家乡第二期（治理互动）后台菜单（93040 起）与入口链接调整
 -- 依赖 002（一级菜单 93000）。可重复执行（按 menu_id 判断）。
 -- =============================================================================
 SET NAMES utf8mb4;
@@ -13,3 +13,19 @@ INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`
 SELECT 93042, 93040, 'pageTab', '候选人/上榜人', '候选人/上榜人', 20, 1, '', '', '', '', 'Hometown_Manage', 'candidate', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93042);
 INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
 SELECT 93043, 93040, 'pageTab', '投票记录', '投票记录', 30, 1, '', '', '', '', 'Hometown_Manage', 'vote', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93043);
+
+-- 93050 书记会客厅
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93050, 93000, '', '书记会客厅', '书记会客厅', 50, 1, '', '', '', '', 'Hometown_Manage', 'message', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93050);
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93051, 93050, 'pageTab', '留言办理', '留言办理', 10, 1, '', '', '', '', 'Hometown_Manage', 'message', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93051);
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93052, 93050, 'pageTab', '预约记录', '预约记录', 20, 1, '', '', '', '', 'Hometown_Manage', 'appointment', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93052);
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93053, 93050, 'pageTab', '预约时段', '预约时段', 30, 1, '', '', '', '', 'Hometown_Manage', 'slot', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93053);
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93054, 93050, 'pageTab', '村干部名片', '村干部名片', 40, 1, '', '', '', '', 'Hometown_Manage', 'cadre', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93054);
+
+-- 村首页宫格「书记会客厅」从「建设中」改为会客厅页（只改仍指向 soon 的全局默认入口，不覆盖后台已改过的）
+UPDATE `hx_entry` SET `link_value`='/pages/hometown/hall?region_id={region_id}', `updated_at`=NOW()
+WHERE `region_id`=0 AND `name`='书记会客厅' AND `link_value` LIKE '/pages/hometown/soon%';

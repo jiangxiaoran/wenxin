@@ -99,6 +99,10 @@ class Hometown_ManageCtl extends AdminController
     public function board()   { $this->page('board'); }
     public function candidate(){ $this->page('candidate'); }
     public function vote()    { $this->page('vote'); }
+    public function message() { $this->page('message'); }
+    public function cadre()   { $this->page('cadre'); }
+    public function slot()    { $this->page('slot'); }
+    public function appointment() { $this->page('appointment'); }
 
     /** 新增/编辑弹窗 */
     public function edit()

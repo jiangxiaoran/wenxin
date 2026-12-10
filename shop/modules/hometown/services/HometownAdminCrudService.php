@@ -213,6 +213,11 @@ class HometownAdminCrudService
         {
             $where[] = "`biz_type`='BOARD' AND `biz_id` IN (SELECT `id` FROM `hx_board` WHERE " . HometownAuth::sqlFilter($adminId, '`region_id`') . ')';
         }
+        if ($entity === 'message')
+        {
+            HometownGuestService::urgeOverdue();
+            $where[] = HometownGuestService::adminListFilter($adminId);
+        }
         // 区域筛选
         $regionId = isset($params['region_id']) ? intval($params['region_id']) : 0;
         if ($regionId > 0)
@@ -332,6 +337,10 @@ class HometownAdminCrudService
             }
         }
         $boardInfo = self::boardEnrichData($entity, $list, $ids);
+        if ($entity === 'message' || $entity === 'appointment')
+        {
+            $list = self::guestEnrich($entity, $list);
+        }
         foreach ($list as &$r)
         {
             if ($boardInfo)
@@ -1221,6 +1230,79 @@ class HometownAdminCrudService
         return $r;
     }
 
+    // ---------------------------------------------------------------- 书记会客厅（逻辑在 HometownGuestService）
+
+    private static function beforeSlot($adminId, $data, $old, $virtual)
+    {
+        return HometownGuestService::beforeSaveSlot($adminId, $data, $old);
+    }
+
+    private static function afterSlot($adminId, $id, $data, $old, $virtual)
+    {
+        HometownGuestService::afterSaveSlot($adminId, $id, $data, $old, $virtual);
+    }
+
+    private static function beforeCadre($adminId, $data, $old, $virtual)
+    {
+        return HometownGuestService::beforeSaveCadre($adminId, $data, $old);
+    }
+
+    private static function guestEnrich($entity, $list)
+    {
+        if ($entity === 'message')
+        {
+            $uids = array();
+            foreach ($list as $r)
+            {
+                $uids[] = $r['user_id'];
+            }
+            $acc = array();
+            foreach (HometownDb::fetchAll('SELECT `user_id`,`user_account` FROM `account_user_base` WHERE `user_id` IN (' . HometownDb::ids($uids) . ')') as $x)
+            {
+                $acc[intval($x['user_id'])] = $x['user_account'];
+            }
+            $limit = time() - HometownGuestService::OVERDUE_DAYS * 86400;
+            foreach ($list as &$r)
+            {
+                $c = strval($r['content']);
+                $r['content_short'] = (function_exists('mb_strlen') && mb_strlen($c, 'UTF-8') > 60) ? mb_substr($c, 0, 60, 'UTF-8') . '…' : $c;
+                $imgs = json_decode(strval($r['images_json']), true);
+                if (is_array($imgs) && $imgs)
+                {
+                    $r['content_short'] .= ' [图' . count($imgs) . ']';
+                }
+                $uid = intval($r['user_id']);
+                // 匿名只对前台匿名，后台仍可见留言人（防滥用）
+                $r['submitter'] = (isset($acc[$uid]) ? $acc[$uid] : ('#' . $uid)) . ' ' . $r['contact_mobile'] . (intval($r['is_anonymous']) === 1 ? '（匿名）' : '');
+                $overdue = $r['status'] === 'SUBMITTED' && strtotime($r['created_at']) < $limit;
+                $r['overdue_text'] = $overdue ? '超期' : ($r['urged_at'] ? '已督办' : '-');
+                $r['publishable'] = strval(intval($r['publishable']));
+                $r['is_public'] = strval(intval($r['is_public']));
+                unset($r['content'], $r['images_json']);
+            }
+            unset($r);
+        }
+        else
+        {
+            $sids = array();
+            foreach ($list as $r)
+            {
+                $sids[] = $r['slot_id'];
+            }
+            $slots = array();
+            foreach (HometownDb::fetchAll('SELECT `id`,`slot_date`,`time_range` FROM `hx_appointment_slot` WHERE `id` IN (' . HometownDb::ids($sids) . ')') as $x)
+            {
+                $slots[intval($x['id'])] = $x['slot_date'] . ' ' . $x['time_range'];
+            }
+            foreach ($list as &$r)
+            {
+                $r['slot_text'] = isset($slots[intval($r['slot_id'])]) ? $slots[intval($r['slot_id'])] : '-';
+            }
+            unset($r);
+        }
+        return $list;
+    }
+
     /** 列表行按钮（schema actions）统一入口 */
     public static function action($entity, $adminId, $id, $key, $remark)
     {
@@ -1249,6 +1331,10 @@ class HometownAdminCrudService
                 return HometownBoardService::candidateAction($adminId, $id, $key, $remark);
             case 'vote':
                 return HometownBoardService::voidVote($adminId, $id, $remark);
+            case 'message':
+                return HometownGuestService::messageAction($adminId, $id, $key, $remark);
+            case 'appointment':
+                return HometownGuestService::appointmentAction($adminId, $id, $key, $remark);
         }
         throw new HometownException('未知操作', 'BAD_ACTION');
     }

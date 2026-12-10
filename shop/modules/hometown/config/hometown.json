@@ -7,5 +7,7 @@
   "search_rate_per_minute": 60,
   "view_flush_every": 10,
   "max_follow_regions": 5,
-  "image_list_size": 400
+  "image_list_size": 400,
+  "message_daily_limit": 10,
+  "sensitive_words": []
 }

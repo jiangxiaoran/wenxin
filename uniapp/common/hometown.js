@@ -151,6 +151,41 @@ export function openChannel(ch) {
 	}
 }
 
+/** 上传图片（商城 Media 接口），resolve 图片地址 */
+export function hxUpload(filePath) {
+	return new Promise((resolve, reject) => {
+		uni.uploadFile({
+			url: http.withAuthQuery(http.baseUrl + '/index.php?ctl=Media&met=uploadImage&typ=json'),
+			filePath,
+			name: 'upfile',
+			success: res => {
+				let d = null
+				try { d = JSON.parse(res.data) } catch (e) { d = null }
+				if (d && d.status == 200 && d.data && d.data.url) resolve(d.data.url)
+				else reject({ msg: (d && d.msg) || '图片上传失败' })
+			},
+			fail: () => reject({ msg: '图片上传失败' })
+		})
+	})
+}
+
+/** 需要登录：未登录跳登录页并返回 false */
+export function needLogin(vm) {
+	if (vm && vm.$state && vm.$state.hasLogin) return true
+	uni.navigateTo({ url: '/pages/index/login?type=1' })
+	return false
+}
+
+/** 接口提示需要绑定手机号时引导去绑定 */
+export function askBindMobile() {
+	uni.showModal({
+		title: '绑定手机号',
+		content: '为便于村干部联系您，请先绑定手机号',
+		confirmText: '去绑定',
+		success: r => { if (r.confirm) uni.navigateTo({ url: '/pages/user/verifyPhone' }) }
+	})
+}
+
 export function toast(msg) {
 	uni.showToast({ title: String(msg || '').slice(0, 40) || '加载失败', icon: 'none' })
 }

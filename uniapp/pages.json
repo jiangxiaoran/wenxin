@@ -786,6 +786,53 @@
 					}
 				},
 				{
+					"path": "hall",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "村民会客厅",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "message-form",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "在线留言",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "appointment",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "预约面谈",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "messages",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "我的留言",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "message-detail",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "留言详情",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "soon",
 					"style": {
 						"navigationStyle": "custom",

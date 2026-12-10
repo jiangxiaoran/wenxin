@@ -52,6 +52,14 @@ trait HometownCtlTrait
         return $uid;
     }
 
+    protected function hxRequirePost()
+    {
+        if (strtoupper(isset($_SERVER['REQUEST_METHOD']) ? $_SERVER['REQUEST_METHOD'] : 'GET') !== 'POST')
+        {
+            throw new HometownException('请求方式错误', 'METHOD_NOT_ALLOWED', 405);
+        }
+    }
+
     /** 按 IP 简单限频（Redis 不可用时放行） */
     protected function hxRateLimit($bucket, $perMinute)
     {
