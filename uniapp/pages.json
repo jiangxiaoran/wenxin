@@ -961,6 +961,36 @@
 					}
 				},
 				{
+					"path": "industry",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "本村产业",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "admin/bulk",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "大宗产品",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "admin/bulk-form",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "上传大宗产品",
+						"enablePullDownRefresh": false,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "map",
 					"style": {
 						"navigationStyle": "custom",

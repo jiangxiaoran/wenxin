@@ -151,7 +151,7 @@ class HometownInvestService
     public static function formMeta($type, $regionId, $refId, $uid = 0)
     {
         $types = self::leadTypes();
-        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG'), true))
+        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG', 'BULK_PURCHASE'), true))
         {
             throw new HometownException('表单类型无效', 'BAD_TYPE');
         }
@@ -161,6 +161,13 @@ class HometownInvestService
         {
             $p = self::project($refId);
             $out['project'] = array('id' => $p['id'], 'title' => $p['title'], 'region_name' => $p['region_name']);
+        }
+        if ($type === 'BULK_PURCHASE')
+        {
+            $b = self::bulkProduct($refId);
+            $out['project'] = array('id' => $b['product_id'], 'title' => $b['name'], 'region_name' => $b['region_name']);
+            $out['bulk_unit'] = $b['unit'];
+            return $out;
         }
         $town = self::scopeTown($regionId);
         if ($town)
@@ -186,7 +193,7 @@ class HometownInvestService
     {
         $uid = intval($uid);
         $type = isset($in['type']) ? strval($in['type']) : '';
-        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG'), true))
+        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG', 'BULK_PURCHASE'), true))
         {
             throw new HometownException('表单类型无效', 'BAD_TYPE');
         }
@@ -220,6 +227,20 @@ class HometownInvestService
             $regionId = intval($p['region_id']);
             $form['project'] = $p['title'];
         }
+        elseif ($type === 'BULK_PURCHASE')
+        {
+            $b = self::bulkProduct(isset($in['ref_id']) ? $in['ref_id'] : 0);
+            $qty = self::clip(isset($in['quantity']) ? $in['quantity'] : '', 30);
+            if ($qty === '')
+            {
+                throw new HometownException('请填写采购量', 'QTY_REQUIRED');
+            }
+            $refId = intval($b['product_id']);
+            $regionId = intval($b['region_id']);
+            $form['product'] = $b['name'];
+            $form['quantity'] = $qty;
+            $form['deliver'] = self::clip(isset($in['deliver']) ? $in['deliver'] : '', 30);
+        }
         elseif ($type === 'VISIT')
         {
             if ($company === '')
@@ -251,7 +272,7 @@ class HometownInvestService
             $form['land_need'] = self::clip(isset($in['land_need']) ? $in['land_need'] : '', 50);
             $form['industry'] = self::clip(isset($in['industry']) ? $in['industry'] : '', 30);
         }
-        if ($type !== 'PROJECT_MSG')
+        if ($type !== 'PROJECT_MSG' && $type !== 'BULK_PURCHASE')
         {
             $region = $regionId > 0 ? HometownRegionService::getById($regionId) : null;
             $regionId = $region ? intval($region['id']) : 0;
@@ -278,8 +299,24 @@ class HometownInvestService
             'user_id' => $uid, 'share_uid' => intval(isset($in['share_uid']) ? $in['share_uid'] : 0), 'assignee_id' => 0, 'status' => 'NEW',
             'next_follow_at' => null, 'created_at' => $now, 'updated_at' => $now,
         ));
-        self::notifyStaff($regionId, '【家乡招商】收到一条新的' . self::leadTypes()[$type] . '线索（' . ($company !== '' ? $company : $name) . '），请到后台「产业招商 → 线索池」跟进。');
-        return array('id' => intval($id), 'msg' => '提交成功，招商人员会在 1–2 个工作日内与您联系');
+        $types = self::leadTypes();
+        self::notifyStaff($regionId, '【家乡】收到一条新的' . $types[$type] . '线索（' . ($company !== '' ? $company : $name) . '），请到后台「产业招商 → 线索池」跟进。', $type === 'BULK_PURCHASE');
+        return array('id' => intval($id), 'msg' => $type === 'BULK_PURCHASE' ? '询价已提交，村里和平台运营会尽快联系您报价' : '提交成功，招商人员会在 1–2 个工作日内与您联系');
+    }
+
+    /** 询价用：本村大宗产品（须是已关联的大宗产品） */
+    private static function bulkProduct($productId)
+    {
+        $l = HometownDb::fetchOne(
+            'SELECT pr.`product_id`, pr.`region_id`, pr.`bulk_unit`, i.`product_name`, r.`name` AS region_name FROM `hx_product_region` pr'
+            . ' JOIN `shop_product_index` i ON i.`product_id`=pr.`product_id` LEFT JOIN `hx_region` r ON r.`id`=pr.`region_id`'
+            . ' WHERE pr.`product_id`=' . intval($productId) . ' AND pr.`is_bulk`=1 ORDER BY pr.`id` ASC LIMIT 1'
+        );
+        if (!$l)
+        {
+            throw new HometownException('产品不存在或已下架', 'NOT_FOUND');
+        }
+        return array('product_id' => intval($l['product_id']), 'region_id' => intval($l['region_id']), 'name' => $l['product_name'], 'unit' => $l['bulk_unit'] !== '' ? $l['bulk_unit'] : '件', 'region_name' => $l['region_name']);
     }
 
     // ------------------------------------------------------------------ 后台
@@ -442,7 +479,7 @@ class HometownInvestService
         {
             $names[intval($a['user_id'])] = $a['n'];
         }
-        $labels = array('industry' => '意向产业', 'visit_date' => '考察日期', 'people' => '人数', 'invest_range' => '投资额', 'land_need' => '用地需求', 'remark' => '说明', 'project' => '项目');
+        $labels = array('industry' => '意向产业', 'visit_date' => '考察日期', 'people' => '人数', 'invest_range' => '投资额', 'land_need' => '用地需求', 'remark' => '说明', 'project' => '项目', 'product' => '产品', 'quantity' => '采购量', 'deliver' => '交付时间');
         foreach ($list as &$r)
         {
             $form = json_decode(strval($r['form_json']), true);
@@ -455,7 +492,7 @@ class HometownInvestService
                 }
             }
             $r['form_text'] = implode('；', $parts);
-            $r['ref_text'] = isset($titles[intval($r['ref_id'])]) ? $titles[intval($r['ref_id'])] : '';
+            $r['ref_text'] = $r['lead_type'] === 'BULK_PURCHASE' ? ('商城商品#' . intval($r['ref_id'])) : (isset($titles[intval($r['ref_id'])]) ? $titles[intval($r['ref_id'])] : '');
             $aid = intval($r['assignee_id']);
             $r['assignee_text'] = $aid > 0 ? (isset($names[$aid]) && $names[$aid] !== '' ? $names[$aid] : ('会员#' . $aid)) : '未分配';
             $r['last_follow'] = isset($last[intval($r['id'])]) ? $last[intval($r['id'])] : '';
@@ -676,7 +713,8 @@ class HometownInvestService
     }
 
     /** 新线索提醒：区域（及其所属镇）的招商专员；没有招商专员时提醒镇管理员 */
-    private static function notifyStaff($regionId, $text)
+    /** 通知：招商专员优先，没有则镇管理员；大宗询价改为通知村管理员 + 镇管理员 */
+    private static function notifyStaff($regionId, $text, $bulk = false)
     {
         $regionIds = array();
         if ($regionId > 0)
@@ -693,13 +731,17 @@ class HometownInvestService
             return;
         }
         $rows = HometownDb::fetchAll(
-            "SELECT DISTINCT `user_id`, `role_code` FROM `hx_admin_region` WHERE `status`='ENABLED' AND `region_id` IN (" . HometownDb::ids($regionIds) . ") AND `role_code` IN ('INVEST_STAFF','TOWN_ADMIN')"
+            "SELECT DISTINCT `user_id`, `role_code` FROM `hx_admin_region` WHERE `status`='ENABLED' AND `region_id` IN (" . HometownDb::ids($regionIds) . ") AND `role_code` IN ('INVEST_STAFF','TOWN_ADMIN','VILLAGE_ADMIN')"
         );
         $staff = array();
         $towns = array();
         foreach ($rows as $a)
         {
-            if ($a['role_code'] === 'INVEST_STAFF')
+            if ($a['role_code'] === 'VILLAGE_ADMIN' && !$bulk)
+            {
+                continue;
+            }
+            if ($a['role_code'] === 'INVEST_STAFF' && !$bulk)
             {
                 $staff[] = intval($a['user_id']);
             }

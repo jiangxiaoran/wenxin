@@ -11,14 +11,14 @@
 				<view class="if-tip">{{ tip }}</view>
 
 				<view class="hx-card if-project" v-if="meta.project">
-					<text class="if-p-label">对接项目</text>
+					<text class="if-p-label">{{ type === 'BULK_PURCHASE' ? '询价产品' : '对接项目' }}</text>
 					<text class="if-p-title">{{ meta.project.title }}</text>
 				</view>
 
 				<view class="hx-card">
 					<view class="if-row">
-						<text class="if-label">公司名称<text class="if-req" v-if="type !== 'PROJECT_MSG'">*</text></text>
-						<input class="if-input" v-model="f.company" maxlength="100" :placeholder="type === 'PROJECT_MSG' ? '个人可不填' : '公司或机构全称'" />
+						<text class="if-label">公司名称<text class="if-req" v-if="companyRequired">*</text></text>
+						<input class="if-input" v-model="f.company" maxlength="100" :placeholder="companyRequired ? '公司或机构全称' : '个人可不填'" />
 					</view>
 					<view class="if-row">
 						<text class="if-label">联系人<text class="if-req">*</text></text>
@@ -28,6 +28,17 @@
 						<text class="if-label">手机号<text class="if-req">*</text></text>
 						<input class="if-input" v-model="f.mobile" type="number" maxlength="11" placeholder="招商人员会通过此号码联系您" />
 					</view>
+
+					<block v-if="type === 'BULK_PURCHASE'">
+						<view class="if-row">
+							<text class="if-label">采购量<text class="if-req">*</text></text>
+							<input class="if-input" v-model="f.quantity" maxlength="30" :placeholder="'如 5000' + (meta.bulk_unit || '') + '，或每周 1 吨'" />
+						</view>
+						<view class="if-row">
+							<text class="if-label">交付时间</text>
+							<input class="if-input" v-model="f.deliver" maxlength="30" placeholder="如 12月下旬、长期供货" />
+						</view>
+					</block>
 
 					<block v-if="type === 'VISIT'">
 						<view class="if-row">
@@ -80,7 +91,7 @@
 				</view>
 
 				<view class="if-submit" :class="{ off: submitting }" @click="submit">{{ submitting ? '提交中…' : '提交' }}</view>
-				<view class="if-privacy">您填写的信息仅用于招商对接，不会公开。</view>
+				<view class="if-privacy">您填写的信息仅用于{{ type === 'BULK_PURCHASE' ? '采购' : '招商' }}对接，不会公开。</view>
 			</block>
 		</view>
 	</view>
@@ -92,7 +103,8 @@
 	const TIPS = {
 		VISIT: '留下考察时间和人数，招商人员会联系您确认行程。',
 		INTENT: '说说您的投资方向和用地需求，我们帮您匹配合适的项目和载体。',
-		PROJECT_MSG: '留言会直接送到项目所在地的招商人员。'
+		PROJECT_MSG: '留言会直接送到项目所在地的招商人员。',
+		BULK_PURCHASE: '说明采购量和交付时间，村里和平台运营会联系您单独报价。'
 	}
 
 	/** 招商表单：预约考察 / 对接意向 / 项目留言对接（提交后进后台线索池） */
@@ -100,10 +112,13 @@
 		data() {
 			return {
 				type: 'INTENT', regionId: 0, refId: 0, meta: null, error: '', submitting: false, regionIdx: 0,
-				f: { company: '', contact_name: '', mobile: '', industry: '', visit_date: '', people: '', invest_range: '', land_need: '', remark: '' }
+				f: { company: '', contact_name: '', mobile: '', quantity: '', deliver: '', industry: '', visit_date: '', people: '', invest_range: '', land_need: '', remark: '' }
 			}
 		},
 		computed: {
+			companyRequired() {
+				return this.type === 'VISIT' || this.type === 'INTENT'
+			},
 			tip() {
 				return TIPS[this.type] || ''
 			},
@@ -152,7 +167,7 @@
 			submit() {
 				if (this.submitting) return
 				const f = this.f
-				if (this.type !== 'PROJECT_MSG' && !f.company.trim()) return toast('请填写公司名称')
+				if (this.companyRequired && !f.company.trim()) return toast('请填写公司名称')
 				if (!f.contact_name.trim()) return toast('请填写联系人')
 				if (!/^1[3-9]\d{9}$/.test(f.mobile)) return toast('请填写正确的手机号')
 				if (this.type === 'VISIT') {
@@ -160,6 +175,7 @@
 					if (!(parseInt(f.people) > 0)) return toast('请填写考察人数')
 				}
 				if (this.type === 'PROJECT_MSG' && !f.remark.trim()) return toast('请填写留言内容')
+				if (this.type === 'BULK_PURCHASE' && !f.quantity.trim()) return toast('请填写采购量')
 				const region = this.meta.regions[this.regionIdx]
 				this.submitting = true
 				hxPost('Invest&met=submit', Object.assign({}, f, {

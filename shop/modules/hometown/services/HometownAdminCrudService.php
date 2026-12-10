@@ -376,6 +376,10 @@ class HometownAdminCrudService
         {
             $list = self::civilEnrich($entity, $list);
         }
+        if ($entity === 'bulk_apply')
+        {
+            $list = HometownBulkService::enrich($list);
+        }
         if ($entity === 'invest_project' || $entity === 'lead' || $entity === 'lead_follow')
         {
             $list = self::investEnrich($entity, $list);
@@ -1518,6 +1522,11 @@ class HometownAdminCrudService
         return HometownInvestService::beforeSaveProject($adminId, $data, $old, $virtual);
     }
 
+    private static function beforeBulk_apply($adminId, $data, $old, $virtual)
+    {
+        return HometownBulkService::beforeSaveApply($adminId, $data, $old, $virtual);
+    }
+
     private static function beforeLead($adminId, $data, $old, $virtual)
     {
         return HometownInvestService::beforeSaveLead($adminId, $data, $old, $virtual);
@@ -1861,6 +1870,8 @@ class HometownAdminCrudService
                 return HometownTopicService::commentAction($adminId, $id, $key, $remark);
             case 'resident':
                 return HometownResidentService::adminAction($adminId, $id, $key, $remark);
+            case 'bulk_apply':
+                return $key === 'publish' ? HometownBulkService::publish($adminId, $id) : HometownBulkService::reject($adminId, $id, $remark);
         }
         throw new HometownException('未知操作', 'BAD_ACTION');
     }

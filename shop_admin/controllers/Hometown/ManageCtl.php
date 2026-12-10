@@ -113,6 +113,7 @@ class Hometown_ManageCtl extends AdminController
     public function enterprise() { $this->page('enterprise'); }
     public function lead() { $this->page('lead'); }
     public function lead_follow() { $this->page('lead_follow'); }
+    public function bulk_apply() { $this->page('bulk_apply'); }
     public function goods_channel() { $this->page('goods_channel'); }
     public function product_region() { $this->page('product_region'); }
     public function civil_exchange() { $this->page('civil_exchange'); }

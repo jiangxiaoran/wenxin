@@ -8,6 +8,7 @@ require_once ROOT_PATH . '/shop/modules/hometown/lib/HometownCtlTrait.php';
 /**
  * 家乡-村长手机管理端（只给 hx_admin_region 绑定了镇/村的会员）
  * index.php?ctl=Hometown_Mgr&met=entry|home|messages|message|appointments|topics|residents&typ=json
+ * 大宗产品：bulkMeta|bulkList|bulkDetail；POST bulkSubmit、bulkWithdraw
  * POST: act（entity,id,key,remark）、grant（region_id,user_ids,points,title）
  */
 class Hometown_MgrCtl extends PlatformController
@@ -100,6 +101,64 @@ class Hometown_MgrCtl extends PlatformController
             $ids = isset($_POST['user_ids']) && is_string($_POST['user_ids']) ? explode(',', $_POST['user_ids']) : array();
             $msg = HometownMobileAdminService::grant($uid, i('region_id', 0), $ids, i('points', 0), s('title', ''));
             return $this->hxOk(array('msg' => $msg), $msg);
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    // ---------------- 大宗产品申报（村长上传，平台审核发布到村级店铺）
+
+    public function bulkMeta()
+    {
+        return $this->hxRun(function ($uid) {
+            return HometownBulkService::mgrMeta($uid);
+        });
+    }
+
+    public function bulkList()
+    {
+        return $this->hxRun(function ($uid) {
+            return HometownBulkService::mgrList($uid, i('region_id', 0), s('status', ''), i('page', 1));
+        });
+    }
+
+    public function bulkDetail()
+    {
+        return $this->hxRun(function ($uid) {
+            return HometownBulkService::mgrDetail($uid, i('id', 0));
+        });
+    }
+
+    public function bulkSubmit()
+    {
+        try
+        {
+            $this->hxRequirePost();
+            $uid = $this->hxRequireLogin();
+            $this->hxRateLimit('mgr_bulk', 10);
+            $in = array();
+            foreach (array('id', 'region_id', 'name', 'unit', 'price', 'min_qty', 'stock', 'spec_text', 'origin_text', 'supply_text', 'intro', 'images', 'tiers') as $k)
+            {
+                $in[$k] = htmlspecialchars_decode(s($k, ''), ENT_QUOTES);
+            }
+            $r = HometownBulkService::mgrSubmit($uid, $in);
+            return $this->hxOk($r, $r['msg']);
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    public function bulkWithdraw()
+    {
+        try
+        {
+            $this->hxRequirePost();
+            $uid = $this->hxRequireLogin();
+            return $this->hxOk(HometownBulkService::mgrWithdraw($uid, i('id', 0)), '已撤回');
         }
         catch (Exception $e)
         {

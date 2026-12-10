@@ -34,6 +34,9 @@
 					<view class="wb-link" v-if="d.can_civil" @click="go('civil-grant')">
 						<text>发放文明积分</text><text class="wb-arrow">›</text>
 					</view>
+					<view class="wb-link" v-if="d.can_civil" @click="go('bulk')">
+						<text>上传大宗产品</text><text class="wb-arrow">›</text>
+					</view>
 					<view class="wb-link" @click="go('audits', 'tab=approved')">
 						<text>本村认证村民</text><text class="wb-arrow">›</text>
 					</view>
