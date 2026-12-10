@@ -276,12 +276,17 @@ class HometownAdminCrudService
             'SELECT * FROM ' . $t . ' WHERE ' . $w . ' ORDER BY ' . $def['order'] . ' LIMIT ' . (($page - 1) * $rows) . ',' . $rows
         );
         $list = self::enrich($entity, $list);
-        return array(
+        $out = array(
             'items'   => $list,
             'page'    => $page,
             'total'   => $total ? intval(ceil($total / $rows)) : 0,
             'records' => $total,
         );
+        if (!empty($def['summary_handler']))
+        {
+            $out['summary'] = call_user_func($def['summary_handler'], $w);
+        }
+        return $out;
     }
 
     /** 列表补充显示字段：区域名、上级名、栏目名、子项数、会员账号 */
@@ -363,6 +368,10 @@ class HometownAdminCrudService
         if ($entity === 'civil_log' || $entity === 'civil_account')
         {
             $list = self::civilEnrich($entity, $list);
+        }
+        if ($entity === 'region_store' || $entity === 'civil_exchange')
+        {
+            $list = self::exchangeEnrich($entity, $list);
         }
         foreach ($list as &$r)
         {
@@ -1344,6 +1353,127 @@ class HometownAdminCrudService
             isset($in['title']) ? $in['title'] : '',
             isset($in['remark']) ? $in['remark'] : ''
         );
+    }
+
+    /** 兑换记录列表上方的合计（按当前筛选条件，只算成功的） */
+    public static function civilExchangeSummary($where)
+    {
+        $rows = HometownDb::fetchAll(
+            'SELECT e.`store_id`, s.`store_name`, COUNT(*) AS n, SUM(e.`civil_points`) AS civil, SUM(e.`mall_points`) AS mall, SUM(e.`cost_fen`) AS cost'
+            . ' FROM `hx_civil_exchange` e LEFT JOIN `shop_store_base` s ON s.`store_id`=e.`store_id`'
+            . ' WHERE ' . preg_replace('/`([a-z_]+)`/', 'e.`$1`', $where) . " AND e.`status`='SUCCESS' GROUP BY e.`store_id` ORDER BY cost DESC"
+        );
+        if (!$rows)
+        {
+            return '当前条件下没有成功的兑换。';
+        }
+        $parts = array();
+        foreach ($rows as $r)
+        {
+            $parts[] = ($r['store_name'] ? $r['store_name'] : ('店铺#' . $r['store_id'])) . '：' . intval($r['n']) . ' 笔，文明积分 ' . intval($r['civil'])
+                . '，商城积分 ' . intval($r['mall']) . '，成本 ' . number_format(intval($r['cost']) / 100, 2) . ' 元';
+        }
+        return '成功兑换合计（应由店铺承担的成本）— ' . implode('；', $parts);
+    }
+
+    private static function exchangeEnrich($entity, $list)
+    {
+        $storeIds = array();
+        $userIds = array();
+        foreach ($list as $r)
+        {
+            $storeIds[] = intval($r['store_id']);
+            if (isset($r['user_id']))
+            {
+                $userIds[] = intval($r['user_id']);
+            }
+        }
+        $stores = array();
+        foreach (HometownDb::fetchAll('SELECT `store_id`,`store_name` FROM `shop_store_base` WHERE `store_id` IN (' . HometownDb::ids($storeIds) . ')') as $s)
+        {
+            $stores[intval($s['store_id'])] = $s['store_name'];
+        }
+        $acc = array();
+        if ($userIds)
+        {
+            foreach (HometownDb::fetchAll('SELECT `user_id`,`user_account` FROM `account_user_base` WHERE `user_id` IN (' . HometownDb::ids($userIds) . ')') as $x)
+            {
+                $acc[intval($x['user_id'])] = $x['user_account'];
+            }
+        }
+        $fen = function ($v) {
+            return number_format(intval($v) / 100, 2) . ' 元';
+        };
+        foreach ($list as &$r)
+        {
+            $sid = intval($r['store_id']);
+            $r['store_text'] = isset($stores[$sid]) ? ($stores[$sid] . ' #' . $sid) : ('#' . $sid . '（店铺不存在）');
+            if ($entity === 'region_store')
+            {
+                $ratio = floatval($r['civil_to_mall_points_ratio']);
+                $r['ratio_text'] = $ratio > 0 ? ('1 文明积分 = ' . rtrim(rtrim(number_format($ratio, 4, '.', ''), '0'), '.') . ' 商城积分') : '未开放';
+                $r['cost_text'] = $fen($r['civil_points_to_fen']);
+                $r['cap_text'] = intval($r['civil_exchange_monthly_cap']) > 0 ? $fen($r['civil_exchange_monthly_cap']) : '不限';
+                $r['month_text'] = $fen(HometownDb::fetchValue(
+                    'SELECT COALESCE(SUM(`cost_fen`),0) FROM `hx_civil_exchange` WHERE `region_id`=' . intval($r['region_id']) . ' AND `store_id`=' . $sid
+                    . ' AND `settle_month`=' . HometownDb::str(date('Y-m')) . " AND `status` IN ('PENDING','SUCCESS')", 0
+                ));
+                $r['civil_to_mall_points_ratio'] = rtrim(rtrim(strval($r['civil_to_mall_points_ratio']), '0'), '.');
+                $r['share_ratio'] = rtrim(rtrim(strval($r['share_ratio']), '0'), '.');
+                unset($r['payee_account_json']);
+            }
+            else
+            {
+                $uid = intval($r['user_id']);
+                $r['user_text'] = (isset($acc[$uid]) ? $acc[$uid] : '#' . $uid) . ' ' . HometownMember::maskMobile(HometownMember::mobile($uid));
+                $r['got_text'] = $r['exchange_type'] === 'MALL_POINTS' ? (intval($r['mall_points']) . ' 商城积分') : ('订单 ' . $r['order_id']);
+                $r['cost_text'] = $fen($r['cost_fen']);
+            }
+        }
+        unset($r);
+        return $list;
+    }
+
+    private static function beforeRegion_store($adminId, $data, $old, $virtual)
+    {
+        HometownAuth::assertPlatform($adminId);
+        $m = $old ? array_merge($old, $data) : $data;
+        $region = HometownRegionService::getById($m['region_id'], false);
+        if (!$region || intval($region['level']) < 5)
+        {
+            throw new HometownException('请选择村', 'BAD_REGION');
+        }
+        if (!HometownDb::fetchValue('SELECT `store_id` FROM `shop_store_base` WHERE `store_id`=' . intval($m['store_id']), 0))
+        {
+            throw new HometownException('商城店铺ID不存在', 'STORE_NOT_FOUND');
+        }
+        $ratio = floatval($m['civil_to_mall_points_ratio']);
+        if ($ratio < 0 || $ratio > 1000)
+        {
+            throw new HometownException('兑换比例须在 0~1000 之间', 'BAD_RATIO');
+        }
+        if (intval($m['civil_points_to_fen']) < 0 || intval($m['civil_points_to_fen']) > 100000)
+        {
+            throw new HometownException('每分折算成本须在 0~100000 分之间', 'BAD_COST');
+        }
+        if ($ratio > 0 && intval($m['civil_points_to_fen']) <= 0)
+        {
+            throw new HometownException('开放兑换时须填写每分折算成本，否则店铺成本无法对账', 'BAD_COST');
+        }
+        if (intval($m['civil_exchange_monthly_cap']) < 0)
+        {
+            throw new HometownException('每月成本上限不能为负数', 'BAD_CAP');
+        }
+        $share = floatval($m['share_ratio']);
+        if ($share < 0 || $share > 1)
+        {
+            throw new HometownException('村方分成比例须在 0~1 之间', 'BAD_SHARE');
+        }
+        if (!isset($data['operate_mode']) && !$old)
+        {
+            $data['operate_mode'] = 'PLATFORM';
+        }
+        return $data;
     }
 
     private static function civilEnrich($entity, $list)

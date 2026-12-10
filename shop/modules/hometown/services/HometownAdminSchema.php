@@ -824,6 +824,79 @@ class HometownAdminSchema
                 ),
             ),
 
+            'region_store' => array(
+                'title'   => '村级店铺与兑换设置',
+                'table'   => 'hx_region_store',
+                'module'  => 'CIVIL',
+                'scope'   => 'platform',
+                'delete'  => 'none',
+                'order'   => '`status` ASC, `region_id` ASC, `id` ASC',
+                'search'  => array('payee_name'),
+                'tips'    => array(
+                    '每个村关联一家承担兑换成本的村级店铺（商城店铺ID），并设定兑换比例：比例为 0 或停用的村不开放兑换。',
+                    '「每分折算成本」用于给店铺记成本：成本 = 兑换的文明积分 × 每分折算成本。「每月成本上限」到了以后本村当月不能再兑换（0 = 不限）。',
+                    '兑换出的商城积分直接进入会员的商城积分账户（积分类型「文明积分兑换」），和其它来源的商城积分一样使用。只有平台运营可修改本页。',
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '村', 'width' => 110),
+                    array('field' => 'store_text', 'title' => '村级店铺', 'width' => 160),
+                    array('field' => 'ratio_text', 'title' => '兑换比例', 'width' => 170),
+                    array('field' => 'cost_text', 'title' => '每分折算成本', 'width' => 100),
+                    array('field' => 'cap_text', 'title' => '每月成本上限', 'width' => 110),
+                    array('field' => 'month_text', 'title' => '本月已兑成本', 'width' => 110),
+                    array('field' => 'payee_name', 'title' => '线下结算收款方', 'align' => 'left'),
+                    array('field' => 'status', 'title' => '状态', 'width' => 70, 'fmt' => 'status', 'map' => array('ENABLED' => '启用', 'DISABLED' => '停用')),
+                ),
+                'fields'  => array(
+                    array('name' => 'region_id', 'label' => '村', 'type' => 'region', 'required' => 1, 'levels' => array(5)),
+                    array('name' => 'store_id', 'label' => '商城店铺ID', 'type' => 'number', 'required' => 1, 'help' => '承担兑换成本的村级店铺（shop_store_base.store_id）'),
+                    array('name' => 'civil_to_mall_points_ratio', 'label' => '1 文明积分换商城积分', 'type' => 'decimal', 'help' => '如 2 表示 1 文明积分换 2 商城积分；0 = 暂不开放兑换'),
+                    array('name' => 'civil_points_to_fen', 'label' => '每分折算成本（分）', 'type' => 'number', 'help' => '1 文明积分记给店铺的成本，单位：分。如 10 表示 1 文明积分 = 0.10 元'),
+                    array('name' => 'civil_exchange_monthly_cap', 'label' => '每月成本上限（分）', 'type' => 'number', 'help' => '如 50000 = 500 元；0 = 不限'),
+                    array('name' => 'payee_name', 'label' => '线下结算收款方', 'type' => 'text', 'max' => 100, 'help' => '村集体或合作社名称（货款与成本线下按月结算）'),
+                    array('name' => 'share_ratio', 'label' => '村方分成比例', 'type' => 'decimal', 'help' => '0~1，如 0.9 表示货款的 90% 结给村方（村级店铺上线后使用）'),
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => array('ENABLED' => '启用', 'DISABLED' => '停用'), 'default' => 'ENABLED'),
+                ),
+                'dialog'  => array(560, 560),
+            ),
+
+            'civil_exchange' => array(
+                'title'           => '文明积分兑换记录',
+                'table'           => 'hx_civil_exchange',
+                'module'          => 'CIVIL',
+                'scope'           => 'region',
+                'readonly'        => 1,
+                'delete'          => 'none',
+                'order'           => '`id` DESC',
+                'search'          => array('order_id'),
+                'summary_handler' => array('HometownAdminCrudService', 'civilExchangeSummary'),
+                'tips'            => array(
+                    '按「结算月份」筛选可看该月各村级店铺应承担的兑换成本（只算成功的兑换），用于月度对账。',
+                    '「失败（已退回）」表示兑换没有完成，文明积分已自动退回给会员，不计成本。',
+                ),
+                'filters'         => array(
+                    array('name' => 'settle_month', 'label' => '结算月份', 'type' => 'select', 'options' => HometownAdminSchema::recentMonths(6)),
+                    array('name' => 'exchange_type', 'label' => '类型', 'type' => 'select', 'options' => HometownCivilExchangeService::types()),
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => HometownCivilExchangeService::statuses()),
+                ),
+                'columns'         => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '村', 'width' => 100),
+                    array('field' => 'user_text', 'title' => '会员', 'width' => 150),
+                    array('field' => 'exchange_type', 'title' => '类型', 'width' => 100, 'map' => HometownCivilExchangeService::types()),
+                    array('field' => 'civil_points', 'title' => '文明积分', 'width' => 70),
+                    array('field' => 'got_text', 'title' => '获得', 'width' => 110),
+                    array('field' => 'cost_text', 'title' => '成本', 'width' => 80),
+                    array('field' => 'store_text', 'title' => '承担店铺', 'width' => 140),
+                    array('field' => 'settle_month', 'title' => '结算月', 'width' => 70),
+                    array('field' => 'status', 'title' => '状态', 'width' => 100, 'map' => HometownCivilExchangeService::statuses()),
+                    array('field' => 'fail_reason', 'title' => '说明', 'align' => 'left'),
+                    array('field' => 'created_at', 'title' => '时间', 'width' => 140),
+                ),
+                'fields'          => array(),
+            ),
+
             'civil_account' => array(
                 'title'    => '文明积分账户',
                 'table'    => 'hx_civil_points',
@@ -974,6 +1047,19 @@ class HometownAdminSchema
                 'dialog'  => array(520, 400),
             ),
         );
+    }
+
+    /** 最近 N 个月 Y-m => Y年n月 */
+    public static function recentMonths($n)
+    {
+        $out = array();
+        $t = strtotime(date('Y-m-01'));
+        for ($i = 0; $i < $n; $i++)
+        {
+            $m = strtotime('-' . $i . ' month', $t);
+            $out[date('Y-m', $m)] = date('Y', $m) . '年' . date('n', $m) . '月';
+        }
+        return $out;
     }
 
     public static function get($entity)

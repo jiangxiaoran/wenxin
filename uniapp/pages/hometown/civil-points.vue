@@ -28,7 +28,15 @@
 
 				<view class="hx-card">
 					<hx-title title="积分兑换" small />
-					<text class="cp-text">兑换商城积分、兑换本村好物即将开放，敬请期待。</text>
+					<view class="cp-ex" v-if="d.exchange_open" @click="goExchange">
+						<view class="cp-ex-body">
+							<text class="cp-ex-title">兑换商城积分</text>
+							<text class="cp-ex-sub">兑换后可在商城积分商城使用</text>
+						</view>
+						<text class="cp-ex-btn">去兑换</text>
+					</view>
+					<text class="cp-text" v-else>本村暂未开放兑换商城积分，开放后会通知大家。</text>
+					<text class="cp-text cp-soon">兑换本村好物即将开放。</text>
 				</view>
 
 				<view class="hx-card">
@@ -67,9 +75,14 @@
 		onLoad(e) {
 			this.regionId = parseInt((e && e.region_id) || 0) || 0
 			if (needLogin(this)) this.load()
+			this.loaded = true
 			hxLoadTemplates().then(t => {
 				this.canSub = !!(t && t.CIVIL)
 			})
+		},
+		onShow() {
+			// 从兑换页返回时刷新余额
+			if (this.loaded && this.d) this.load()
 		},
 		onPullDownRefresh() {
 			this.load().finally(() => uni.stopPullDownRefresh())
@@ -86,6 +99,9 @@
 				}).catch(err => {
 					this.error = (err && err.msg) || '加载失败'
 				})
+			},
+			goExchange() {
+				uni.navigateTo({ url: '/pages/hometown/civil-exchange?region_id=' + this.regionId })
 			},
 			subscribe() {
 				hxSubscribe(['CIVIL']).then(n => toast(n ? '已开启，积分有变动会通知您' : '未开启提醒'))
@@ -187,6 +203,47 @@
 		text {
 			margin-left: 8rpx;
 		}
+	}
+
+	.cp-ex {
+		display: flex;
+		align-items: center;
+		padding: 24rpx;
+		border-radius: 16rpx;
+		background: $hx-green-tag-bg;
+	}
+
+	.cp-ex-body {
+		flex: 1;
+	}
+
+	.cp-ex-title {
+		display: block;
+		font-size: $hx-fs-h3;
+		font-weight: bold;
+		color: $hx-green-text;
+	}
+
+	.cp-ex-sub {
+		display: block;
+		margin-top: 4rpx;
+		font-size: $hx-fs-caption;
+		color: $hx-text-2;
+	}
+
+	.cp-ex-btn {
+		padding: 0 30rpx;
+		height: 60rpx;
+		line-height: 60rpx;
+		border-radius: 30rpx;
+		font-size: $hx-fs-body;
+		color: #fff;
+		background: $hx-green-dark;
+	}
+
+	.cp-soon {
+		margin-top: 16rpx;
+		color: $hx-text-3;
 	}
 
 	.cp-text {

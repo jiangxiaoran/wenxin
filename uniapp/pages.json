@@ -901,6 +901,16 @@
 					}
 				},
 				{
+					"path": "civil-exchange",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "兑换商城积分",
+						"enablePullDownRefresh": false,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "map",
 					"style": {
 						"navigationStyle": "custom",

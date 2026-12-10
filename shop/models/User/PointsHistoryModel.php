@@ -186,6 +186,9 @@ class User_PointsHistoryModel extends Zero_Model
                 CASE PointsTypeModel::POINTS_TYPE_SYNC:
                     $items[$k]['points_type_desc'] = __('第三方同步');
                     break;
+                CASE 20: // PointsTypeModel::POINTS_TYPE_CIVIL_EXCHANGE（写数字，避免旧版常量未定义）
+                    $items[$k]['points_type_desc'] = __('文明积分兑换');
+                    break;
                 default:
                     $items[$k]['points_type_desc'] = __('未知类型');
                     break;

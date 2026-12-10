@@ -23,6 +23,7 @@ class PointsTypeModel
 	const   POINTS_TYPE_UP_SELLER  = 14; //升级商家
 
     const   POINTS_TYPE_SYNC  = 15; //第三方外部同步
+	const   POINTS_TYPE_CIVIL_EXCHANGE = 20; //家乡文明积分兑换（16 预留物业缴费奖励）
 
 }
 ?>

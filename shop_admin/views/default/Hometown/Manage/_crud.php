@@ -26,6 +26,7 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z_]/', '', $HX_ENTITY) : 're
             <div class="explanation" id="explanation"><ul id="hx-tips"></ul></div>
         </section>
         <div class="content-wrap">
+            <div id="hx-summary" style="display:none;margin:0 0 10px;padding:10px 14px;background:#f3f8f2;border:1px solid #d6e8d2;color:#2b6e37;font-size:13px;line-height:1.7;"></div>
             <div class="panel panel-default panel-intro">
                 <div class="panel-body pt-5">
                     <form class="form-inline title-form" id="search-form" onsubmit="return false;">
@@ -165,6 +166,7 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z_]/', '', $HX_ENTITY) : 're
             },
             responseHandler: function (res) {
                 if (!res || res.status != 200) { tip(res && res.msg ? res.msg : '加载失败', true); return {total: 0, rows: []}; }
+                if (res.data.summary) $('#hx-summary').text(res.data.summary).show(); else $('#hx-summary').hide();
                 return {total: res.data.records || 0, rows: res.data.items || []};
             }
         });

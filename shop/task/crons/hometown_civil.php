@@ -1,6 +1,6 @@
 <?php
 /**
- * 家乡每日任务（建议每天凌晨执行一次）：文明积分清零往年余额、年底提醒；会客厅超期未受理留言自动督办
+ * 家乡每日任务（建议每天凌晨执行一次）：文明积分清零往年余额、年底提醒；会客厅超期未受理留言自动督办；文明积分兑换中断单核对
  * 10 1 * * * curl -L 域名/shop/task/crons/hometown_civil.php
  */
 if (!defined('ROOT_PATH'))
@@ -18,5 +18,6 @@ require_once ROOT_PATH . '/shop/modules/hometown/lib/HometownBootstrap.php';
 HometownBootstrap::load();
 $res = HometownCivilService::cronDaily();
 $urged = HometownGuestService::urgeOverdue();
-echo 'cleared=' . intval($res['cleared']) . ' reminded=' . intval($res['reminded']) . ' urged=' . intval($urged);
+$repaired = HometownCivilExchangeService::repairPending();
+echo 'cleared=' . intval($res['cleared']) . ' reminded=' . intval($res['reminded']) . ' urged=' . intval($urged) . ' exchange_repaired=' . intval($repaired);
 return true;

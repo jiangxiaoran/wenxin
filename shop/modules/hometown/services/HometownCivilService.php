@@ -70,7 +70,7 @@ class HometownCivilService
             '参加志愿服务、环境整治、移风易俗等活动，由村委核实后发放文明积分。',
             '被评为星级文明户、好媳妇、好婆婆等，可获得评选奖励积分。',
             '文明积分按村、按年度记账，每年 12 月 31 日清零，请在年底前使用。',
-            '文明积分兑换商城积分和兑换商品即将开放，兑换成本由本村店铺承担。',
+            '文明积分可兑换商城积分（按本村设定的比例），兑换成本由本村店铺承担。',
         );
         $days = intval((strtotime(date('Y') . '-12-31 23:59:59') - time()) / 86400);
         // 本村本年度排名（按累计获得）
@@ -91,7 +91,7 @@ class HometownCivilService
             'rank'         => $rank,
             'clear_tip'    => ($acc['balance'] > 0 && $days <= 30) ? ('本年度积分将于 12 月 31 日清零，还剩 ' . max(0, $days) . ' 天') : '',
             'rules'        => $rules,
-            'exchange_open' => false,
+            'exchange_open' => (bool) HometownCivilExchangeService::setting($region['id']),
             'logs'         => self::logs($uid, $region['id'], 1, 20),
         );
     }

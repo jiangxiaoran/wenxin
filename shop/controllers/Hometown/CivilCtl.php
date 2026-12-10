@@ -56,4 +56,34 @@ class Hometown_CivilCtl extends PlatformController
             return $this->hxFail($e);
         }
     }
+
+    /** 兑换商城积分：页面信息 */
+    public function exchangeInfo()
+    {
+        try
+        {
+            return $this->hxOk(HometownCivilExchangeService::info($this->hxRequireLogin(), i('region_id', 0)));
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    /** 兑换商城积分：POST region_id, points, req_id */
+    public function exchange()
+    {
+        try
+        {
+            $this->hxRequirePost();
+            $uid = $this->hxRequireLogin();
+            $this->hxRateLimit('civil_ex', 10);
+            $r = HometownCivilExchangeService::exchange($uid, i('region_id', 0), i('points', 0), s('req_id', ''));
+            return $this->hxOk($r, $r['status'] === 'SUCCESS' ? '兑换成功' : $r['status_name']);
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
 }
