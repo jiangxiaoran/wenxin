@@ -96,7 +96,7 @@
 </template>
 
 <script>
-	import { hxGet, openLink, toast } from '@/common/hometown.js'
+	import { hxGet, openLink, toast, sharePath } from '@/common/hometown.js'
 
 	// 与镇村首页宫格同一套白色线性图标，放在彩色圆底上
 	const ICONS = { 土地招租: 'ent-shield', 厂房招租: 'ent-building', 招商项目: 'ent-shop', 政策解读: 'ent-doc', 招商公告: 'ent-megaphone', 联系我们: 'ent-people' }
@@ -143,7 +143,7 @@
 			this.more()
 		},
 		onShareAppMessage() {
-			return { title: ((this.d && this.d.region) ? this.d.region.name : '') + '产业招商', path: '/pages/hometown/invest?region_id=' + this.regionId }
+			return { title: ((this.d && this.d.region) ? this.d.region.name : '') + '产业招商', path: sharePath('/pages/hometown/invest?region_id=' + this.regionId) }
 		},
 		methods: {
 			init() {

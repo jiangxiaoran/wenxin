@@ -101,7 +101,7 @@
 </template>
 
 <script>
-	import { hxGet, openLink, openPage, regionUrl, contentUrl, toast } from '@/common/hometown.js'
+	import { hxGet, openLink, openPage, regionUrl, contentUrl, toast, openGoods } from '@/common/hometown.js'
 
 	/** 全局搜索：全部 / 镇街 / 村庄 / 服务 / 商品 */
 	export default {
@@ -162,7 +162,7 @@
 				openPage(regionUrl(id))
 			},
 			goGoods(id) {
-				openPage('/pages/goods/detail?product_id=' + id)
+				openGoods(id, 'SEARCH', 0)
 			},
 			goContent(c) {
 				openPage(contentUrl(c.id, c.column_name))

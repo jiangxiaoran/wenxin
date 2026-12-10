@@ -18,7 +18,9 @@
 </template>
 
 <script>
-	/** 家乡模块绿色渐变导航栏（页面需 navigationStyle: custom） */
+	import { captureShare } from '@/common/hometown.js'
+
+	/** 家乡模块绿色渐变导航栏（页面需 navigationStyle: custom）；顺带记下分享链接里的分享人 */
 	export default {
 		name: 'hx-nav',
 		props: {
@@ -37,6 +39,9 @@
 			}
 		},
 		created() {
+			const pages = getCurrentPages()
+			const cur = pages[pages.length - 1]
+			if (cur) captureShare(cur.options || (cur.$page && cur.$page.options) || {})
 			const sys = uni.getSystemInfoSync()
 			this.statusBar = sys.statusBarHeight || 0
 			// #ifdef MP-WEIXIN

@@ -245,7 +245,7 @@
 </template>
 
 <script>
-	import { hxGet, openPage, contentUrl, toast } from '@/common/hometown.js'
+	import { hxGet, openPage, contentUrl, toast, sharePath } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -305,7 +305,7 @@
 			this.load()
 		},
 		onShareAppMessage() {
-			return { title: this.c.title || '我的家乡', path: '/pages/hometown/content?id=' + this.id, imageUrl: this.c.cover_image || '' }
+			return { title: this.c.title || '我的家乡', path: sharePath('/pages/hometown/content?id=' + this.id), imageUrl: this.c.cover_image || '' }
 		},
 		methods: {
 			load() {

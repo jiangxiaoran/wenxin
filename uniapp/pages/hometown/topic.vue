@@ -98,7 +98,7 @@
 </template>
 
 <script>
-	import { hxGet, hxPost, needLogin, askBindMobile, toast } from '@/common/hometown.js'
+	import { hxGet, hxPost, needLogin, askBindMobile, toast, sharePath } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -133,7 +133,7 @@
 			this.load().finally(() => uni.stopPullDownRefresh())
 		},
 		onShareAppMessage() {
-			return { title: this.t ? this.t.title : '议事协商', path: '/pages/hometown/topic?id=' + this.id }
+			return { title: this.t ? this.t.title : '议事协商', path: sharePath('/pages/hometown/topic?id=' + this.id) }
 		},
 		methods: {
 			load() {

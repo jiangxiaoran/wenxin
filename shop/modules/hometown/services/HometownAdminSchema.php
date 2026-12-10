@@ -1057,6 +1057,39 @@ class HometownAdminSchema
                 'dialog'  => array(560, 480),
             ),
 
+            'order_source' => array(
+                'title'           => '订单来源',
+                'table'           => 'hx_order_source',
+                'module'          => 'GOODS',
+                'scope'           => 'region',
+                'readonly'        => 1,
+                'delete'          => 'none',
+                'order'           => '`id` DESC',
+                'search'          => array('order_id'),
+                'before_list'     => array('HometownOrderSourceService', 'beforeList'),
+                'summary_handler' => array('HometownOrderSourceService', 'summary'),
+                'tips'            => array(
+                    '从家乡「好物直达」「本村产业·大宗产品」「家乡搜索」或家乡分享链接点进商品、7 天内在商城下单的订单，以及文明积分兑换订单。每天凌晨和打开本页时自动统计，不改商城订单。',
+                    '只统计登录后进入的商品；同一订单只记一次（按最近一次从家乡进入）。分享带来的新用户按商城分销规则绑定上下级、计算佣金，这里只做统计。',
+                ),
+                'filters'         => array(
+                    array('name' => 'entry', 'label' => '入口', 'type' => 'select', 'options' => HometownOrderSourceService::entries()),
+                ),
+                'columns'         => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'order_id', 'title' => '商城订单号', 'width' => 160),
+                    array('field' => 'region_name', 'title' => '来源镇村', 'width' => 100),
+                    array('field' => 'entry', 'title' => '入口', 'width' => 80, 'map' => HometownOrderSourceService::entries()),
+                    array('field' => 'user_text', 'title' => '下单会员', 'width' => 110),
+                    array('field' => 'share_text', 'title' => '分享人', 'width' => 110),
+                    array('field' => 'store_name', 'title' => '店铺', 'width' => 130),
+                    array('field' => 'amount_text', 'title' => '实付', 'width' => 90),
+                    array('field' => 'state_text', 'title' => '订单状态', 'width' => 80),
+                    array('field' => 'created_at', 'title' => '下单时间', 'width' => 140),
+                ),
+                'fields'          => array(),
+            ),
+
             'product_region' => array(
                 'title'   => '商品产地关联',
                 'table'   => 'hx_product_region',

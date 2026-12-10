@@ -99,7 +99,7 @@
 </template>
 
 <script>
-	import { hxGet, hxPost, toast } from '@/common/hometown.js'
+	import { hxGet, hxPost, toast, sharePath } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -160,7 +160,7 @@
 			this.load().finally(() => uni.stopPullDownRefresh())
 		},
 		onShareAppMessage() {
-			return { title: this.board ? this.board.name + ' · 快来为TA投票' : '排行榜', path: '/pages/hometown/board?id=' + this.boardId }
+			return { title: this.board ? this.board.name + ' · 快来为TA投票' : '排行榜', path: sharePath('/pages/hometown/board?id=' + this.boardId) }
 		},
 		methods: {
 			load(silent) {

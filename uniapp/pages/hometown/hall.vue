@@ -95,7 +95,7 @@
 </template>
 
 <script>
-	import { hxGet, openPage, toast } from '@/common/hometown.js'
+	import { hxGet, openPage, toast, sharePath } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -124,7 +124,7 @@
 			this.load().finally(() => uni.stopPullDownRefresh())
 		},
 		onShareAppMessage() {
-			return { title: (this.region ? this.region.name : '') + '村民会客厅', path: '/pages/hometown/hall?region_id=' + this.regionId }
+			return { title: (this.region ? this.region.name : '') + '村民会客厅', path: sharePath('/pages/hometown/hall?region_id=' + this.regionId) }
 		},
 		methods: {
 			load(silent) {

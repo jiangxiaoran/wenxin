@@ -72,7 +72,7 @@
 </template>
 
 <script>
-	import { hxGet, openPage, needLogin, toast } from '@/common/hometown.js'
+	import { hxGet, openPage, needLogin, toast, sharePath } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -109,7 +109,7 @@
 			this.load().finally(() => uni.stopPullDownRefresh())
 		},
 		onShareAppMessage() {
-			return { title: '议事协商', path: '/pages/hometown/topics?region_id=' + this.regionId }
+			return { title: '议事协商', path: sharePath('/pages/hometown/topics?region_id=' + this.regionId) }
 		},
 		methods: {
 			load(silent) {

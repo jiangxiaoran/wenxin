@@ -20,6 +20,7 @@ $res = HometownCivilService::cronDaily();
 $urged = HometownGuestService::urgeOverdue();
 $repaired = HometownCivilExchangeService::repairPending();
 $goods = HometownCivilGoodsService::syncOrders();
+$attributed = HometownOrderSourceService::sync();
 echo 'cleared=' . intval($res['cleared']) . ' reminded=' . intval($res['reminded']) . ' urged=' . intval($urged) . ' exchange_repaired=' . intval($repaired)
-    . ' goods_repaired=' . intval($goods['repaired']) . ' goods_refunded=' . intval($goods['refunded']);
+    . ' goods_repaired=' . intval($goods['repaired']) . ' goods_refunded=' . intval($goods['refunded']) . ' attributed=' . intval($attributed);
 return true;

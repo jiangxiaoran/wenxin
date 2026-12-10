@@ -98,7 +98,7 @@
 </template>
 
 <script>
-	import { hxGet, openLink, contentUrl, listUrl } from '@/common/hometown.js'
+	import { hxGet, openLink, contentUrl, listUrl, sharePath } from '@/common/hometown.js'
 
 	// 与镇村首页宫格同一套白色线性图标，放在彩色圆底上；后台可给入口单独配图标和底色
 	const ICONS = [
@@ -123,7 +123,7 @@
 			this.load().finally(() => uni.stopPullDownRefresh())
 		},
 		onShareAppMessage() {
-			return { title: ((this.d && this.d.region) ? this.d.region.name : '') + '便民服务', path: '/pages/hometown/service?region_id=' + this.regionId }
+			return { title: ((this.d && this.d.region) ? this.d.region.name : '') + '便民服务', path: sharePath('/pages/hometown/service?region_id=' + this.regionId) }
 		},
 		methods: {
 			load() {

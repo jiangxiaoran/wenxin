@@ -53,6 +53,7 @@ class HometownBootstrap
         require_once $base . '/services/HometownBulkService.php';
         require_once $base . '/services/HometownCivilGoodsService.php';
         require_once $base . '/services/HometownDecorService.php';
+        require_once $base . '/services/HometownOrderSourceService.php';
         require_once $base . '/services/HometownMobileAdminService.php';
         require_once $base . '/services/HometownAdminLogService.php';
         require_once $base . '/services/HometownAdminSchema.php';

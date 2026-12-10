@@ -5,7 +5,7 @@
 </template>
 
 <script>
-	import { hxGet, localHome } from '@/common/hometown.js'
+	import { hxGet, localHome, sharePath, captureShare } from '@/common/hometown.js'
 
 	// 旧入口参数（邀请、物业渠道、小程序码等）仍由商城首页处理
 	const LEGACY_KEYS = ['invite', 'channel_code', 'share', 'scene', 'mobile', 'q']
@@ -17,6 +17,7 @@
 		},
 		onLoad(e) {
 			e = e || {}
+			captureShare(e)
 			const legacy = LEGACY_KEYS.filter(k => e[k] !== undefined && e[k] !== '')
 			if (legacy.length) {
 				const qs = Object.keys(e).map(k => k + '=' + e[k]).join('&')
@@ -47,7 +48,7 @@
 		},
 		onShareAppMessage() {
 			const s = (this.page && this.page.share) || {}
-			return { title: s.title || '我的家乡', path: s.path || '/pages/index/hometown', imageUrl: s.image || '' }
+			return { title: s.title || '我的家乡', path: sharePath(s.path || '/pages/index/hometown'), imageUrl: s.image || '' }
 		},
 		// #ifdef MP-WEIXIN
 		onShareTimeline() {

@@ -65,7 +65,7 @@
 </template>
 
 <script>
-	import { hxGet, openPage, toast } from '@/common/hometown.js'
+	import { hxGet, openPage, toast, sharePath } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -107,7 +107,7 @@
 			this.load()
 		},
 		onShareAppMessage() {
-			return { title: this.d ? this.d.region.name + ' · ' + this.d.title : '地图模式', path: '/pages/hometown/map?region_id=' + this.regionId + '&kind=' + this.kind }
+			return { title: this.d ? this.d.region.name + ' · ' + this.d.title : '地图模式', path: sharePath('/pages/hometown/map?region_id=' + this.regionId + '&kind=' + this.kind) }
 		},
 		methods: {
 			load() {

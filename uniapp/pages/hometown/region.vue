@@ -5,6 +5,7 @@
 </template>
 
 <script>
+	import { sharePath } from '@/common/hometown.js'
 	/** 镇街 / 村首页（非 Tab，从下辖村庄、搜索、面包屑进入） */
 	export default {
 		data() {
@@ -19,7 +20,7 @@
 		},
 		onShareAppMessage() {
 			const s = (this.page && this.page.share) || {}
-			return { title: s.title || '我的家乡', path: s.path || '/pages/index/hometown', imageUrl: s.image || '' }
+			return { title: s.title || '我的家乡', path: sharePath(s.path || '/pages/index/hometown'), imageUrl: s.image || '' }
 		}
 	}
 </script>

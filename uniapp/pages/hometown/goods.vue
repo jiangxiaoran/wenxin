@@ -62,7 +62,7 @@
 </template>
 
 <script>
-	import { hxGet, openLink, toast } from '@/common/hometown.js'
+	import { hxGet, openLink, toast, sharePath, openGoods } from '@/common/hometown.js'
 
 	/** 好物直达（设计 §4.12，效果图 13）：商城商品频道，本镇村商品优先，点「直达」进商城详情下单 */
 	export default {
@@ -88,7 +88,7 @@
 			this.more()
 		},
 		onShareAppMessage() {
-			return { title: (this.regionName ? this.regionName + '·' : '') + '好物直达', path: '/pages/hometown/goods?region_id=' + this.regionId }
+			return { title: (this.regionName ? this.regionName + '·' : '') + '好物直达', path: sharePath('/pages/hometown/goods?region_id=' + this.regionId) }
 		},
 		methods: {
 			init() {
@@ -146,7 +146,7 @@
 				return Number(p || 0).toFixed(2)
 			},
 			goDetail(g) {
-				uni.navigateTo({ url: '/pages/goods/detail?product_id=' + g.product_id })
+				openGoods(g.product_id, 'GOODS', this.regionId)
 			},
 			tapBanner(b) {
 				openLink(this, b.link_type, b.link_value)

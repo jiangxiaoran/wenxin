@@ -89,7 +89,7 @@
 </template>
 
 <script>
-	import { hxGet, openLink } from '@/common/hometown.js'
+	import { hxGet, openLink, sharePath, openGoods } from '@/common/hometown.js'
 
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
@@ -114,7 +114,7 @@
 			this.load().finally(() => uni.stopPullDownRefresh())
 		},
 		onShareAppMessage() {
-			return { title: (this.d ? this.d.region.name : '') + '本村产业', path: '/pages/hometown/industry?region_id=' + this.regionId }
+			return { title: (this.d ? this.d.region.name : '') + '本村产业', path: sharePath('/pages/hometown/industry?region_id=' + this.regionId) }
 		},
 		methods: {
 			load() {
@@ -133,7 +133,7 @@
 				openLink(this, type, value)
 			},
 			goProduct(id) {
-				uni.navigateTo({ url: '/pages/goods/detail?product_id=' + id })
+				openGoods(id, 'BULK', this.regionId)
 			},
 			inquire(id) {
 				uni.navigateTo({ url: '/pages/hometown/invest-form?type=BULK_PURCHASE&ref_id=' + id + '&region_id=' + this.regionId })

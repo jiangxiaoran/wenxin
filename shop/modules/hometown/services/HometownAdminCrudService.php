@@ -198,6 +198,10 @@ class HometownAdminCrudService
     public static function listRows($entity, $adminId, $params, $page, $rows)
     {
         $def = HometownAdminSchema::get($entity);
+        if (!empty($def['before_list']))
+        {
+            call_user_func($def['before_list']);
+        }
         $t = HometownDb::ident($def['table']);
         $where = array('1=1');
         if (self::hasSoftDelete($def))
@@ -395,6 +399,10 @@ class HometownAdminCrudService
         if ($entity === 'civil_goods')
         {
             $list = HometownCivilGoodsService::enrich($list);
+        }
+        if ($entity === 'order_source')
+        {
+            $list = HometownOrderSourceService::enrich($list);
         }
         if ($entity === 'decor_package')
         {

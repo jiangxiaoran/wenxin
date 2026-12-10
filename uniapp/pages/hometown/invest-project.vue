@@ -55,7 +55,7 @@
 </template>
 
 <script>
-	import { hxGet, toast } from '@/common/hometown.js'
+	import { hxGet, toast, sharePath } from '@/common/hometown.js'
 
 	/** 招商项目 / 土地 / 厂房详情 */
 	export default {
@@ -67,7 +67,7 @@
 			this.load()
 		},
 		onShareAppMessage() {
-			return { title: this.p ? this.p.title : '招商项目', path: '/pages/hometown/invest-project?id=' + this.id }
+			return { title: this.p ? this.p.title : '招商项目', path: sharePath('/pages/hometown/invest-project?id=' + this.id) }
 		},
 		methods: {
 			load() {

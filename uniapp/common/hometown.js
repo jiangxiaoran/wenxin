@@ -97,7 +97,7 @@ export function openLink(vm, type, value, needLogin) {
 			break
 		case 'MALL':
 			if (/^\d+$/.test(value)) {
-				openPage('/pages/goods/detail?product_id=' + value)
+				openGoods(value, 'GOODS', 0)
 			} else {
 				openPage(value.indexOf('/pages') === 0 ? value : '/pages' + value)
 			}
@@ -269,4 +269,43 @@ export function hxSubscribe(scenes) {
 	// #ifndef MP-WEIXIN
 	return Promise.resolve(0)
 	// #endif
+}
+
+// ---------------- 订单来源归因 / 分享（设计 §9.4） ----------------
+const SHARE_KEY = 'hx_share_uid'
+const SHARE_TTL = 7 * 86400 * 1000
+
+function myUid() {
+	const u = uni.getStorageSync('userInfo')
+	return u && u.user_id ? parseInt(u.user_id) || 0 : 0
+}
+
+/** 分享路径带上分享人（已登录时）；用于各页 onShareAppMessage */
+export function sharePath(path) {
+	const uid = myUid()
+	if (!uid || !path) return path
+	return path + (path.indexOf('?') > -1 ? '&' : '?') + 'share_uid=' + uid
+}
+
+/** 页面打开时调用：记下分享人；未登录的新用户按商城分销规则登记邀请人（注册时绑定上下级） */
+export function captureShare(options) {
+	const sid = parseInt((options && options.share_uid) || 0) || 0
+	if (!sid || sid === myUid()) return
+	uni.setStorageSync(SHARE_KEY, { uid: sid, t: Date.now() })
+	if (!myUid() && !uni.getStorageSync('invite')) {
+		uni.setStorageSync('invite', String(sid))
+	}
+}
+
+function currentShareUid() {
+	const s = uni.getStorageSync(SHARE_KEY)
+	return s && s.uid && Date.now() - s.t < SHARE_TTL ? s.uid : 0
+}
+
+/** 从家乡进入商品详情：记浏览意向（未登录不记），然后打开详情。entry：GOODS 好物直达 / BULK 大宗产品 / SEARCH 家乡搜索 */
+export function openGoods(productId, entry, regionId) {
+	if (myUid()) {
+		hxPost('Goods&met=track', { product_id: productId, entry: entry || 'GOODS', region_id: regionId || 0, share_uid: currentShareUid() }).catch(() => {})
+	}
+	openPage('/pages/goods/detail?product_id=' + productId)
 }
