@@ -1,0 +1,287 @@
+<template>
+	<view class="hx-page">
+		<hx-nav :title="meta ? meta.title : '招商对接'" />
+		<view class="hx-body">
+			<view class="hx-state" v-if="error && !meta">
+				<text class="hx-state-text">{{ error }}</text>
+				<text class="hx-btn-line" @click="load">重新加载</text>
+			</view>
+
+			<block v-if="meta">
+				<view class="if-tip">{{ tip }}</view>
+
+				<view class="hx-card if-project" v-if="meta.project">
+					<text class="if-p-label">对接项目</text>
+					<text class="if-p-title">{{ meta.project.title }}</text>
+				</view>
+
+				<view class="hx-card">
+					<view class="if-row">
+						<text class="if-label">公司名称<text class="if-req" v-if="type !== 'PROJECT_MSG'">*</text></text>
+						<input class="if-input" v-model="f.company" maxlength="100" :placeholder="type === 'PROJECT_MSG' ? '个人可不填' : '公司或机构全称'" />
+					</view>
+					<view class="if-row">
+						<text class="if-label">联系人<text class="if-req">*</text></text>
+						<input class="if-input" v-model="f.contact_name" maxlength="30" placeholder="您的称呼" />
+					</view>
+					<view class="if-row">
+						<text class="if-label">手机号<text class="if-req">*</text></text>
+						<input class="if-input" v-model="f.mobile" type="number" maxlength="11" placeholder="招商人员会通过此号码联系您" />
+					</view>
+
+					<block v-if="type === 'VISIT'">
+						<view class="if-row">
+							<text class="if-label">意向产业</text>
+							<picker class="if-input if-pick" :range="industryRange" @change="pickIndustry">
+								<text :class="{ ph: !f.industry }">{{ f.industry || '请选择' }}</text>
+							</picker>
+						</view>
+						<view class="if-row">
+							<text class="if-label">考察日期<text class="if-req">*</text></text>
+							<picker class="if-input if-pick" mode="date" :start="today" @change="pickDate">
+								<text :class="{ ph: !f.visit_date }">{{ f.visit_date || '请选择' }}</text>
+							</picker>
+						</view>
+						<view class="if-row">
+							<text class="if-label">考察人数<text class="if-req">*</text></text>
+							<input class="if-input" v-model="f.people" type="number" maxlength="3" placeholder="人数" />
+						</view>
+					</block>
+
+					<block v-if="type === 'INTENT'">
+						<view class="if-row">
+							<text class="if-label">投资额</text>
+							<picker class="if-input if-pick" :range="meta.invest_ranges" @change="pickRange">
+								<text :class="{ ph: !f.invest_range }">{{ f.invest_range || '请选择区间' }}</text>
+							</picker>
+						</view>
+						<view class="if-row">
+							<text class="if-label">意向产业</text>
+							<picker class="if-input if-pick" :range="industryRange" @change="pickIndustry">
+								<text :class="{ ph: !f.industry }">{{ f.industry || '请选择' }}</text>
+							</picker>
+						</view>
+						<view class="if-row">
+							<text class="if-label">用地需求</text>
+							<input class="if-input" v-model="f.land_need" maxlength="50" placeholder="如 工业用地 30 亩" />
+						</view>
+						<view class="if-row" v-if="meta.regions.length">
+							<text class="if-label">意向镇村</text>
+							<picker class="if-input if-pick" :range="regionNames" @change="pickRegion">
+								<text>{{ regionNames[regionIdx] }}</text>
+							</picker>
+						</view>
+					</block>
+
+					<view class="if-row col">
+						<text class="if-label">{{ type === 'PROJECT_MSG' ? '留言内容' : '补充说明' }}<text class="if-req" v-if="type === 'PROJECT_MSG'">*</text></text>
+						<textarea class="if-textarea" v-model="f.remark" maxlength="500" :placeholder="type === 'PROJECT_MSG' ? '想了解的情况、合作方式等' : '选填'" />
+					</view>
+				</view>
+
+				<view class="if-submit" :class="{ off: submitting }" @click="submit">{{ submitting ? '提交中…' : '提交' }}</view>
+				<view class="if-privacy">您填写的信息仅用于招商对接，不会公开。</view>
+			</block>
+		</view>
+	</view>
+</template>
+
+<script>
+	import { hxGet, hxPost, needLogin, toast } from '@/common/hometown.js'
+
+	const TIPS = {
+		VISIT: '留下考察时间和人数，招商人员会联系您确认行程。',
+		INTENT: '说说您的投资方向和用地需求，我们帮您匹配合适的项目和载体。',
+		PROJECT_MSG: '留言会直接送到项目所在地的招商人员。'
+	}
+
+	/** 招商表单：预约考察 / 对接意向 / 项目留言对接（提交后进后台线索池） */
+	export default {
+		data() {
+			return {
+				type: 'INTENT', regionId: 0, refId: 0, meta: null, error: '', submitting: false, regionIdx: 0,
+				f: { company: '', contact_name: '', mobile: '', industry: '', visit_date: '', people: '', invest_range: '', land_need: '', remark: '' }
+			}
+		},
+		computed: {
+			tip() {
+				return TIPS[this.type] || ''
+			},
+			today() {
+				const d = new Date()
+				const p = n => (n < 10 ? '0' : '') + n
+				return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
+			},
+			industryRange() {
+				return this.meta ? this.meta.industries.concat(['其他']) : []
+			},
+			regionNames() {
+				return this.meta ? this.meta.regions.map(r => r.name) : []
+			}
+		},
+		onLoad(e) {
+			this.type = (e && e.type) || 'INTENT'
+			this.regionId = parseInt((e && e.region_id) || 0) || 0
+			this.refId = parseInt((e && e.ref_id) || 0) || 0
+			if (needLogin(this)) this.load()
+		},
+		methods: {
+			load() {
+				this.error = ''
+				return hxGet('Invest&met=form', { type: this.type, region_id: this.regionId, ref_id: this.refId }).then(d => {
+					this.meta = d
+					if (!this.f.mobile && d.mobile) this.f.mobile = d.mobile
+					const i = d.regions.findIndex(r => r.id === this.regionId)
+					this.regionIdx = i > -1 ? i : 0
+				}).catch(err => {
+					this.error = (err && err.msg) || '加载失败'
+				})
+			},
+			pickIndustry(e) {
+				this.f.industry = this.industryRange[e.detail.value]
+			},
+			pickDate(e) {
+				this.f.visit_date = e.detail.value
+			},
+			pickRange(e) {
+				this.f.invest_range = this.meta.invest_ranges[e.detail.value]
+			},
+			pickRegion(e) {
+				this.regionIdx = parseInt(e.detail.value)
+			},
+			submit() {
+				if (this.submitting) return
+				const f = this.f
+				if (this.type !== 'PROJECT_MSG' && !f.company.trim()) return toast('请填写公司名称')
+				if (!f.contact_name.trim()) return toast('请填写联系人')
+				if (!/^1[3-9]\d{9}$/.test(f.mobile)) return toast('请填写正确的手机号')
+				if (this.type === 'VISIT') {
+					if (!f.visit_date) return toast('请选择考察日期')
+					if (!(parseInt(f.people) > 0)) return toast('请填写考察人数')
+				}
+				if (this.type === 'PROJECT_MSG' && !f.remark.trim()) return toast('请填写留言内容')
+				const region = this.meta.regions[this.regionIdx]
+				this.submitting = true
+				hxPost('Invest&met=submit', Object.assign({}, f, {
+					type: this.type, ref_id: this.refId,
+					region_id: this.type === 'INTENT' && region ? region.id : this.regionId
+				})).then(r => {
+					uni.showModal({
+						title: '已提交', content: (r && r.msg) || '招商人员会尽快与您联系', showCancel: false, confirmColor: '#2F7436',
+						success: () => uni.navigateBack()
+					})
+				}).catch(err => toast((err && err.msg) || '提交失败')).finally(() => {
+					this.submitting = false
+				})
+			}
+		}
+	}
+</script>
+
+<style lang="scss">
+	@import './hometown.scss';
+
+	.if-tip {
+		padding-top: 8rpx;
+		margin-bottom: 20rpx;
+		font-size: $hx-fs-caption;
+		color: $hx-text-2;
+	}
+
+	.if-p-label {
+		display: block;
+		font-size: $hx-fs-caption;
+		color: $hx-text-3;
+	}
+
+	.if-p-title {
+		display: block;
+		margin-top: 6rpx;
+		font-size: $hx-fs-body;
+		font-weight: bold;
+		color: $hx-text-1;
+	}
+
+	.if-row {
+		display: flex;
+		align-items: center;
+		padding: 18rpx 0;
+		border-bottom: 1rpx solid #ECEDEA;
+
+		&:last-child {
+			border-bottom: 0;
+		}
+
+		&.col {
+			flex-direction: column;
+			align-items: stretch;
+		}
+	}
+
+	.if-label {
+		width: 160rpx;
+		flex-shrink: 0;
+		font-size: $hx-fs-body;
+		font-weight: bold;
+	}
+
+	.col .if-label {
+		margin-bottom: 14rpx;
+	}
+
+	.if-req {
+		margin-left: 4rpx;
+		color: $hx-orange;
+	}
+
+	.if-input {
+		flex: 1;
+		min-width: 0;
+		height: 72rpx;
+		padding: 0 20rpx;
+		border-radius: 12rpx;
+		background: #F6F7F4;
+		font-size: $hx-fs-body;
+	}
+
+	.if-pick {
+		display: flex;
+		align-items: center;
+		line-height: 72rpx;
+
+		.ph {
+			color: #A0A4A0;
+		}
+	}
+
+	.if-textarea {
+		width: 100%;
+		height: 200rpx;
+		padding: 20rpx;
+		border-radius: 12rpx;
+		background: #F6F7F4;
+		font-size: $hx-fs-body;
+		box-sizing: border-box;
+	}
+
+	.if-submit {
+		height: 88rpx;
+		line-height: 88rpx;
+		border-radius: 44rpx;
+		text-align: center;
+		font-size: $hx-fs-h3;
+		color: #fff;
+		background: linear-gradient(90deg, $hx-nav-start, $hx-nav-end);
+
+		&.off {
+			opacity: .6;
+		}
+	}
+
+	.if-privacy {
+		margin-top: 16rpx;
+		text-align: center;
+		font-size: $hx-fs-caption;
+		color: $hx-text-3;
+	}
+</style>

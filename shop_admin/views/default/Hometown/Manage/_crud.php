@@ -98,7 +98,7 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z_]/', '', $HX_ENTITY) : 're
     var openEdit = function (row) {
         var id = row && row.id ? row.id : 0;
         $.dialog({
-            title: id ? '编辑' + META.title : (META.add_label && META.add_label !== '新增' ? META.add_label : '新增' + META.title),
+            title: id ? (META.edit_label || '编辑') + META.title : (META.add_label && META.add_label !== '新增' ? META.add_label : '新增' + META.title),
             content: 'url:' + api('edit', 'e') + (id ? '&id=' + id : ''),
             data: {meta: META, id: id, callback: function () { $grid.bootstrapTable('refresh'); }},
             width: META.dialog[0], height: META.dialog[1],
@@ -128,7 +128,7 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z_]/', '', $HX_ENTITY) : 're
         if (!META.is_platform) tips += '<li>你当前只能管理已授权区域的数据。</li>';
         if (tips) $('#hx-tips').html(tips); else $('#explanation').hide();
         buildFilters();
-        if (!META.readonly) $('#btn-add').show().html('<i class="fa fa-plus-circle"></i> ' + esc(META.add_label || '新增'));
+        if (!META.readonly && !META.no_add) $('#btn-add').show().html('<i class="fa fa-plus-circle"></i> ' + esc(META.add_label || '新增'));
 
         var cols = [];
         $.each(META.columns, function (_, c) {
@@ -143,7 +143,7 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z_]/', '', $HX_ENTITY) : 're
         if ((!META.readonly && !META.no_edit) || ENTITY === 'content' || ACTIONS.length) {
             cols.push({field: 'operate', title: '操作', align: 'center', width: ACTIONS.length ? 230 : 170, formatter: function (v, row) {
                 var h = '<div class="operating" data-id="' + row.id + '">';
-                if (!META.readonly && !META.no_edit) h += '<a href="javascript:;" class="btn-edit">编辑</a>';
+                if (!META.readonly && !META.no_edit) h += '<a href="javascript:;" class="btn-edit">' + esc(META.edit_label || '编辑') + '</a>';
                 $.each(ACTIONS, function (_, a) {
                     if (actionOn(a, row)) h += '<a href="javascript:;" class="btn-act" data-key="' + esc(a.key) + '">' + esc(a.label) + '</a>';
                 });

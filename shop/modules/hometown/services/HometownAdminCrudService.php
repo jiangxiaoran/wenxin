@@ -47,6 +47,11 @@ class HometownAdminCrudService
                 $f['type'] = 'select';
                 $f['options'] = self::boardOptions($adminId);
             }
+            if (!empty($f['options_handler']))
+            {
+                $f['options'] = call_user_func($f['options_handler'], $adminId);
+                unset($f['options_handler']);
+            }
             $fields[] = $f;
         }
         $filters = isset($def['filters']) ? $def['filters'] : array();
@@ -80,6 +85,8 @@ class HometownAdminCrudService
             'is_platform'   => $platform,
             'readonly'      => !empty($def['readonly']) || ($def['scope'] === 'platform' && !$platform),
             'no_edit'       => !empty($def['no_edit']),
+            'no_add'        => !empty($def['no_add']),
+            'edit_label'    => isset($def['edit_label']) ? $def['edit_label'] : '编辑',
             'add_label'     => isset($def['add_label']) ? $def['add_label'] : '新增',
         );
     }
@@ -368,6 +375,10 @@ class HometownAdminCrudService
         if ($entity === 'civil_log' || $entity === 'civil_account')
         {
             $list = self::civilEnrich($entity, $list);
+        }
+        if ($entity === 'invest_project' || $entity === 'lead' || $entity === 'lead_follow')
+        {
+            $list = self::investEnrich($entity, $list);
         }
         if ($entity === 'goods_channel' || $entity === 'product_region')
         {
@@ -688,7 +699,8 @@ class HometownAdminCrudService
 
                 case 'select':
                     $val = ($raw === null) ? '' : strval($raw);
-                    if ($val !== '' && !array_key_exists($val, $f['options']))
+                    // options_handler 的选项与当前管理员有关，由业务钩子校验
+                    if ($val !== '' && isset($f['options']) && !array_key_exists($val, $f['options']))
                     {
                         throw new HometownException($label . '取值无效', 'INVALID_FIELD');
                     }
@@ -1436,6 +1448,84 @@ class HometownAdminCrudService
         }
         unset($r);
         return $list;
+    }
+
+    private static function investEnrich($entity, $list)
+    {
+        if ($entity === 'lead')
+        {
+            return HometownInvestService::enrichLeads($list);
+        }
+        if ($entity === 'invest_project')
+        {
+            $tags = HometownRegionService::tagMap('INDUSTRY');
+            $ids = array();
+            foreach ($list as $r)
+            {
+                $ids[] = intval($r['id']);
+            }
+            $cnt = array();
+            foreach (HometownDb::fetchAll("SELECT `ref_id`, COUNT(*) AS n FROM `hx_lead` WHERE `lead_type`='PROJECT_MSG' AND `ref_id` IN (" . HometownDb::ids($ids) . ') GROUP BY `ref_id`') as $x)
+            {
+                $cnt[intval($x['ref_id'])] = intval($x['n']);
+            }
+            foreach ($list as &$r)
+            {
+                $tid = intval($r['industry_tag_id']);
+                $r['industry_text'] = isset($tags[$tid]) ? $tags[$tid]['name'] : '';
+                $r['lead_count'] = isset($cnt[intval($r['id'])]) ? $cnt[intval($r['id'])] : 0;
+                foreach (array('area_mu', 'building_sqm', 'invest_amount_wan') as $k)
+                {
+                    $r[$k] = floatval($r[$k]) > 0 ? rtrim(rtrim(strval($r[$k]), '0'), '.') : '';
+                }
+            }
+            unset($r);
+            return $list;
+        }
+        // lead_follow
+        $leadIds = array();
+        $adminIds = array();
+        foreach ($list as $r)
+        {
+            $leadIds[] = intval($r['lead_id']);
+            $adminIds[] = intval($r['admin_id']);
+        }
+        $leads = array();
+        foreach (HometownDb::fetchAll('SELECT `id`,`company`,`contact_name` FROM `hx_lead` WHERE `id` IN (' . HometownDb::ids($leadIds) . ')') as $l)
+        {
+            $leads[intval($l['id'])] = $l['company'] !== '' ? $l['company'] . ' ' . $l['contact_name'] : $l['contact_name'];
+        }
+        $names = array();
+        foreach (HometownDb::fetchAll('SELECT `user_id`,`user_account` FROM `account_user_base` WHERE `user_id` IN (' . HometownDb::ids($adminIds) . ')') as $a)
+        {
+            $names[intval($a['user_id'])] = $a['user_account'];
+        }
+        $st = HometownInvestService::leadStatuses();
+        foreach ($list as &$r)
+        {
+            $r['lead_text'] = isset($leads[intval($r['lead_id'])]) ? $leads[intval($r['lead_id'])] : '';
+            $r['admin_text'] = isset($names[intval($r['admin_id'])]) ? $names[intval($r['admin_id'])] : ('#' . intval($r['admin_id']));
+            $from = isset($st[$r['from_status']]) ? $st[$r['from_status']] : $r['from_status'];
+            $to = isset($st[$r['to_status']]) ? $st[$r['to_status']] : $r['to_status'];
+            $r['status_text'] = $from === $to ? $to : ($from . ' → ' . $to);
+        }
+        unset($r);
+        return $list;
+    }
+
+    private static function beforeInvest_project($adminId, $data, $old, $virtual)
+    {
+        return HometownInvestService::beforeSaveProject($adminId, $data, $old, $virtual);
+    }
+
+    private static function beforeLead($adminId, $data, $old, $virtual)
+    {
+        return HometownInvestService::beforeSaveLead($adminId, $data, $old, $virtual);
+    }
+
+    private static function afterLead($adminId, $id, $data, $old, $virtual)
+    {
+        HometownInvestService::afterSaveLead($adminId, $id, $data, $old, $virtual);
     }
 
     private static function goodsEnrich($entity, $list)

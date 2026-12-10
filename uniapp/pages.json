@@ -921,6 +921,36 @@
 					}
 				},
 				{
+					"path": "invest",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "产业招商",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "invest-project",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "项目详情",
+						"enablePullDownRefresh": false,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "invest-form",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "招商对接",
+						"enablePullDownRefresh": false,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "map",
 					"style": {
 						"navigationStyle": "custom",

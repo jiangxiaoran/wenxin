@@ -145,7 +145,7 @@ export function openCrumb(item) {
 
 /** 频道（P0 只开放「我的家乡」） */
 /** 已开放的频道页（其余提示即将开放） */
-const CHANNEL_PAGES = { GOODS: '/pages/hometown/goods' }
+const CHANNEL_PAGES = { GOODS: '/pages/hometown/goods', INVEST: '/pages/hometown/invest' }
 
 export function openChannel(ch) {
 	if (!ch || ch.code === 'HOME') return
