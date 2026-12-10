@@ -10,14 +10,14 @@ if (!defined('ROOT_PATH'))
  */
 class HometownPageService
 {
-    /** 顶部 5 个频道 Tab（P0 只开放「我的家乡」，其余显示即将开放） */
+    /** 顶部 5 个频道 Tab（已开放：我的家乡、好物直达；其余显示即将开放） */
     public static function channels()
     {
         return array(
             array('code' => 'HOME',        'name' => '我的家乡', 'open' => true),
             array('code' => 'INVEST',      'name' => '产业招商', 'open' => false),
             array('code' => 'CONVENIENCE', 'name' => '便民服务', 'open' => false),
-            array('code' => 'GOODS',       'name' => '好物直达', 'open' => false),
+            array('code' => 'GOODS',       'name' => '好物直达', 'open' => true),
             array('code' => 'AGRI',        'name' => '农技在线', 'open' => false),
         );
     }

@@ -911,6 +911,16 @@
 					}
 				},
 				{
+					"path": "goods",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "好物直达",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "map",
 					"style": {
 						"navigationStyle": "custom",

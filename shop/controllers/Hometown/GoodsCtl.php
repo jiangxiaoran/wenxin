@@ -1,0 +1,47 @@
+<?php
+if (!defined('ROOT_PATH'))
+{
+    exit('No Permission');
+}
+require_once ROOT_PATH . '/shop/modules/hometown/lib/HometownCtlTrait.php';
+
+/**
+ * 家乡-好物直达（商城商品频道视图，点「直达」跳商城商品详情下单）
+ * index.php?ctl=Hometown_Goods&met=page&region_id=&typ=json                          分类 Tab + 头图
+ * index.php?ctl=Hometown_Goods&met=lists&channel_id=&region_id=&keyword=&page=&typ=json  商品列表（本镇村商品优先）
+ */
+class Hometown_GoodsCtl extends PlatformController
+{
+    use HometownCtlTrait;
+
+    public function __construct(&$ctl, $met, $typ)
+    {
+        parent::__construct($ctl, $met, $typ);
+        $this->hxBoot();
+    }
+
+    public function page()
+    {
+        try
+        {
+            return $this->hxOk(HometownGoodsService::page(i('region_id', 0)));
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    public function lists()
+    {
+        try
+        {
+            $this->hxRateLimit('goods', 120);
+            return $this->hxOk(HometownGoodsService::lists(i('channel_id', 0), i('region_id', 0), s('keyword', ''), i('page', 1), $this->hxUid()));
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+}

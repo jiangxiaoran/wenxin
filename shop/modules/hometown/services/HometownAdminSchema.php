@@ -824,6 +824,74 @@ class HometownAdminSchema
                 ),
             ),
 
+            'goods_channel' => array(
+                'title'   => '好物直达分类',
+                'table'   => 'hx_goods_channel',
+                'module'  => 'GOODS',
+                'scope'   => 'platform',
+                'delete'  => 'hard',
+                'order'   => '`sort_order` ASC, `id` ASC',
+                'search'  => array('name'),
+                'tips'    => array(
+                    '好物直达页顶部的分类 Tab，最多显示 12 个。商品全部来自商城（在售且审核通过），点「直达」进入商城商品详情下单。',
+                    '绑定方式：全部商品；商城分类（填分类ID，含下级分类）；商品标签（填商城商品标签里的词，如 地标特产）；店铺（填店铺ID）；手选商品（填商品ID，按填写顺序显示）。',
+                    '「优先本镇本村」开启时，在「商品产地关联」里关联到当前镇村的商品排在最前，其次是同县其它镇村的商品。',
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'name', 'title' => '分类名', 'width' => 100),
+                    array('field' => 'bind_type', 'title' => '绑定方式', 'width' => 90, 'map' => HometownGoodsService::bindTypes()),
+                    array('field' => 'bind_text', 'title' => '绑定内容', 'align' => 'left'),
+                    array('field' => 'goods_count', 'title' => '在售商品数', 'width' => 90),
+                    array('field' => 'region_first', 'title' => '优先本镇本村', 'width' => 100, 'map' => array(1 => '是', 0 => '否')),
+                    array('field' => 'sort_order', 'title' => '排序', 'width' => 60),
+                    array('field' => 'status', 'title' => '状态', 'width' => 70, 'fmt' => 'status', 'map' => array('ENABLED' => '启用', 'DISABLED' => '停用')),
+                ),
+                'fields'  => array(
+                    array('name' => 'name', 'label' => '分类名', 'type' => 'text', 'required' => 1, 'max' => 10, 'help' => '如 特色农货、日用好物'),
+                    array('name' => 'bind_type', 'label' => '绑定方式', 'type' => 'select', 'required' => 1, 'options' => HometownGoodsService::bindTypes(), 'default' => 'CATEGORY'),
+                    array('name' => 'bind_ids', 'label' => '绑定内容', 'type' => 'textarea', 'max' => 1000, 'help' => '分类ID / 标签词 / 店铺ID / 商品ID，多个用逗号分隔；「全部商品」不用填'),
+                    array('name' => 'region_first', 'label' => '优先本镇本村', 'type' => 'select', 'options' => array(1 => '是', 0 => '否'), 'default' => 1),
+                    array('name' => 'sort_order', 'label' => '排序', 'type' => 'number', 'default' => 0, 'help' => '小的在前'),
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => array('ENABLED' => '启用', 'DISABLED' => '停用'), 'default' => 'ENABLED'),
+                ),
+                'dialog'  => array(560, 480),
+            ),
+
+            'product_region' => array(
+                'title'   => '商品产地关联',
+                'table'   => 'hx_product_region',
+                'module'  => 'GOODS',
+                'scope'   => 'region',
+                'delete'  => 'hard',
+                'order'   => '`region_id` ASC, `sort_order` ASC, `id` DESC',
+                'search'  => array('origin_text'),
+                'tips'    => array(
+                    '把商城商品关联到产地镇/村：好物直达里本镇本村的商品排在最前，卡片显示这里填的产地文字。',
+                    '只关联不改商品：价格、库存、上下架仍在商城后台管理。商品下架后在好物直达里自动不显示。',
+                ),
+                'filters' => array(
+                    array('name' => 'is_bulk', 'label' => '大宗产品', 'type' => 'select', 'options' => array(0 => '否', 1 => '是')),
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '产地镇村', 'width' => 110),
+                    array('field' => 'product_id', 'title' => '商品ID', 'width' => 80),
+                    array('field' => 'product_text', 'title' => '商品', 'align' => 'left'),
+                    array('field' => 'price_text', 'title' => '价格', 'width' => 80),
+                    array('field' => 'sale_text', 'title' => '商城状态', 'width' => 80),
+                    array('field' => 'origin_text', 'title' => '产地文字', 'width' => 120),
+                    array('field' => 'sort_order', 'title' => '排序', 'width' => 60),
+                ),
+                'fields'  => array(
+                    array('name' => 'region_id', 'label' => '产地镇村', 'type' => 'region', 'required' => 1),
+                    array('name' => 'product_id', 'label' => '商城商品ID', 'type' => 'number', 'required' => 1, 'help' => '商城后台商品列表里的商品ID'),
+                    array('name' => 'origin_text', 'label' => '产地文字', 'type' => 'text', 'max' => 30, 'help' => '卡片上显示，如 寿光·三元朱村；不填显示镇村名'),
+                    array('name' => 'sort_order', 'label' => '排序', 'type' => 'number', 'default' => 0, 'help' => '小的在前'),
+                ),
+                'dialog'  => array(520, 400),
+            ),
+
             'region_store' => array(
                 'title'   => '村级店铺与兑换设置',
                 'table'   => 'hx_region_store',
@@ -997,7 +1065,7 @@ class HometownAdminSchema
                 'order'    => '`id` DESC',
                 'search'   => array('module', 'action'),
                 'filters'  => array(
-                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅', 'TOPIC' => '议事协商', 'RESIDENT' => '村民认证', 'CIVIL' => '文明积分')),
+                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅', 'TOPIC' => '议事协商', 'RESIDENT' => '村民认证', 'CIVIL' => '文明积分', 'GOODS' => '好物直达')),
                     array('name' => 'action', 'label' => '动作', 'type' => 'select', 'options' => array('CREATE' => '新增', 'UPDATE' => '修改', 'DELETE' => '删除', 'AUDIT' => '审核')),
                 ),
                 'columns'  => array(

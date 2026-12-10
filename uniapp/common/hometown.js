@@ -144,11 +144,24 @@ export function openCrumb(item) {
 }
 
 /** 频道（P0 只开放「我的家乡」） */
+/** 已开放的频道页（其余提示即将开放） */
+const CHANNEL_PAGES = { GOODS: '/pages/hometown/goods' }
+
 export function openChannel(ch) {
 	if (!ch || ch.code === 'HOME') return
-	if (!ch.open) {
+	const path = CHANNEL_PAGES[ch.code]
+	if (!ch.open || !path) {
 		uni.showToast({ title: ch.name + '即将开放', icon: 'none' })
+		return
 	}
+	// 频道跟着当前浏览的镇村走；取不到时用「我的家乡」
+	const pages = getCurrentPages()
+	const cur = pages[pages.length - 1]
+	const opt = (cur && (cur.options || (cur.$page && cur.$page.options))) || {}
+	// 镇村首页用 id，其余页面用 region_id
+	const route = (cur && cur.route) || ''
+	const rid = parseInt(opt.region_id || (/hometown\/region|index\/hometown/.test(route) ? opt.id : 0) || 0) || localHome()
+	openPage(path + '?region_id=' + rid)
 }
 
 /** 上传图片（商城 Media 接口），resolve 图片地址 */

@@ -369,6 +369,10 @@ class HometownAdminCrudService
         {
             $list = self::civilEnrich($entity, $list);
         }
+        if ($entity === 'goods_channel' || $entity === 'product_region')
+        {
+            $list = self::goodsEnrich($entity, $list);
+        }
         if ($entity === 'region_store' || $entity === 'civil_exchange')
         {
             $list = self::exchangeEnrich($entity, $list);
@@ -1432,6 +1436,68 @@ class HometownAdminCrudService
         }
         unset($r);
         return $list;
+    }
+
+    private static function goodsEnrich($entity, $list)
+    {
+        if ($entity === 'goods_channel')
+        {
+            foreach ($list as &$r)
+            {
+                $r['bind_text'] = HometownGoodsService::bindText($r['bind_type'], $r['bind_ids']);
+                try
+                {
+                    $res = HometownGoodsService::lists($r['status'] === 'ENABLED' ? $r['id'] : 0, 0, '', 1);
+                    $r['goods_count'] = $r['status'] === 'ENABLED' ? intval($res['records']) : '-';
+                }
+                catch (Exception $e)
+                {
+                    $r['goods_count'] = 0;
+                }
+            }
+            unset($r);
+            return $list;
+        }
+        $ids = array();
+        foreach ($list as $r)
+        {
+            $ids[] = intval($r['product_id']);
+        }
+        $brief = HometownGoodsService::productBrief($ids);
+        foreach ($list as &$r)
+        {
+            $p = isset($brief[intval($r['product_id'])]) ? $brief[intval($r['product_id'])] : null;
+            $r['product_text'] = $p ? ($p['product_name'] . '（' . $p['store_name'] . '）') : '商品不存在';
+            $r['price_text'] = $p ? ('¥' . number_format(floatval($p['product_unit_price']), 2)) : '-';
+            $r['sale_text'] = $p ? ($p['on_sale'] ? '在售' : '未上架') : '-';
+        }
+        unset($r);
+        return $list;
+    }
+
+    private static function beforeGoods_channel($adminId, $data, $old, $virtual)
+    {
+        HometownAuth::assertPlatform($adminId);
+        $m = $old ? array_merge($old, $data) : $data;
+        $data['bind_type'] = $m['bind_type'];
+        $data['bind_ids'] = HometownGoodsService::normalizeBind($m['bind_type'], isset($m['bind_ids']) ? $m['bind_ids'] : '');
+        $data['region_first'] = intval($m['region_first']) ? 1 : 0;
+        return $data;
+    }
+
+    private static function beforeProduct_region($adminId, $data, $old, $virtual)
+    {
+        $m = $old ? array_merge($old, $data) : $data;
+        $brief = HometownGoodsService::productBrief(array($m['product_id']));
+        if (!isset($brief[intval($m['product_id'])]))
+        {
+            throw new HometownException('商城商品ID不存在', 'PRODUCT_NOT_FOUND');
+        }
+        if (!$old)
+        {
+            $data['uploaded_by'] = 0;
+        }
+        return $data;
     }
 
     private static function beforeRegion_store($adminId, $data, $old, $virtual)
