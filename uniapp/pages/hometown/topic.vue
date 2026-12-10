@@ -40,6 +40,7 @@
 						<view class="tp-bar-track"><view class="tp-bar-fill" :class="'c-' + v.code" :style="{ width: v.pct + '%' }" /></view>
 						<text class="tp-bar-num">{{ v.pct }}%<text class="tp-bar-cnt">（{{ v.count }}票）</text></text>
 					</view>
+					<text class="td-hint" v-if="t.resident_votes > 0">共 {{ t.votes.total }} 票，其中本村认证村民 {{ t.resident_votes }} 票</text>
 					<view class="td-opts" v-if="t.can_vote">
 						<view v-for="v in t.votes.items" :key="v.code" class="td-opt" :class="['o-' + v.code, { on: t.my_vote === v.code }]" @click="vote(v.code)">
 							<text>{{ v.name }}</text>
@@ -82,7 +83,7 @@
 					</view>
 					<view class="td-cmt" v-for="c in comments.items" :key="c.id">
 						<view class="td-cmt-head">
-							<text class="td-cmt-name">{{ c.name }}</text>
+							<text class="td-cmt-name">{{ c.name }}<text class="td-res" v-if="c.resident">本村村民</text></text>
 							<text class="td-cmt-time">{{ c.time }}</text>
 						</view>
 						<text class="td-text">{{ c.content }}</text>
@@ -454,6 +455,16 @@
 		font-size: $hx-fs-body;
 		font-weight: bold;
 		color: $hx-green-text;
+	}
+
+	.td-res {
+		margin-left: 10rpx;
+		padding: 2rpx 10rpx;
+		border-radius: 6rpx;
+		font-size: $hx-fs-small;
+		font-weight: normal;
+		color: $hx-green-dark;
+		background: $hx-green-tag-bg;
 	}
 
 	.td-cmt-time {

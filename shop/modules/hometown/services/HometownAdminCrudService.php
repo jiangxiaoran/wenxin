@@ -354,6 +354,10 @@ class HometownAdminCrudService
         {
             $list = self::topicEnrich($entity, $list);
         }
+        if ($entity === 'resident')
+        {
+            $list = self::residentEnrich($list);
+        }
         foreach ($list as &$r)
         {
             if ($boardInfo)
@@ -1310,6 +1314,32 @@ class HometownAdminCrudService
         return $out ? json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
     }
 
+    // ---------------------------------------------------------------- 村民认证（逻辑在 HometownResidentService）
+
+    private static function residentEnrich($list)
+    {
+        $uids = array();
+        foreach ($list as $r)
+        {
+            $uids[] = $r['user_id'];
+        }
+        $acc = array();
+        foreach (HometownDb::fetchAll('SELECT `user_id`,`user_account` FROM `account_user_base` WHERE `user_id` IN (' . HometownDb::ids($uids) . ')') as $x)
+        {
+            $acc[intval($x['user_id'])] = $x['user_account'];
+        }
+        foreach ($list as &$r)
+        {
+            unset($r['id_card_hmac']);
+            $r['id_card_text'] = strval($r['id_card_tail']) !== '' ? '****' . HometownResidentService::tail($r['id_card_tail']) : '';
+            $r['mobile_text'] = HometownMember::maskMobile($r['mobile']);
+            $r['head_text'] = intval($r['is_household_head']) === 1 ? '是' : '';
+            $r['user_text'] = isset($acc[intval($r['user_id'])]) ? $acc[intval($r['user_id'])] : ('#' . $r['user_id']);
+        }
+        unset($r);
+        return $list;
+    }
+
     // ---------------------------------------------------------------- 议事协商（逻辑在 HometownTopicService）
 
     private static function beforeTopic($adminId, $data, $old, $virtual)
@@ -1480,6 +1510,8 @@ class HometownAdminCrudService
                 return HometownTopicService::topicAction($adminId, $id, $key, $remark);
             case 'topic_comment':
                 return HometownTopicService::commentAction($adminId, $id, $key, $remark);
+            case 'resident':
+                return HometownResidentService::adminAction($adminId, $id, $key, $remark);
         }
         throw new HometownException('未知操作', 'BAD_ACTION');
     }

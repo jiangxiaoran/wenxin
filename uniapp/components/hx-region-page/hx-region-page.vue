@@ -323,6 +323,11 @@
 					</view>
 				</block>
 
+				<view class="hx-resident" v-if="isVillage" @click="goResident">
+					<image class="hx-resident-icon" src="/static/hometown/sec-person.png" mode="aspectFit" />
+					<text class="hx-resident-text">我是本村村民，申请认证</text>
+					<image class="hx-resident-arrow" src="/static/hometown/arrow.png" mode="aspectFit" />
+				</view>
 				<view class="hx-foot" v-if="page.blocks.length === 0">该区域内容正在建设中</view>
 				<view class="hx-foot" v-else>内容由{{ page.region.name }}提供 · 如有疏漏欢迎指正</view>
 			</view>
@@ -451,6 +456,10 @@
 			entryIcon(name) {
 				const hit = ENTRY_ICON.filter(r => r[0].test(name || ''))[0]
 				return '/static/hometown/' + (hit ? hit[1] : 'ent-doc') + '.png'
+			},
+			goResident() {
+				const r = this.page.region
+				openPage('/pages/hometown/resident?region_id=' + r.id + '&name=' + encodeURIComponent(r.name))
 			},
 			medalOf(level) {
 				return level === 'NATIONAL' ? 'medal-gold' : (level === 'PROVINCE' ? 'medal-silver' : 'medal-bronze')
@@ -1442,6 +1451,33 @@
 			letter-spacing: 2rpx;
 		}
 	
+		.hx-resident {
+			display: flex;
+			align-items: center;
+			margin-top: 8rpx;
+			padding: 24rpx 28rpx;
+			border-radius: 20rpx;
+			background: #fff;
+		}
+
+		.hx-resident-icon {
+			width: 40rpx;
+			height: 40rpx;
+			margin-right: 14rpx;
+		}
+
+		.hx-resident-text {
+			flex: 1;
+			font-size: $hx-fs-body;
+			color: $hx-green-text;
+		}
+
+		.hx-resident-arrow {
+			width: 28rpx;
+			height: 28rpx;
+			opacity: .6;
+		}
+
 		.hx-foot {
 			padding: 36rpx 0 12rpx;
 			text-align: center;

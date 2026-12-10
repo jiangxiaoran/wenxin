@@ -118,6 +118,8 @@ class HometownTopicService
             $p['progress'][] = array('text' => $g['text'], 'images' => $imgs, 'time' => substr($g['created_at'], 0, 10));
         }
         $p['is_mine'] = $mine;
+        $p['resident_votes'] = $p['show_votes'] && $p['votes']['total'] > 0 ? HometownResidentService::residentVotes($t['id'], $t['region_id']) : 0;
+        $p['is_resident'] = HometownResidentService::isResident($uid, $t['region_id']);
         return array(
             'topic'      => $p,
             'region'     => HometownRegionService::present($region),
@@ -134,17 +136,40 @@ class HometownTopicService
         $total = HometownDb::count('SELECT COUNT(*) FROM `hx_topic_comment` WHERE ' . $w);
         $list = HometownDb::fetchAll('SELECT `id`,`user_id`,`content`,`created_at` FROM `hx_topic_comment` WHERE ' . $w . ' ORDER BY `id` DESC LIMIT ' . (($page - 1) * $rows) . ',' . $rows);
         $names = self::nicknames($list);
+        $res = self::residentIds($topicId, $list);
         $items = array();
         foreach ($list as $c)
         {
             $items[] = array(
                 'id'      => intval($c['id']),
+                'resident' => isset($res[intval($c['user_id'])]),
                 'name'    => isset($names[intval($c['user_id'])]) ? $names[intval($c['user_id'])] : '村民',
                 'content' => $c['content'],
                 'time'    => substr($c['created_at'], 0, 16),
             );
         }
         return array('items' => $items, 'page' => $page, 'total' => $total ? intval(ceil($total / $rows)) : 0, 'records' => $total);
+    }
+
+    /** 评论人中哪些是本村认证村民 */
+    private static function residentIds($topicId, $list)
+    {
+        $uids = array();
+        foreach ($list as $c)
+        {
+            $uids[] = $c['user_id'];
+        }
+        if (!$uids)
+        {
+            return array();
+        }
+        $rid = intval(HometownDb::fetchValue('SELECT `region_id` FROM `hx_topic` WHERE `id`=' . intval($topicId), 0));
+        $out = array();
+        foreach (HometownDb::fetchAll("SELECT `user_id` FROM `hx_resident` WHERE `status`='APPROVED' AND `region_id`=" . $rid . ' AND `user_id` IN (' . HometownDb::ids($uids) . ')') as $x)
+        {
+            $out[intval($x['user_id'])] = 1;
+        }
+        return $out;
     }
 
     public static function comment($uid, $topicId, $text)

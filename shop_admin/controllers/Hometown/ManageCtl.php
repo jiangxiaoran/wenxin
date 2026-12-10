@@ -105,6 +105,7 @@ class Hometown_ManageCtl extends AdminController
     public function appointment() { $this->page('appointment'); }
     public function topic()   { $this->page('topic'); }
     public function topic_comment() { $this->page('topic_comment'); }
+    public function resident() { $this->page('resident'); }
 
     /** 新增/编辑弹窗 */
     public function edit()

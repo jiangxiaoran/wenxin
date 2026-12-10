@@ -45,3 +45,9 @@ SELECT 93062, 93060, 'pageTab', '协商意见', '协商意见', 20, 1, '', '', '
 -- 村首页宫格「议事协商」改为议事协商页（只改仍指向建设中的默认入口）
 UPDATE `hx_entry` SET `link_value`='/pages/hometown/topics?region_id={region_id}', `updated_at`=NOW()
 WHERE `region_id`=0 AND `name`='议事协商' AND `link_value` LIKE '/pages/hometown/soon%';
+
+-- 93070 村民认证
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93070, 93000, '', '村民认证', '村民认证', 70, 1, '', '', '', '', 'Hometown_Manage', 'resident', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93070);
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93071, 93070, 'pageTab', '认证审核', '认证审核', 10, 1, '', '', '', '', 'Hometown_Manage', 'resident', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93071);

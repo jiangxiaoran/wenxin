@@ -41,3 +41,6 @@ dist/
 
 # Office lock files
 ~$*
+
+# 家乡模块本机/生产私有配置（密钥），不入仓库
+shop/modules/hometown/config/hometown.local.json

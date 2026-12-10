@@ -744,6 +744,44 @@ class HometownAdminSchema
                 'fields'   => array(),
             ),
 
+            // ------------------------------------------------------------------ 村民认证（P1）
+            'resident' => array(
+                'title'    => '村民认证',
+                'table'    => 'hx_resident',
+                'module'   => 'RESIDENT',
+                'scope'    => 'region',
+                'readonly' => 1,
+                'delete'   => 'none',
+                'order'    => "FIELD(`status`,'PENDING','APPROVED','REJECTED','REVOKED'), `id` DESC",
+                'search'   => array('real_name', 'household_no'),
+                'tips'     => array(
+                    '村民在「我的家乡」里申请认证，填写姓名、身份证号、户号。请对照本村户籍或常住人口核对姓名和身份证后 4 位后再「通过」。',
+                    '系统不保存身份证号原文（只存无法还原的摘要和后 4 位）。驳回或撤销时会清除姓名、身份证摘要和户号，并站内信通知本人。',
+                ),
+                'filters'  => array(
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => HometownResidentService::statuses()),
+                ),
+                'columns'  => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '村', 'width' => 100),
+                    array('field' => 'real_name', 'title' => '姓名', 'width' => 80),
+                    array('field' => 'id_card_text', 'title' => '身份证后4位', 'width' => 100),
+                    array('field' => 'mobile_text', 'title' => '手机', 'width' => 110),
+                    array('field' => 'household_no', 'title' => '户号/门牌', 'width' => 110),
+                    array('field' => 'head_text', 'title' => '户主', 'width' => 50),
+                    array('field' => 'user_text', 'title' => '会员账号', 'width' => 120),
+                    array('field' => 'created_at', 'title' => '申请时间', 'width' => 140),
+                    array('field' => 'audit_remark', 'title' => '审核意见', 'align' => 'left'),
+                    array('field' => 'status', 'title' => '状态', 'width' => 70, 'fmt' => 'status', 'map' => HometownResidentService::statuses()),
+                ),
+                'actions'  => array(
+                    array('key' => 'approve', 'label' => '通过', 'when' => array('status' => array('PENDING')), 'confirm' => '已核对姓名和身份证后 4 位，确认通过认证？'),
+                    array('key' => 'reject', 'label' => '驳回', 'when' => array('status' => array('PENDING')), 'prompt' => '请填写驳回原因（会通知本人）'),
+                    array('key' => 'revoke', 'label' => '撤销', 'when' => array('status' => array('APPROVED')), 'prompt' => '请填写撤销原因（会通知本人）'),
+                ),
+                'fields'   => array(),
+            ),
+
             // ------------------------------------------------------------------ 字典（平台）
             'column' => array(
                 'title'   => '内容栏目',
@@ -819,7 +857,7 @@ class HometownAdminSchema
                 'order'    => '`id` DESC',
                 'search'   => array('module', 'action'),
                 'filters'  => array(
-                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅', 'TOPIC' => '议事协商')),
+                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅', 'TOPIC' => '议事协商', 'RESIDENT' => '村民认证')),
                     array('name' => 'action', 'label' => '动作', 'type' => 'select', 'options' => array('CREATE' => '新增', 'UPDATE' => '修改', 'DELETE' => '删除', 'AUDIT' => '审核')),
                 ),
                 'columns'  => array(
