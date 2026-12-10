@@ -112,6 +112,12 @@
 		line-height: 56rpx;
 	}
 
+	/* H5 的 text 默认 white-space: pre-line，会把长面包屑折成两行 */
+	.hx-crumb-item,
+	.hx-crumb-sep {
+		white-space: nowrap;
+	}
+
 	.hx-crumb-item.last {
 		color: $hx-text-1;
 	}

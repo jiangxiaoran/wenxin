@@ -663,6 +663,10 @@ class HometownAdminCrudService
                     $val = HometownHtml::sanitize($raw);
                     break;
 
+                case 'files':
+                    $val = self::cleanFiles($raw, $label);
+                    break;
+
                 case 'json':
                     $s = trim(strval($raw));
                     if ($s === '')
@@ -1228,6 +1232,57 @@ class HometownAdminCrudService
             $r['is_void'] = strval(intval($r['is_void']));
         }
         return $r;
+    }
+
+    /** 附件：[{name,url,size,ext}]，只允许文档和图片，最多 10 个 */
+    private static function cleanFiles($raw, $label)
+    {
+        $list = is_array($raw) ? $raw : json_decode(trim(strval($raw)), true);
+        if ($raw === null || trim(is_array($raw) ? 'x' : strval($raw)) === '' || $list === array())
+        {
+            return null;
+        }
+        if (!is_array($list))
+        {
+            throw new HometownException($label . '格式错误', 'INVALID_FIELD');
+        }
+        $allow = array('pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'jpg', 'jpeg', 'png', 'gif');
+        $out = array();
+        foreach ($list as $a)
+        {
+            $url = trim(strval(is_array($a) && isset($a['url']) ? $a['url'] : ''));
+            if ($url === '')
+            {
+                continue;
+            }
+            if (!preg_match('#^https?://[^\s"\'<>]+$#i', $url) || strlen($url) > 500)
+            {
+                throw new HometownException($label . '地址无效', 'INVALID_FIELD');
+            }
+            $path = parse_url($url, PHP_URL_PATH);
+            $ext = strtolower(pathinfo(strval($path), PATHINFO_EXTENSION));
+            if (!in_array($ext, $allow, true))
+            {
+                throw new HometownException($label . '只支持 PDF、Word、Excel、PPT 和图片', 'INVALID_FIELD');
+            }
+            if (!in_array($ext, array('jpg', 'jpeg', 'png', 'gif'), true))
+            {
+                // 商城上传返回的地址走 image.php（只处理图片，文档会返回空内容），文档改为直链
+                $url = str_replace('/image.php/', '/', $url);
+            }
+            $name = HometownHtml::plain(isset($a['name']) ? $a['name'] : '', 100);
+            $out[] = array(
+                'name' => $name !== '' ? $name : ('附件' . (count($out) + 1) . '.' . $ext),
+                'url'  => $url,
+                'size' => max(0, intval(isset($a['size']) ? $a['size'] : 0)),
+                'ext'  => $ext,
+            );
+            if (count($out) > 10)
+            {
+                throw new HometownException($label . '最多 10 个', 'INVALID_FIELD');
+            }
+        }
+        return $out ? json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
     }
 
     // ---------------------------------------------------------------- 书记会客厅（逻辑在 HometownGuestService）

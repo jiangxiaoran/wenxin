@@ -47,6 +47,14 @@ $(function () {
             error: function () { tip('上传请求失败', true); }});
     };
 
+    // ---------------- 附件 ----------------
+    var fileRow = function (a) {
+        return '<li style="margin:4px 0" data-url="' + esc(a.url) + '" data-size="' + esc(a.size || 0) + '">' +
+            '<input class="form-control f-name" style="display:inline-block;width:60%" value="' + esc(a.name) + '" placeholder="附件名称"> ' +
+            '<a href="' + esc(a.url) + '" target="_blank">查看</a> <a href="javascript:;" class="f-del" style="color:#c00">移除</a></li>';
+    };
+    var uploadFileUrl = function () { return uploadUrl().replace('met=uploadImage', 'met=uploadFile'); };
+
     // ---------------- 子项编辑器 ----------------
     var itemTypes = {};
     var itemRow = function (it) {
@@ -111,6 +119,11 @@ $(function () {
                 case 'image':
                     ctl = '<div class="hx-img" style="background-image:url(\'' + esc(v) + '\')"><span' + (v ? ' style="display:none"' : '') + '>上传</span><input type="file" accept="image/*"></div>' +
                         '<input type="text" class="form-control hx-img-url" name="' + name + '" placeholder="或粘贴图片地址" value="' + esc(v) + '">'; break;
+                case 'files':
+                    var fl = []; try { fl = typeof v === 'string' && v ? JSON.parse(v) : (v || []); } catch (e) { fl = []; }
+                    ctl = '<div class="hx-files" data-files="' + name + '"><ul>';
+                    $.each(fl, function (_, a) { ctl += fileRow(a); });
+                    ctl += '</ul><label class="btn btn-default btn-xs">+ 上传附件<input type="file" style="display:none" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.jpg,.jpeg,.png,.gif"></label></div>'; break;
                 case 'items':
                     itemTypes = f.item_types || {};
                     var rows = ''; $.each(row.items || [], function (_, it) { rows += itemRow(it); });
@@ -131,6 +144,20 @@ $(function () {
             if (!f) return;
             upload(f, function (u) { $box.css('background-image', 'url(' + u + ')').find('span').hide(); $box.next('.hx-img-url').val(u); self.value = ''; });
         });
+        $('#hx-fields').on('change', '.hx-files input[type=file]', function () {
+            var $ul = $(this).closest('.hx-files').find('ul'), f = this.files && this.files[0], self = this;
+            if (!f) return;
+            if (f.size > 20 * 1024 * 1024) { tip('附件不能超过 20MB', true); self.value = ''; return; }
+            var fd = new FormData(); fd.append('upfile', f);
+            $.ajax({url: uploadFileUrl(), type: 'POST', data: fd, processData: false, contentType: false, dataType: 'json',
+                success: function (res) {
+                    if (res && res.status == 200 && res.data && res.data.url) $ul.append(fileRow({name: f.name, url: res.data.url, size: f.size}));
+                    else tip((res && res.msg) || '上传失败', true);
+                    self.value = '';
+                },
+                error: function () { tip('上传请求失败', true); self.value = ''; }});
+        });
+        $('#hx-fields').on('click', '.f-del', function () { $(this).closest('li').remove(); });
         $('#hx-fields').on('input', '.hx-img-url', function () { $(this).prev('.hx-img').css('background-image', 'url(' + $(this).val() + ')'); });
         $('#hx-fields').on('click', '.hx-item-add', function () { $(this).prev('table').find('tbody').append(itemRow()); });
         $('#hx-fields').on('click', '.i-del', function () { $(this).closest('tr').remove(); });
@@ -144,6 +171,11 @@ $(function () {
         $('#hx-form [data-switch]').each(function () { out[$(this).data('switch')] = this.checked ? 1 : 0; });
         $('#hx-form [data-tags]').each(function () {
             out[$(this).data('tags')] = $(this).find('input:checked').map(function () { return this.value; }).get().join(',');
+        });
+        $('#hx-form [data-files]').each(function () {
+            out[$(this).data('files')] = JSON.stringify($(this).find('li').map(function () {
+                return {name: $(this).find('.f-name').val(), url: $(this).data('url'), size: $(this).data('size')};
+            }).get());
         });
         $('#hx-form [data-items]').each(function () { out[$(this).data('items')] = JSON.stringify(collectItems($(this))); });
         return out;

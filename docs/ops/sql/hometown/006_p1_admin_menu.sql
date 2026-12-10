@@ -29,3 +29,7 @@ SELECT 93054, 93050, 'pageTab', '村干部名片', '村干部名片', 40, 1, '',
 -- 村首页宫格「书记会客厅」从「建设中」改为会客厅页（只改仍指向 soon 的全局默认入口，不覆盖后台已改过的）
 UPDATE `hx_entry` SET `link_value`='/pages/hometown/hall?region_id={region_id}', `updated_at`=NOW()
 WHERE `region_id`=0 AND `name`='书记会客厅' AND `link_value` LIKE '/pages/hometown/soon%';
+
+-- 村首页宫格「三务公开」改为三务公开页（同上，只改仍指向建设中的默认入口）
+UPDATE `hx_entry` SET `link_value`='/pages/hometown/affairs?region_id={region_id}', `updated_at`=NOW()
+WHERE `region_id`=0 AND `name`='三务公开' AND `link_value` LIKE '/pages/hometown/soon%';

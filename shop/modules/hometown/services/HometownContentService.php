@@ -46,8 +46,18 @@ class HometownContentService
         }
         $page = max(1, isset($opt['page']) ? intval($opt['page']) : 1);
         $rows = max(1, min(50, isset($opt['rows']) ? intval($opt['rows']) : 20));
+        $regionIds = array(intval($regionId));
+        if (!empty($opt['with_parent']))
+        {
+            // 惠民政策等：村里同时看到所属镇街发布的
+            $pid = intval(HometownDb::fetchValue('SELECT `parent_id` FROM `hx_region` WHERE `id`=' . intval($regionId), 0));
+            if ($pid > 0)
+            {
+                $regionIds[] = $pid;
+            }
+        }
         $where = array(
-            'c.`region_id`=' . intval($regionId),
+            'c.`region_id` IN (' . HometownDb::ids($regionIds) . ')',
             'c.`column_id`=' . intval($col['id']),
             self::publishedWhere(),
         );
@@ -171,6 +181,7 @@ class HometownContentService
             'view_count'  => intval($r['view_count']),
             'is_top'      => intval($r['is_top']),
             'publish_at'  => $r['publish_at'] ? substr($r['publish_at'], 0, 10) : '',
+            'attachment_count' => count(self::decodeJson($r['attachments_json'])),
         );
         if ($withBody)
         {
@@ -182,6 +193,53 @@ class HometownContentService
             $out['items'] = $items;
         }
         return $out;
+    }
+
+    /** 三务公开栏目（可在 hometown.json 的 affairs_columns 增加，如党务公开） */
+    public static function affairsColumns()
+    {
+        $cfg = HometownBootstrap::config();
+        $codes = isset($cfg['affairs_columns']) && is_array($cfg['affairs_columns']) ? $cfg['affairs_columns'] : array('AFFAIRS_VILLAGE', 'AFFAIRS_FINANCE', 'POLICY');
+        $out = array();
+        foreach ($codes as $code)
+        {
+            $col = self::columnByCode($code);
+            if ($col)
+            {
+                $out[] = $col;
+            }
+        }
+        return $out;
+    }
+
+    /** 三务公开首页：Tab 列表 + 各 Tab 已公开条数 + 合计 */
+    public static function affairs($regionId)
+    {
+        $region = HometownRegionService::mustOnline($regionId);
+        $tabs = array();
+        $sum = 0;
+        $pid = intval($region['parent_id']);
+        foreach (self::affairsColumns() as $col)
+        {
+            $withParent = $col['code'] === 'POLICY';
+            $ids = array(intval($region['id']));
+            if ($withParent && $pid > 0)
+            {
+                $ids[] = $pid;
+            }
+            $n = HometownDb::count(
+                'SELECT COUNT(*) FROM `hx_content` c WHERE c.`region_id` IN (' . HometownDb::ids($ids) . ') AND c.`column_id`=' . intval($col['id'])
+                . ' AND ' . self::publishedWhere()
+            );
+            $sum += $n;
+            $tabs[] = array('code' => $col['code'], 'name' => $col['name'], 'count' => $n, 'with_parent' => $withParent ? 1 : 0);
+        }
+        return array(
+            'region'     => HometownRegionService::present($region),
+            'breadcrumb' => HometownRegionService::breadcrumb($region),
+            'tabs'       => $tabs,
+            'total'      => $sum,
+        );
     }
 
     /** 详情：内容 + 子项（按类型分组）+ 区域面包屑；同时累计浏览量 */
@@ -219,6 +277,21 @@ class HometownContentService
         $content['items_by_type'] = $grouped;
         $content['column_code'] = $row['column_code'];
         $content['column_name'] = $row['column_name'];
+        // 公示类内容：公开修改次数和最近一次修改原因（历史快照只在后台）
+        $rev = HometownDb::fetchOne(
+            'SELECT COUNT(*) AS n, MAX(`created_at`) AS last_at FROM `hx_content_revision` WHERE `content_id`=' . $id
+        );
+        $content['revision'] = null;
+        if ($rev && intval($rev['n']) > 0)
+        {
+            $content['revision'] = array(
+                'count'   => intval($rev['n']),
+                'last_at' => substr($rev['last_at'], 0, 16),
+                'reason'  => strval(HometownDb::fetchValue(
+                    'SELECT `reason` FROM `hx_content_revision` WHERE `content_id`=' . $id . ' ORDER BY `version_no` DESC LIMIT 1', ''
+                )),
+            );
+        }
         return array(
             'content'    => $content,
             'region'     => HometownRegionService::present($region),

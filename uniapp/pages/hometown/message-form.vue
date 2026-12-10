@@ -11,6 +11,12 @@
 						<text v-for="c in cats" :key="c.code" class="mf-cat" :class="{ on: category === c.code }" @click="category = c.code">{{ c.name }}</text>
 					</view>
 				</view>
+				<view class="mf-row" v-else>
+					<text class="mf-label">类型</text>
+					<view class="mf-cats wrap">
+						<text v-for="t in reportTypes" :key="t" class="mf-cat" :class="{ on: reportType === t }" @click="reportType = t">{{ t }}</text>
+					</view>
+				</view>
 				<view class="mf-row col">
 					<text class="mf-label">标题</text>
 					<input class="mf-input" v-model="title" maxlength="50" :placeholder="channel === 'REPORT' ? '简要说明反映的问题' : '如：大棚灌溉问题'" />
@@ -34,7 +40,7 @@
 				</view>
 				<view class="mf-row col">
 					<text class="mf-label">联系电话（选填，默认用绑定手机号）</text>
-					<input class="mf-input" v-model="mobile" type="number" maxlength="11" placeholder="仅村干部可见" />
+					<input class="mf-input" v-model="mobile" type="number" maxlength="11" :placeholder="channel === 'REPORT' ? '仅镇街办理人员可见' : '仅村干部可见'" />
 				</view>
 				<view class="mf-row" v-if="channel !== 'MESSAGE'">
 					<text class="mf-label">匿名</text>
@@ -67,7 +73,8 @@
 		data() {
 			return {
 				regionId: 0, channel: 'MESSAGE', category: 'SUGGEST', title: '', content: '', images: [], mobile: '',
-				anonymous: false, isPublic: true, submitting: false,
+				anonymous: false, isPublic: true, submitting: false, reportType: '',
+				reportTypes: ['村务', '财务', '惠民政策', '干部作风', '其他'],
 				cats: [{ code: 'SUGGEST', name: '建议' }, { code: 'APPEAL', name: '诉求' }, { code: 'CONSULT', name: '咨询' }]
 			}
 		},
@@ -81,6 +88,7 @@
 			this.regionId = parseInt(e.region_id || 0) || 0
 			this.channel = META[e.channel] ? e.channel : 'MESSAGE'
 			if (this.channel === 'MAILBOX') this.anonymous = true
+			uni.setNavigationBarTitle({ title: this.meta.title })
 		},
 		methods: {
 			pick() {
@@ -100,13 +108,14 @@
 			},
 			submit() {
 				if (this.submitting || !needLogin(this)) return
+				if (this.channel === 'REPORT' && !this.reportType) return toast('请选择举报类型')
 				if (this.title.trim().length < 2) return toast('请填写标题')
 				if (this.content.trim().length < 5) return toast('请把情况写清楚一些')
 				if (this.mobile && !/^1\d{10}$/.test(this.mobile)) return toast('联系电话格式不正确')
 				this.submitting = true
 				hxPost('Message&met=create', {
 					region_id: this.regionId, channel: this.channel, category: this.category,
-					title: this.title, content: this.content, images: JSON.stringify(this.images),
+					title: (this.channel === 'REPORT' ? '【' + this.reportType + '】' : '') + this.title.trim(), content: this.content, images: JSON.stringify(this.images),
 					contact_mobile: this.mobile, is_anonymous: this.anonymous ? 1 : 0, is_public: this.isPublic ? 1 : 0
 				}).then(() => {
 					uni.showModal({
@@ -167,6 +176,14 @@
 
 	.mf-cats {
 		display: flex;
+
+		&.wrap {
+			flex-wrap: wrap;
+
+			.mf-cat {
+				margin-bottom: 12rpx;
+			}
+		}
 	}
 
 	.mf-cat {

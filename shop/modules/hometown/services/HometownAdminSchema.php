@@ -232,6 +232,7 @@ class HometownAdminSchema
                     array('name' => 'summary', 'label' => '摘要/一句话', 'type' => 'textarea', 'max' => 300),
                     array('name' => 'quote', 'label' => '引文', 'type' => 'textarea', 'max' => 500, 'help' => '名称由来卡片的引号段落'),
                     array('name' => 'body', 'label' => '正文', 'type' => 'rich'),
+                    array('name' => 'attachments_json', 'label' => '附件', 'type' => 'files', 'help' => '三务公开等可上传 PDF、Word、Excel、图片，最多 10 个；平台不改写村上传的附件'),
                     array('name' => 'ext_json', 'label' => '模板扩展', 'type' => 'json', 'help' => '地点：{"open_time":"","ticket":"免费","highlight_title":"主要看点","highlight_sub":"走进历史，感受文脉传承"}；非遗：{"level":"CITY","level_text":"潍坊市级非遗","inheritor":""}'),
                     array('name' => 'publisher', 'label' => '发布单位', 'type' => 'text', 'max' => 50),
                     array('name' => 'address', 'label' => '地址', 'type' => 'text', 'max' => 200),

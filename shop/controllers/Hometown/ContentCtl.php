@@ -35,11 +35,25 @@ class Hometown_ContentCtl extends PlatformController
                 'page'       => i('page', 1),
                 'rows'       => i('rows', 20),
                 'with_items' => i('with_items', 0) === 1,
+                'with_parent' => i('with_parent', 0) === 1,
             ));
             $res['region'] = HometownRegionService::present($region);
             $res['breadcrumb'] = HometownRegionService::breadcrumb($region);
             $res['banners'] = HometownPageService::bannersAt($region['id'], $code, 3);
             return $this->hxOk($res);
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    /** 三务公开首页：index.php?ctl=Hometown_Content&met=affairs&region_id=&typ=json */
+    public function affairs()
+    {
+        try
+        {
+            return $this->hxOk(HometownContentService::affairs(i('region_id', 0)));
         }
         catch (Exception $e)
         {

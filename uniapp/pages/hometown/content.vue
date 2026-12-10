@@ -227,8 +227,11 @@
 					<view class="hx-att" v-for="(a, i) in c.attachments" :key="i" @click="openFile(a)">
 						<uni-icons type="paperclip" size="16" color="#2B6E37" />
 						<text>{{ a.name || ('附件' + (i + 1)) }}</text>
+						<text class="hx-att-size" v-if="a.size">{{ fileSize(a.size) }}</text>
 					</view>
 				</view>
+
+				<view class="hx-revision" v-if="c.revision">本公示发布后修改过 {{ c.revision.count }} 次，最近一次 {{ c.revision.last_at }}<text v-if="c.revision.reason">，原因：{{ c.revision.reason }}</text></view>
 
 				<view class="hx-meta">
 					<text v-if="c.publisher">{{ c.publisher }}</text>
@@ -353,8 +356,18 @@
 					toast('暂无位置信息')
 				}
 			},
+			fileSize(n) {
+				n = parseInt(n) || 0
+				return n >= 1048576 ? (n / 1048576).toFixed(1) + 'MB' : Math.max(1, Math.round(n / 1024)) + 'KB'
+			},
 			openFile(a) {
 				if (!a || !a.url) return
+				const ext = (a.ext || a.url.split('?')[0].split('.').pop() || '').toLowerCase()
+				if (['jpg', 'jpeg', 'png', 'gif'].indexOf(ext) > -1) {
+					const imgs = this.c.attachments.filter(x => /\.(jpe?g|png|gif)$/i.test(x.url.split('?')[0])).map(x => x.url)
+					uni.previewImage({ urls: imgs, current: a.url })
+					return
+				}
 				// #ifdef H5
 				window.open(a.url)
 				// #endif
@@ -771,6 +784,18 @@
 		text-align: center;
 		font-size: $hx-fs-body;
 		color: $hx-text-1;
+	}
+
+	.hx-att-size {
+		margin-left: 12rpx;
+		font-size: $hx-fs-caption;
+		color: $hx-text-3;
+	}
+
+	.hx-revision {
+		margin: 0 4rpx 20rpx;
+		font-size: $hx-fs-caption;
+		color: $hx-text-3;
 	}
 
 	.hx-att {
