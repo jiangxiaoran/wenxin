@@ -79,6 +79,8 @@ class HometownAdminCrudService
             'regions'       => $regionOpts,
             'is_platform'   => $platform,
             'readonly'      => !empty($def['readonly']) || ($def['scope'] === 'platform' && !$platform),
+            'no_edit'       => !empty($def['no_edit']),
+            'add_label'     => isset($def['add_label']) ? $def['add_label'] : '新增',
         );
     }
 
@@ -358,6 +360,10 @@ class HometownAdminCrudService
         {
             $list = self::residentEnrich($list);
         }
+        if ($entity === 'civil_log' || $entity === 'civil_account')
+        {
+            $list = self::civilEnrich($entity, $list);
+        }
         foreach ($list as &$r)
         {
             if ($boardInfo)
@@ -511,6 +517,10 @@ class HometownAdminCrudService
             throw new HometownException('该数据只读', 'READONLY');
         }
         $id = isset($input['id']) ? intval($input['id']) : 0;
+        if ($id > 0 && !empty($def['no_edit']))
+        {
+            throw new HometownException('该记录不能修改', 'READONLY');
+        }
         $old = $id > 0 ? self::loadRow($def, $id) : null;
         if ($old)
         {
@@ -543,6 +553,14 @@ class HometownAdminCrudService
                     throw new HometownException('区域不存在', 'REGION_NOT_FOUND');
                 }
             }
+        }
+
+        // 只做「新增即执行」的对象（如文明积分发放）：交给业务服务处理，不直接写表
+        if ($old === null && !empty($def['create_handler']))
+        {
+            $msg = call_user_func($def['create_handler'], $adminId, array_merge($data, $virtual));
+            HometownCache::bump();
+            return array('id' => 0, '_msg' => $msg);
         }
 
         HometownDb::begin();
@@ -1312,6 +1330,51 @@ class HometownAdminCrudService
             }
         }
         return $out ? json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
+    }
+
+    // ---------------------------------------------------------------- 文明积分（逻辑在 HometownCivilService）
+
+    public static function civilGrant($adminId, $in)
+    {
+        return HometownCivilService::grant(
+            $adminId,
+            isset($in['region_id']) ? $in['region_id'] : 0,
+            isset($in['targets']) ? $in['targets'] : '',
+            isset($in['points']) ? $in['points'] : 0,
+            isset($in['title']) ? $in['title'] : '',
+            isset($in['remark']) ? $in['remark'] : ''
+        );
+    }
+
+    private static function civilEnrich($entity, $list)
+    {
+        $uids = array();
+        foreach ($list as $r)
+        {
+            $uids[] = $r['user_id'];
+        }
+        $acc = array();
+        foreach (HometownDb::fetchAll('SELECT `user_id`,`user_account` FROM `account_user_base` WHERE `user_id` IN (' . HometownDb::ids($uids) . ')') as $x)
+        {
+            $acc[intval($x['user_id'])] = $x['user_account'];
+        }
+        $res = array();
+        foreach (HometownDb::fetchAll("SELECT `user_id`,`region_id`,`real_name` FROM `hx_resident` WHERE `status`='APPROVED' AND `user_id` IN (" . HometownDb::ids($uids) . ')') as $x)
+        {
+            $res[$x['user_id'] . '_' . $x['region_id']] = $x['real_name'];
+        }
+        foreach ($list as &$r)
+        {
+            $k = $r['user_id'] . '_' . $r['region_id'];
+            $r['user_text'] = (isset($acc[intval($r['user_id'])]) ? $acc[intval($r['user_id'])] : ('#' . $r['user_id']))
+                . (isset($res[$k]) ? '（' . $res[$k] . '）' : '');
+            if ($entity === 'civil_log')
+            {
+                $r['change_text'] = (intval($r['points_change']) > 0 ? '+' : '') . intval($r['points_change']);
+            }
+        }
+        unset($r);
+        return $list;
     }
 
     // ---------------------------------------------------------------- 村民认证（逻辑在 HometownResidentService）

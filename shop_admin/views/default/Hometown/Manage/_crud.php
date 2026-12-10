@@ -3,7 +3,7 @@
  * 家乡后台通用列表页：由 HometownAdminSchema 元数据驱动（列、筛选、按钮）。
  * 使用：在实体页面里设置 $HX_ENTITY 后 include 本文件。
  */
-$HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z]/', '', $HX_ENTITY) : 'region';
+$HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z_]/', '', $HX_ENTITY) : 'region';
 ?>
 <style>
 .hx-tips { margin: 8px 0 0; }
@@ -97,7 +97,7 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z]/', '', $HX_ENTITY) : 'reg
     var openEdit = function (row) {
         var id = row && row.id ? row.id : 0;
         $.dialog({
-            title: (id ? '编辑' : '新增') + META.title,
+            title: id ? '编辑' + META.title : (META.add_label && META.add_label !== '新增' ? META.add_label : '新增' + META.title),
             content: 'url:' + api('edit', 'e') + (id ? '&id=' + id : ''),
             data: {meta: META, id: id, callback: function () { $grid.bootstrapTable('refresh'); }},
             width: META.dialog[0], height: META.dialog[1],
@@ -127,7 +127,7 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z]/', '', $HX_ENTITY) : 'reg
         if (!META.is_platform) tips += '<li>你当前只能管理已授权区域的数据。</li>';
         if (tips) $('#hx-tips').html(tips); else $('#explanation').hide();
         buildFilters();
-        if (!META.readonly) $('#btn-add').show();
+        if (!META.readonly) $('#btn-add').show().html('<i class="fa fa-plus-circle"></i> ' + esc(META.add_label || '新增'));
 
         var cols = [];
         $.each(META.columns, function (_, c) {
@@ -139,10 +139,10 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z]/', '', $HX_ENTITY) : 'reg
             $.each(a.when || {}, function (k, vals) { if ($.inArray(String(row[k]), vals) < 0) ok = false; });
             return ok;
         };
-        if (!META.readonly || ENTITY === 'content' || ACTIONS.length) {
+        if ((!META.readonly && !META.no_edit) || ENTITY === 'content' || ACTIONS.length) {
             cols.push({field: 'operate', title: '操作', align: 'center', width: ACTIONS.length ? 230 : 170, formatter: function (v, row) {
                 var h = '<div class="operating" data-id="' + row.id + '">';
-                if (!META.readonly) h += '<a href="javascript:;" class="btn-edit">编辑</a>';
+                if (!META.readonly && !META.no_edit) h += '<a href="javascript:;" class="btn-edit">编辑</a>';
                 $.each(ACTIONS, function (_, a) {
                     if (actionOn(a, row)) h += '<a href="javascript:;" class="btn-act" data-key="' + esc(a.key) + '">' + esc(a.label) + '</a>';
                 });

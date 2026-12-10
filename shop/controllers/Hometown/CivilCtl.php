@@ -1,0 +1,59 @@
+<?php
+if (!defined('ROOT_PATH'))
+{
+    exit('No Permission');
+}
+require_once ROOT_PATH . '/shop/modules/hometown/lib/HometownCtlTrait.php';
+
+/**
+ * 家乡-乡风文明 / 文明积分
+ * index.php?ctl=Hometown_Civil&met=page&region_id=&typ=json        乡风文明页（文明评选、文明实践、我的积分动态）
+ * index.php?ctl=Hometown_Civil&met=mine&region_id=&typ=json        我的文明积分（余额、排名、规则、流水第一页）
+ * index.php?ctl=Hometown_Civil&met=logs&region_id=&page=&typ=json  我的积分流水分页
+ */
+class Hometown_CivilCtl extends PlatformController
+{
+    use HometownCtlTrait;
+
+    public function __construct(&$ctl, $met, $typ)
+    {
+        parent::__construct($ctl, $met, $typ);
+        $this->hxBoot();
+    }
+
+    public function page()
+    {
+        try
+        {
+            return $this->hxOk(HometownCivilService::page(i('region_id', 0), $this->hxUid()));
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    public function mine()
+    {
+        try
+        {
+            return $this->hxOk(HometownCivilService::mine($this->hxRequireLogin(), i('region_id', 0)));
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    public function logs()
+    {
+        try
+        {
+            return $this->hxOk(HometownCivilService::logs($this->hxRequireLogin(), i('region_id', 0), i('page', 1), 20));
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+}

@@ -51,3 +51,21 @@ INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`
 SELECT 93070, 93000, '', '村民认证', '村民认证', 70, 1, '', '', '', '', 'Hometown_Manage', 'resident', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93070);
 INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
 SELECT 93071, 93070, 'pageTab', '认证审核', '认证审核', 10, 1, '', '', '', '', 'Hometown_Manage', 'resident', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93071);
+
+-- 乡风文明：新增栏目「红白理事会」「志愿服务」（文明实践宫格用，按编码去重）
+INSERT INTO `hx_column` (`code`,`name`,`template`,`scope`,`need_audit`,`keep_revision`,`sub_tabs_json`,`sort_order`,`status`,`created_at`,`updated_at`)
+SELECT 'CIVIL_COUNCIL', '红白理事会', 'ARTICLE', 'VILLAGE', 1, 0, NULL, 175, 'ENABLED', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `hx_column` WHERE `code`='CIVIL_COUNCIL');
+INSERT INTO `hx_column` (`code`,`name`,`template`,`scope`,`need_audit`,`keep_revision`,`sub_tabs_json`,`sort_order`,`status`,`created_at`,`updated_at`)
+SELECT 'VOLUNTEER', '志愿服务', 'NOTICE', 'BOTH', 1, 0, NULL, 185, 'ENABLED', NOW(), NOW() FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `hx_column` WHERE `code`='VOLUNTEER');
+
+-- 93080 文明积分
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93080, 93000, '', '文明积分', '文明积分', 80, 1, '', '', '', '', 'Hometown_Manage', 'civil_log', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93080);
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93081, 93080, 'pageTab', '发放与流水', '发放与流水', 10, 1, '', '', '', '', 'Hometown_Manage', 'civil_log', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93081);
+INSERT INTO `admin_base_menu` (`menu_id`,`menu_parent_id`,`menu_rel`,`menu_name`,`menu_label`,`menu_order`,`menu_enable`,`menu_class`,`menu_icon`,`menu_bubble`,`menu_url_mdu`,`menu_url_ctl`,`menu_url_met`,`menu_url_parem`,`menu_url`,`menu_time`,`menu_type`,`menu_note`,`menu_func`,`menu_role`,`rights_id`)
+SELECT 93082, 93080, 'pageTab', '积分账户', '积分账户', 20, 1, '', '', '', '', 'Hometown_Manage', 'civil_account', '', '', NOW(), 1, '', '', 1, 201 FROM DUAL WHERE NOT EXISTS (SELECT 1 FROM `admin_base_menu` WHERE `menu_id`=93082);
+
+-- 村首页宫格「乡风文明」改为乡风文明页（只改仍指向建设中的默认入口）
+UPDATE `hx_entry` SET `link_value`='/pages/hometown/civil?region_id={region_id}', `updated_at`=NOW()
+WHERE `region_id`=0 AND `name`='乡风文明' AND `link_value` LIKE '/pages/hometown/soon%';

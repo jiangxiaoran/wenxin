@@ -106,6 +106,8 @@ class Hometown_ManageCtl extends AdminController
     public function topic()   { $this->page('topic'); }
     public function topic_comment() { $this->page('topic_comment'); }
     public function resident() { $this->page('resident'); }
+    public function civil_log() { $this->page('civil_log'); }
+    public function civil_account() { $this->page('civil_account'); }
 
     /** 新增/编辑弹窗 */
     public function edit()
@@ -169,7 +171,7 @@ class Hometown_ManageCtl extends AdminController
         {
             $this->hxBoot();
             $row = HometownAdminCrudService::save($this->entity(), $this->adminId(), $this->rawInput());
-            return $this->hxOk($row, '保存成功');
+            return $this->hxOk($row, isset($row['_msg']) ? $row['_msg'] : '保存成功');
         }
         catch (Exception $e)
         {

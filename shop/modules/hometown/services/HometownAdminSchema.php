@@ -782,6 +782,73 @@ class HometownAdminSchema
                 'fields'   => array(),
             ),
 
+            // ------------------------------------------------------------------ 文明积分（P1）
+            'civil_log' => array(
+                'title'          => '文明积分流水',
+                'table'          => 'hx_civil_points_log',
+                'module'         => 'CIVIL',
+                'scope'          => 'region',
+                'no_edit'        => 1,
+                'delete'         => 'none',
+                'add_label'      => '发放积分',
+                'create_handler' => array('HometownAdminCrudService', 'civilGrant'),
+                'dialog'         => array(560, 520),
+                'order'          => '`id` DESC',
+                'search'         => array('title', 'remark'),
+                'tips'           => array(
+                    '点「发放积分」：选村、填写发放对象（手机号、会员账号或会员ID，每行一个，单次最多 200 人）、分值和事由。负数为扣减（发错时用），余额不足的不会扣。',
+                    '同一事由、同一分值 10 分钟内对同一人只发一次，防止重复提交。每笔发放都会站内信通知本人。流水只增不改，发错请用负数冲正。',
+                    '文明积分按村、按年度记账，每年 12 月 31 日清零（系统自动写「年度清零」流水），12 月初和 12 月 24 日左右会提醒有余额的村民。',
+                ),
+                'filters'        => array(
+                    array('name' => 'biz_type', 'label' => '来源', 'type' => 'select', 'options' => HometownCivilService::bizTypes()),
+                    array('name' => 'points_year', 'label' => '年度', 'type' => 'select', 'options' => array(date('Y') => date('Y') . ' 年', date('Y') - 1 => (date('Y') - 1) . ' 年')),
+                ),
+                'columns'        => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '村', 'width' => 100),
+                    array('field' => 'user_text', 'title' => '会员', 'width' => 150),
+                    array('field' => 'change_text', 'title' => '变动', 'width' => 60),
+                    array('field' => 'balance_after', 'title' => '余额', 'width' => 60),
+                    array('field' => 'biz_type', 'title' => '来源', 'width' => 90, 'map' => HometownCivilService::bizTypes()),
+                    array('field' => 'title', 'title' => '事由', 'width' => 140),
+                    array('field' => 'remark', 'title' => '说明', 'align' => 'left'),
+                    array('field' => 'created_at', 'title' => '时间', 'width' => 140),
+                ),
+                'fields'         => array(
+                    array('name' => 'region_id', 'label' => '村', 'type' => 'region', 'required' => 1, 'levels' => array(5), 'virtual' => 1),
+                    array('name' => 'targets', 'label' => '发放对象', 'type' => 'textarea', 'required' => 1, 'max' => 6000, 'virtual' => 1, 'help' => '手机号、会员账号或会员ID，每行一个'),
+                    array('name' => 'points', 'label' => '分值', 'type' => 'number', 'required' => 1, 'virtual' => 1, 'help' => '每人 1–100 分；填负数为扣减'),
+                    array('name' => 'title', 'label' => '事由', 'type' => 'text', 'required' => 1, 'max' => 50, 'virtual' => 1, 'help' => '前台显示的标题，如：志愿服务活动'),
+                    array('name' => 'remark', 'label' => '说明', 'type' => 'text', 'max' => 100, 'virtual' => 1, 'help' => '前台显示的说明，如：参与社区志愿服务，获得文明积分'),
+                ),
+            ),
+
+            'civil_account' => array(
+                'title'    => '文明积分账户',
+                'table'    => 'hx_civil_points',
+                'module'   => 'CIVIL',
+                'scope'    => 'region',
+                'readonly' => 1,
+                'delete'   => 'none',
+                'order'    => '`points_year` DESC, `total_earned` DESC, `id` ASC',
+                'search'   => array(),
+                'tips'     => array('按村、按年度统计每位村民的文明积分。排序即本年度累计获得排名。'),
+                'filters'  => array(
+                    array('name' => 'points_year', 'label' => '年度', 'type' => 'select', 'options' => array(date('Y') => date('Y') . ' 年', date('Y') - 1 => (date('Y') - 1) . ' 年')),
+                ),
+                'columns'  => array(
+                    array('field' => 'region_name', 'title' => '村', 'width' => 100),
+                    array('field' => 'points_year', 'title' => '年度', 'width' => 60),
+                    array('field' => 'user_text', 'title' => '会员', 'align' => 'left'),
+                    array('field' => 'total_earned', 'title' => '累计获得', 'width' => 80),
+                    array('field' => 'total_used', 'title' => '已兑换', 'width' => 80),
+                    array('field' => 'balance', 'title' => '当前余额', 'width' => 80),
+                    array('field' => 'updated_at', 'title' => '最近变动', 'width' => 140),
+                ),
+                'fields'   => array(),
+            ),
+
             // ------------------------------------------------------------------ 字典（平台）
             'column' => array(
                 'title'   => '内容栏目',
@@ -857,7 +924,7 @@ class HometownAdminSchema
                 'order'    => '`id` DESC',
                 'search'   => array('module', 'action'),
                 'filters'  => array(
-                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅', 'TOPIC' => '议事协商', 'RESIDENT' => '村民认证')),
+                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅', 'TOPIC' => '议事协商', 'RESIDENT' => '村民认证', 'CIVIL' => '文明积分')),
                     array('name' => 'action', 'label' => '动作', 'type' => 'select', 'options' => array('CREATE' => '新增', 'UPDATE' => '修改', 'DELETE' => '删除', 'AUDIT' => '审核')),
                 ),
                 'columns'  => array(
