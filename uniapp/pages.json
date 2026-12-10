@@ -843,6 +843,35 @@
 					}
 				},
 				{
+					"path": "topics",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "议事协商",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "topic",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "议题详情",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
+					"path": "topic-propose",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "我要提议",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "soon",
 					"style": {
 						"navigationStyle": "custom",

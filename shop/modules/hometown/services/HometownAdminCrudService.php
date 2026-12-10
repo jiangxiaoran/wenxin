@@ -75,7 +75,7 @@ class HometownAdminCrudService
             'fields'        => $fields,
             'dialog'        => isset($def['dialog']) ? $def['dialog'] : array(560, 480),
             'actions'       => isset($def['actions']) ? $def['actions'] : array(),
-            'region_filter' => $def['scope'] === 'region' || $def['scope'] === 'self' || $def['scope'] === 'board' || $entity === 'admin',
+            'region_filter' => in_array($def['scope'], array('region', 'self', 'board', 'parent'), true) || $entity === 'admin',
             'regions'       => $regionOpts,
             'is_platform'   => $platform,
             'readonly'      => !empty($def['readonly']) || ($def['scope'] === 'platform' && !$platform),
@@ -213,6 +213,11 @@ class HometownAdminCrudService
         {
             $where[] = "`biz_type`='BOARD' AND `biz_id` IN (SELECT `id` FROM `hx_board` WHERE " . HometownAuth::sqlFilter($adminId, '`region_id`') . ')';
         }
+        elseif ($def['scope'] === 'parent')
+        {
+            // 子表没有 region_id：按父表所属区域过滤
+            $where[] = HometownDb::ident($def['parent']['key']) . ' IN (SELECT `id` FROM ' . HometownDb::ident($def['parent']['table']) . ' WHERE ' . HometownAuth::sqlFilter($adminId, '`region_id`') . ')';
+        }
         if ($entity === 'message')
         {
             HometownGuestService::urgeOverdue();
@@ -229,6 +234,10 @@ class HometownAdminCrudService
             elseif ($def['scope'] === 'board')
             {
                 $where[] = '`biz_id` IN (SELECT `id` FROM `hx_board` WHERE `region_id`=' . $regionId . ')';
+            }
+            elseif ($def['scope'] === 'parent')
+            {
+                $where[] = HometownDb::ident($def['parent']['key']) . ' IN (SELECT `id` FROM ' . HometownDb::ident($def['parent']['table']) . ' WHERE `region_id`=' . $regionId . ')';
             }
             else
             {
@@ -340,6 +349,10 @@ class HometownAdminCrudService
         if ($entity === 'message' || $entity === 'appointment')
         {
             $list = self::guestEnrich($entity, $list);
+        }
+        if ($entity === 'topic' || $entity === 'topic_comment')
+        {
+            $list = self::topicEnrich($entity, $list);
         }
         foreach ($list as &$r)
         {
@@ -459,6 +472,14 @@ class HometownAdminCrudService
         if ($def['scope'] === 'board')
         {
             HometownAuth::assertRegion($adminId, intval(HometownDb::fetchValue('SELECT `region_id` FROM `hx_board` WHERE `id`=' . intval($row['biz_id']), 0)));
+            return;
+        }
+        if ($def['scope'] === 'parent')
+        {
+            $pk = $def['parent']['key'];
+            HometownAuth::assertRegion($adminId, intval(HometownDb::fetchValue(
+                'SELECT `region_id` FROM ' . HometownDb::ident($def['parent']['table']) . ' WHERE `id`=' . intval($row[$pk]), 0
+            )));
             return;
         }
         $rid = intval($row['region_id']);
@@ -1096,6 +1117,10 @@ class HometownAdminCrudService
         {
             throw new HometownException('投票进行中或待确认的榜单不能删除', 'BAD_STAGE');
         }
+        if ($entity === 'topic' && !HometownTopicService::canDelete($row))
+        {
+            throw new HometownException('已开始投票的议题不能删除，可「归档」', 'BAD_STAGE');
+        }
         if ($entity === 'candidate' && HometownDb::count("SELECT COUNT(*) FROM `hx_vote_log` WHERE `biz_type`='BOARD' AND `target_id`=" . intval($id)) > 0)
         {
             throw new HometownException('该候选人已有投票记录，不能删除；如需取消请「冻结」或「驳回」', 'HAS_VOTES');
@@ -1285,6 +1310,67 @@ class HometownAdminCrudService
         return $out ? json_encode($out, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) : null;
     }
 
+    // ---------------------------------------------------------------- 议事协商（逻辑在 HometownTopicService）
+
+    private static function beforeTopic($adminId, $data, $old, $virtual)
+    {
+        return HometownTopicService::beforeSaveTopic($adminId, $data, $old, $virtual);
+    }
+
+    private static function afterTopic($adminId, $id, $data, $old, $virtual)
+    {
+        HometownTopicService::afterSaveTopic($adminId, $id, $data, $old, $virtual);
+    }
+
+    private static function topicEnrich($entity, $list)
+    {
+        if ($entity === 'topic')
+        {
+            $ids = array();
+            foreach ($list as $r)
+            {
+                $ids[] = $r['id'];
+            }
+            $cnt = array();
+            foreach (HometownDb::fetchAll("SELECT `topic_id`, COUNT(*) AS n FROM `hx_topic_comment` WHERE `status`='PUBLISHED' AND `topic_id` IN (" . HometownDb::ids($ids) . ') GROUP BY `topic_id`') as $x)
+            {
+                $cnt[intval($x['topic_id'])] = intval($x['n']);
+            }
+            foreach ($list as &$r)
+            {
+                $r['stage_view'] = HometownTopicService::effectiveStage($r);
+                $r['vote_text'] = intval($r['yes_count']) . ' / ' . intval($r['no_count']) . ' / ' . intval($r['abstain_count']);
+                $r['comment_count'] = isset($cnt[intval($r['id'])]) ? $cnt[intval($r['id'])] : 0;
+            }
+            unset($r);
+            return $list;
+        }
+        $tids = array();
+        $uids = array();
+        foreach ($list as $r)
+        {
+            $tids[] = $r['topic_id'];
+            $uids[] = $r['user_id'];
+        }
+        $titles = array();
+        foreach (HometownDb::fetchAll('SELECT `id`,`title` FROM `hx_topic` WHERE `id` IN (' . HometownDb::ids($tids) . ')') as $x)
+        {
+            $titles[intval($x['id'])] = $x['title'];
+        }
+        $acc = array();
+        foreach (HometownDb::fetchAll('SELECT `user_id`,`user_account` FROM `account_user_base` WHERE `user_id` IN (' . HometownDb::ids($uids) . ')') as $x)
+        {
+            $acc[intval($x['user_id'])] = $x['user_account'];
+        }
+        foreach ($list as &$r)
+        {
+            $r['topic_title'] = isset($titles[intval($r['topic_id'])]) ? $titles[intval($r['topic_id'])] : ('#' . $r['topic_id']);
+            $r['user_text'] = isset($acc[intval($r['user_id'])]) ? $acc[intval($r['user_id'])] : ('#' . $r['user_id']);
+        }
+        unset($r);
+        return $list;
+    }
+
     // ---------------------------------------------------------------- 书记会客厅（逻辑在 HometownGuestService）
 
     private static function beforeSlot($adminId, $data, $old, $virtual)
@@ -1390,6 +1476,10 @@ class HometownAdminCrudService
                 return HometownGuestService::messageAction($adminId, $id, $key, $remark);
             case 'appointment':
                 return HometownGuestService::appointmentAction($adminId, $id, $key, $remark);
+            case 'topic':
+                return HometownTopicService::topicAction($adminId, $id, $key, $remark);
+            case 'topic_comment':
+                return HometownTopicService::commentAction($adminId, $id, $key, $remark);
         }
         throw new HometownException('未知操作', 'BAD_ACTION');
     }

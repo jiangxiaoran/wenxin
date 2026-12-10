@@ -661,6 +661,89 @@ class HometownAdminSchema
                 'fields'   => array(),
             ),
 
+            // ------------------------------------------------------------------ 议事协商（P1）
+            'topic' => array(
+                'title'   => '议题管理',
+                'table'   => 'hx_topic',
+                'module'  => 'TOPIC',
+                'scope'   => 'region',
+                'delete'  => 'soft',
+                'order'   => "FIELD(`stage`,'PENDING','VOTING','DISCUSSING','PROPOSED','PUBLISHED','EXECUTING','ARCHIVED','REJECTED'), `id` DESC",
+                'search'  => array('title'),
+                'tips'    => array(
+                    '流程：提出议题 → 民主协商（村民发表意见）→「开始投票」→ 到截止时间自动停止（或「提前截止」）→ 选择「采纳 / 部分采纳 / 暂不采纳」并填写说明后公示 →「执行」并在编辑里填写执行进度 → 归档。',
+                    '投票只作民意参考：前台只显示赞成/反对/弃权的比例和票数，不显示通过与否，并固定显示「不替代村民会议表决」的声明。',
+                    '村民提议由村管理员审核；村管理员自己发起的议题由镇街审核后发布。投票开始后不能修改议题内容，只能延长截止时间。',
+                ),
+                'filters' => array(
+                    array('name' => 'stage', 'label' => '阶段', 'type' => 'select', 'options' => array('PENDING' => '待审核', 'PROPOSED' => '提出议题', 'DISCUSSING' => '民主协商', 'VOTING' => '投票中', 'PUBLISHED' => '结果公示', 'EXECUTING' => '执行落实', 'ARCHIVED' => '已归档', 'REJECTED' => '未立项')),
+                    array('name' => 'proposer_type', 'label' => '提出方', 'type' => 'select', 'options' => array('ADMIN' => '村委发起', 'USER' => '村民提议')),
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '村', 'width' => 90),
+                    array('field' => 'title', 'title' => '议题', 'align' => 'left'),
+                    array('field' => 'proposer_type', 'title' => '提出方', 'width' => 80, 'map' => array('ADMIN' => '村委发起', 'USER' => '村民提议')),
+                    array('field' => 'stage_view', 'title' => '阶段', 'width' => 90, 'fmt' => 'status', 'map' => HometownTopicService::stages()),
+                    array('field' => 'vote_end_at', 'title' => '投票截止', 'width' => 140),
+                    array('field' => 'vote_text', 'title' => '赞成/反对/弃权', 'width' => 120),
+                    array('field' => 'comment_count', 'title' => '意见', 'width' => 60),
+                    array('field' => 'adopt_status', 'title' => '采纳', 'width' => 80, 'map' => HometownTopicService::adopts()),
+                ),
+                'actions' => array(
+                    array('key' => 'approve', 'label' => '审核通过', 'when' => array('stage_view' => array('PENDING')), 'confirm' => '审核通过并发布该议题？'),
+                    array('key' => 'reject', 'label' => '不予立项', 'when' => array('stage_view' => array('PENDING')), 'prompt' => '请填写不予立项的原因（会通知提议人）'),
+                    array('key' => 'discuss', 'label' => '开始协商', 'when' => array('stage_view' => array('PROPOSED')), 'confirm' => '进入民主协商阶段？'),
+                    array('key' => 'startvote', 'label' => '开始投票', 'when' => array('stage_view' => array('PROPOSED', 'DISCUSSING')), 'confirm' => '开始投票？开始后不能再修改议题内容。'),
+                    array('key' => 'stopvote', 'label' => '提前截止', 'when' => array('stage_view' => array('VOTING')), 'confirm' => '立即截止投票？'),
+                    array('key' => 'adopt', 'label' => '采纳并公示', 'when' => array('stage_view' => array('COUNTING')), 'prompt' => '请填写采纳说明（会公示）'),
+                    array('key' => 'partial', 'label' => '部分采纳', 'when' => array('stage_view' => array('COUNTING')), 'prompt' => '请填写部分采纳的说明（会公示）'),
+                    array('key' => 'notadopt', 'label' => '暂不采纳', 'when' => array('stage_view' => array('COUNTING')), 'prompt' => '请填写暂不采纳的原因（会公示）'),
+                    array('key' => 'execute', 'label' => '执行', 'when' => array('stage_view' => array('PUBLISHED')), 'confirm' => '进入执行落实阶段？之后可在「编辑」里填写执行进度。'),
+                    array('key' => 'archive', 'label' => '归档', 'when' => array('stage_view' => array('PUBLISHED', 'EXECUTING')), 'confirm' => '归档该议题？'),
+                    array('key' => 'recount', 'label' => '重新计票', 'when' => array('stage_view' => array('VOTING', 'COUNTING')), 'confirm' => '按投票明细重新计算票数？'),
+                ),
+                'fields'  => array(
+                    array('name' => 'region_id', 'label' => '村', 'type' => 'region', 'required' => 1),
+                    array('name' => 'title', 'label' => '议题', 'type' => 'text', 'required' => 1, 'max' => 100, 'help' => '如：村道硬化方案'),
+                    array('name' => 'content', 'label' => '议题说明', 'type' => 'rich', 'help' => '写清背景、方案、费用来源和影响范围'),
+                    array('name' => 'attachments_json', 'label' => '附件/图片', 'type' => 'files'),
+                    array('name' => 'vote_end_at', 'label' => '投票截止时间', 'type' => 'datetime', 'nullable' => 1, 'help' => '开始投票前必须设置；投票中只能延长'),
+                    array('name' => 'progress_text', 'label' => '新增执行进度', 'type' => 'textarea', 'max' => 1000, 'virtual' => 1, 'help' => '结果公示后填写，保存即追加一条进度并公开；不填则不追加'),
+                    array('name' => 'progress_images', 'label' => '进度图片', 'type' => 'files', 'virtual' => 1, 'help' => '只能上传图片，最多 9 张'),
+                ),
+                'dialog'  => array(820, 620),
+            ),
+
+            'topic_comment' => array(
+                'title'    => '协商意见',
+                'table'    => 'hx_topic_comment',
+                'module'   => 'TOPIC',
+                'scope'    => 'parent',
+                'parent'   => array('table' => 'hx_topic', 'key' => 'topic_id'),
+                'readonly' => 1,
+                'delete'   => 'none',
+                'order'    => '`id` DESC',
+                'search'   => array('content'),
+                'tips'     => array('村民在议题下发表的意见。含辱骂、广告、隐私信息的可「隐藏」，隐藏后前台不显示，记录保留。'),
+                'filters'  => array(
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => array('PUBLISHED' => '显示中', 'HIDDEN' => '已隐藏')),
+                ),
+                'columns'  => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'topic_title', 'title' => '议题', 'width' => 160),
+                    array('field' => 'user_text', 'title' => '发表人', 'width' => 130),
+                    array('field' => 'content', 'title' => '意见', 'align' => 'left'),
+                    array('field' => 'created_at', 'title' => '时间', 'width' => 140),
+                    array('field' => 'status', 'title' => '状态', 'width' => 70, 'fmt' => 'status', 'map' => array('PUBLISHED' => '显示中', 'HIDDEN' => '已隐藏')),
+                ),
+                'actions'  => array(
+                    array('key' => 'hide', 'label' => '隐藏', 'when' => array('status' => array('PUBLISHED')), 'prompt' => '请填写隐藏原因'),
+                    array('key' => 'show', 'label' => '恢复', 'when' => array('status' => array('HIDDEN')), 'confirm' => '恢复显示该意见？'),
+                ),
+                'fields'   => array(),
+            ),
+
             // ------------------------------------------------------------------ 字典（平台）
             'column' => array(
                 'title'   => '内容栏目',
@@ -736,7 +819,7 @@ class HometownAdminSchema
                 'order'    => '`id` DESC',
                 'search'   => array('module', 'action'),
                 'filters'  => array(
-                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅')),
+                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜', 'GUEST' => '会客厅', 'TOPIC' => '议事协商')),
                     array('name' => 'action', 'label' => '动作', 'type' => 'select', 'options' => array('CREATE' => '新增', 'UPDATE' => '修改', 'DELETE' => '删除', 'AUDIT' => '审核')),
                 ),
                 'columns'  => array(

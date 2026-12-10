@@ -46,7 +46,7 @@ class Hometown_ManageCtl extends AdminController
     private function entity()
     {
         $e = isset($_REQUEST['entity']) ? strval($_REQUEST['entity']) : '';
-        return preg_match('/^[a-z]{2,20}$/', $e) ? $e : '';
+        return preg_match('/^[a-z][a-z_]{1,29}$/', $e) ? $e : '';
     }
 
     /** 读取原始 POST（s() 会 HTML 转义，富文本/JSON 需原文；服务层负责过滤） */
@@ -103,6 +103,8 @@ class Hometown_ManageCtl extends AdminController
     public function cadre()   { $this->page('cadre'); }
     public function slot()    { $this->page('slot'); }
     public function appointment() { $this->page('appointment'); }
+    public function topic()   { $this->page('topic'); }
+    public function topic_comment() { $this->page('topic_comment'); }
 
     /** 新增/编辑弹窗 */
     public function edit()
