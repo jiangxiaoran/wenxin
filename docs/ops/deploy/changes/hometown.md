@@ -153,3 +153,22 @@
 - **数据**：坐标用 GCJ-02（腾讯/高德坐标），在后台「区域管理」和内容编辑里填经纬度，字段说明里写了坐标拾取器地址。**上线前需录入首批村庄和风貌点坐标**，否则地图页只显示「还没有标注位置」。
 - **H5 地图**：用 manifest 里已有的腾讯地图 key；正式域名需在腾讯位置服务控制台把该 key 的域名白名单加上 H5 域名。小程序端用自带地图，无需 key。
 - **SQL**：无。
+
+### 8. 小程序订阅消息（设计 §5.4）
+- **作用**：在站内信之外，给开启了提醒的用户发微信订阅消息。五个场景：留言办理进度（GUEST）、预约面谈结果（APPOINTMENT）、议题进展（TOPIC）、村民认证结果（RESIDENT）、文明积分变动及年底清零提醒（CIVIL）。
+- **前端**：提交留言、预约、提议、认证申请时，先弹微信「允许发送通知」，然后照常提交；用户拒绝不影响提交。「我的积分」页有「开启积分变动提醒」按钮。只在微信小程序里出现，H5/App 不弹。
+- **一次性订阅**：用户每点一次「允许」只能发一条，后端按「会员+模板」记剩余次数（上限 20），发一条减一次；用户在微信里关掉通知（43101）后不再发。
+- **新增接口**：`Hometown_Notify&met=templates`（已配置的模板）、`Hometown_Notify&met=subscribe`（POST code、accepted）。
+- **SQL**：`007_p1_subscribe.sql`（新建 `hx_subscribe`，可重复执行）。
+- **上线前要做**：
+  1. 在微信公众平台 → 小程序 → 订阅消息，从公共模板库选五个模板，记下模板ID和字段名。
+  2. 在服务器的 `hometown.local.json`（不入仓库）里加 `wx_subscribe`，按模板字段把内容对上，例如：
+     ```json
+     "wx_subscribe": {
+       "GUEST": {"id": "模板ID", "page": "pages/hometown/message-detail", "fields": {"thing1": "title", "phrase2": "status", "thing3": "remark", "time4": "time"}}
+     }
+     ```
+     `fields` 的值可选 `title`（事项）、`status`（状态）、`remark`（说明）、`time`（时间）、`name`（村名）；内容按微信字段类型自动截断（thing 20 字、phrase 5 字等）。没配置的场景不发。
+  3. 小程序 AppID/AppSecret 沿用商城后台已有的 `wechat_xcx_app_id/secret`；access_token 缓存在 Redis，不依赖会话。
+  4. 正式发版前可先设 `"wx_subscribe_state": "trial"`（体验版），上线后改回 `formal` 或删掉。
+- **本机测试**：`wx_subscribe_dry_run: true` 时不调微信，只把要发的内容写到日志和 Redis，用来核对字段。**线上不要开这个开关。**

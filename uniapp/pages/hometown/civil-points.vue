@@ -19,6 +19,12 @@
 					</view>
 				</view>
 				<view class="cp-warn" v-if="d.clear_tip">{{ d.clear_tip }}</view>
+				<!-- #ifdef MP-WEIXIN -->
+				<view class="cp-sub" v-if="canSub" @click="subscribe">
+					<uni-icons type="sound-filled" size="18" color="#2B6E37" />
+					<text>开启积分变动提醒（微信通知）</text>
+				</view>
+				<!-- #endif -->
 
 				<view class="hx-card">
 					<hx-title title="积分兑换" small />
@@ -51,16 +57,19 @@
 </template>
 
 <script>
-	import { hxGet, needLogin, toast } from '@/common/hometown.js'
+	import { hxGet, needLogin, toast, hxLoadTemplates, hxSubscribe } from '@/common/hometown.js'
 
 	/** 我的文明积分：余额、排名、规则、明细（按村、按年度；每年 12 月 31 日清零） */
 	export default {
 		data() {
-			return { regionId: 0, d: null, error: '', logs: { items: [], page: 1, total: 0 } }
+			return { regionId: 0, d: null, error: '', logs: { items: [], page: 1, total: 0 }, canSub: false }
 		},
 		onLoad(e) {
 			this.regionId = parseInt((e && e.region_id) || 0) || 0
 			if (needLogin(this)) this.load()
+			hxLoadTemplates().then(t => {
+				this.canSub = !!(t && t.CIVIL)
+			})
 		},
 		onPullDownRefresh() {
 			this.load().finally(() => uni.stopPullDownRefresh())
@@ -77,6 +86,9 @@
 				}).catch(err => {
 					this.error = (err && err.msg) || '加载失败'
 				})
+			},
+			subscribe() {
+				hxSubscribe(['CIVIL']).then(n => toast(n ? '已开启，积分有变动会通知您' : '未开启提醒'))
 			},
 			more() {
 				if (this.loadingMore || this.logs.page >= this.logs.total) return
@@ -159,6 +171,22 @@
 		font-size: $hx-fs-body;
 		color: $hx-orange;
 		background: #FBEBDD;
+	}
+
+	.cp-sub {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		margin-bottom: 20rpx;
+		padding: 18rpx 0;
+		border-radius: 12rpx;
+		background: #fff;
+		font-size: $hx-fs-body;
+		color: $hx-green-text;
+
+		text {
+			margin-left: 8rpx;
+		}
 	}
 
 	.cp-text {

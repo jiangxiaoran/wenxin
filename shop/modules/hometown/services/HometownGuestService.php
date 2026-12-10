@@ -656,6 +656,11 @@ class HometownGuestService
         if ($notify !== '')
         {
             HometownNotify::site($m['user_id'], '【家乡】' . $notify);
+            $words = array('accept' => '已受理', 'reply' => '已回复', 'finish' => '已办结', 'close' => '已关闭');
+            HometownNotify::push($m['user_id'], 'GUEST', array(
+                'title' => $m['title'], 'status' => isset($words[$key]) ? $words[$key] : '有进展',
+                'remark' => isset($data['reply']) ? $data['reply'] : ($remark !== '' ? $remark : $notify), 'page_query' => 'id=' . $m['id'],
+            ));
         }
         self::forgetStats($m['region_id']);
         HometownCache::bump();
@@ -698,6 +703,7 @@ class HometownGuestService
             self::releaseAppointment($a, 'CANCELLED', $remark);
             HometownAdminLogService::write($adminId, 'GUEST', 'APPT_CANCEL', $a['id'], $a['region_id'], $a, array('reason' => $remark));
             HometownNotify::site($a['user_id'], '【家乡】您预约的 ' . self::slotText($a) . ' 面谈已取消：' . $remark);
+            HometownNotify::push($a['user_id'], 'APPOINTMENT', array('title' => '预约面谈', 'status' => '已取消', 'time' => self::slotText($a), 'remark' => $remark, 'page_query' => 'mode=mine&tab=appt'));
             return '已取消';
         }
         $data = array('status' => $map[$key][1], 'updated_at' => HometownDb::now());
@@ -710,6 +716,7 @@ class HometownGuestService
         if ($key === 'confirm')
         {
             HometownNotify::site($a['user_id'], '【家乡】您预约的 ' . self::slotText($a) . ' 面谈已确认，请按时到村委会。' . ($remark !== '' ? $remark : ''));
+            HometownNotify::push($a['user_id'], 'APPOINTMENT', array('title' => '预约面谈', 'status' => '已确认', 'time' => self::slotText($a), 'remark' => '请按时到村委会' . ($remark !== '' ? '：' . $remark : ''), 'page_query' => 'mode=mine&tab=appt'));
         }
         $msg = array('confirm' => '已确认', 'done' => '已完成', 'noshow' => '已标记未到');
         return $msg[$key];

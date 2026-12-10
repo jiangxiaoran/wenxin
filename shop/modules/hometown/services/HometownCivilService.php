@@ -204,6 +204,10 @@ class HometownCivilService
                 continue;
             }
             $ok++;
+            HometownNotify::push($uid, 'CIVIL', array(
+                'title' => $title, 'status' => ($points > 0 ? '+' : '') . $points, 'remark' => '当前余额 ' . $res . ' 分', 'name' => $region['name'],
+                'page_query' => 'region_id=' . $region['id'],
+            ));
             HometownNotify::site($uid, '【家乡】' . ($points > 0
                 ? '您在「' . $region['name'] . '」获得 ' . $points . ' 文明积分：' . $title . '。'
                 : '您在「' . $region['name'] . '」的文明积分扣减 ' . abs($points) . '：' . $title . '。'));
@@ -370,6 +374,10 @@ class HometownCivilService
             }
             HometownCache::quotaAdd($key . '_' . $member, 86400 * 40);
             HometownNotify::site($r['user_id'], '【家乡】您在「' . $r['name'] . '」还有 ' . intval($r['balance']) . ' 文明积分，将于 12 月 31 日清零，请及时使用。');
+            HometownNotify::push($r['user_id'], 'CIVIL', array(
+                'title' => '文明积分即将清零', 'status' => '待使用', 'remark' => '还有 ' . intval($r['balance']) . ' 分，12 月 31 日清零', 'name' => $r['name'],
+                'page_query' => 'region_id=' . $r['region_id'],
+            ));
             $n++;
         }
         return $n;

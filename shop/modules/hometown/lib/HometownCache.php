@@ -106,6 +106,41 @@ class HometownCache
         return self::PREFIX . 'v' . self::version() . ':' . $key;
     }
 
+    /** 不随内容版本失效的键值（如微信 access_token），JSON 存取 */
+    public static function kvGet($key)
+    {
+        $r = self::redis();
+        if (!$r)
+        {
+            return null;
+        }
+        try
+        {
+            $v = $r->get(self::PREFIX . 'kv:' . $key);
+            return $v === false || $v === null ? null : json_decode($v, true);
+        }
+        catch (Exception $e)
+        {
+            return null;
+        }
+    }
+
+    public static function kvSet($key, $data, $ttl)
+    {
+        $r = self::redis();
+        if (!$r)
+        {
+            return;
+        }
+        try
+        {
+            $r->setex(self::PREFIX . 'kv:' . $key, max(1, intval($ttl)), json_encode($data, JSON_UNESCAPED_UNICODE));
+        }
+        catch (Exception $e)
+        {
+        }
+    }
+
     public static function getJson($key)
     {
         $r = self::redis();

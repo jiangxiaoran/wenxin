@@ -42,13 +42,14 @@
 </template>
 
 <script>
-	import { hxGet, hxPost, needLogin, askBindMobile, openPage, toast } from '@/common/hometown.js'
+	import { hxGet, hxPost, needLogin, askBindMobile, openPage, toast, hxLoadTemplates, hxSubscribe } from '@/common/hometown.js'
 
 	export default {
 		data() {
 			return { regionId: 0, days: [], dayIndex: 0, slotId: 0, name: '', mobile: '', subject: '', loading: false, submitting: false, error: '' }
 		},
 		onLoad(e) {
+			hxLoadTemplates()
 			this.regionId = parseInt((e && e.region_id) || 0) || 0
 			const info = this.$state.userInfo || {}
 			this.name = info.user_nickname && !/^\d+$/.test(info.user_nickname) ? info.user_nickname : ''
@@ -84,7 +85,7 @@
 				if (this.mobile && !/^1\d{10}$/.test(this.mobile)) return toast('联系电话格式不正确')
 				if (this.subject.trim().length < 2) return toast('请简单写一下事由')
 				this.submitting = true
-				hxPost('Appointment&met=book', { slot_id: this.slotId, contact_name: this.name, contact_mobile: this.mobile, subject: this.subject }).then(() => {
+				hxSubscribe(['APPOINTMENT']).then(() => hxPost('Appointment&met=book', { slot_id: this.slotId, contact_name: this.name, contact_mobile: this.mobile, subject: this.subject })).then(() => {
 					uni.showModal({
 						title: '预约成功',
 						content: '村干部确认后会通知您，可在「我的预约」查看或取消。',

@@ -204,3 +204,52 @@ export default {
 	listUrl,
 	toast
 }
+
+/* ------------------------------------------------------------------
+ * 小程序订阅消息（一次性订阅）
+ * 用法：页面 onLoad 里调 hxLoadTemplates() 预取模板；在按钮点击处理函数里「最先」调用
+ *      hxSubscribe(['GUEST'])（微信要求必须由点击直接触发），再发业务请求。
+ * H5 / App 下什么都不做；用户拒绝或未配置模板也不影响业务。
+ * ------------------------------------------------------------------ */
+let TEMPLATES = null
+
+export function hxLoadTemplates() {
+	// #ifdef MP-WEIXIN
+	if (TEMPLATES) return Promise.resolve(TEMPLATES)
+	return hxGet('Notify&met=templates').then(d => {
+		TEMPLATES = d.templates || {}
+		return TEMPLATES
+	}).catch(() => ({}))
+	// #endif
+	// #ifndef MP-WEIXIN
+	return Promise.resolve({})
+	// #endif
+}
+
+export function hxSubscribe(scenes) {
+	// #ifdef MP-WEIXIN
+	const ids = (scenes || []).map(s => TEMPLATES && TEMPLATES[s]).filter(Boolean)
+	if (!ids.length) return Promise.resolve(0)
+	return new Promise(resolve => {
+		uni.requestSubscribeMessage({
+			tmplIds: ids,
+			success: res => {
+				const ok = ids.filter(id => res[id] === 'accept')
+				if (!ok.length) return resolve(0)
+				uni.login({
+					provider: 'weixin',
+					success: lr => {
+						hxPost('Notify&met=subscribe', { code: lr.code, accepted: ok.join(',') })
+							.then(d => resolve(d.count || 0)).catch(() => resolve(0))
+					},
+					fail: () => resolve(0)
+				})
+			},
+			fail: () => resolve(0)
+		})
+	})
+	// #endif
+	// #ifndef MP-WEIXIN
+	return Promise.resolve(0)
+	// #endif
+}

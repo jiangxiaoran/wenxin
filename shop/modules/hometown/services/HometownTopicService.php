@@ -429,6 +429,11 @@ class HometownTopicService
         if ($notify !== '' && $t['proposer_type'] === 'USER')
         {
             HometownNotify::site($t['proposer_id'], '【家乡】' . $notify);
+            $words = array('approve' => '已发布', 'reject' => '未立项', 'adopt' => '已采纳', 'partial' => '部分采纳', 'notadopt' => '暂不采纳');
+            HometownNotify::push($t['proposer_id'], 'TOPIC', array(
+                'title' => $t['title'], 'status' => isset($words[$key]) ? $words[$key] : '有进展', 'remark' => $remark !== '' ? $remark : $notify,
+                'page_query' => $key === 'reject' ? 'mode=mine' : 'id=' . $t['id'],
+            ));
         }
         HometownCache::bump();
         $msg = array(

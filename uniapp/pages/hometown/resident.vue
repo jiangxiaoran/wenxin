@@ -70,7 +70,7 @@
 </template>
 
 <script>
-	import { hxGet, hxPost, needLogin, askBindMobile, toast } from '@/common/hometown.js'
+	import { hxGet, hxPost, needLogin, askBindMobile, toast, hxLoadTemplates, hxSubscribe } from '@/common/hometown.js'
 
 	/** 村民认证：申请、查看状态、撤销（身份证号只存摘要和后 4 位） */
 	export default {
@@ -82,6 +82,7 @@
 			}
 		},
 		onLoad(e) {
+			hxLoadTemplates()
 			e = e || {}
 			this.regionId = parseInt(e.region_id || 0) || 0
 			this.regionName = e.name ? decodeURIComponent(e.name) : ''
@@ -107,10 +108,10 @@
 				if (!/^[一-龥·]{2,15}$/.test(f.real_name.trim())) return toast('请填写真实姓名')
 				if (!/^\d{17}[\dXx]$/.test(f.id_card.trim())) return toast('请填写 18 位身份证号')
 				this.submitting = true
-				hxPost('Resident&met=apply', {
+				hxSubscribe(['RESIDENT']).then(() => hxPost('Resident&met=apply', {
 					region_id: this.regionId, real_name: f.real_name.trim(), id_card: f.id_card.trim(),
 					household_no: f.household_no, is_household_head: f.is_household_head ? 1 : 0
-				}).then(() => {
+				})).then(() => {
 					this.form.id_card = ''
 					toast('已提交，等待村委审核')
 					return this.load()

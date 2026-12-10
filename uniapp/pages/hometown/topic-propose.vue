@@ -32,13 +32,14 @@
 </template>
 
 <script>
-	import { hxPost, hxUpload, needLogin, askBindMobile, toast } from '@/common/hometown.js'
+	import { hxPost, hxUpload, needLogin, askBindMobile, toast, hxLoadTemplates, hxSubscribe } from '@/common/hometown.js'
 
 	export default {
 		data() {
 			return { regionId: 0, title: '', content: '', images: [], submitting: false }
 		},
 		onLoad(e) {
+			hxLoadTemplates()
 			this.regionId = parseInt((e && e.region_id) || 0) || 0
 		},
 		methods: {
@@ -58,7 +59,7 @@
 				if (this.title.trim().length < 4) return toast('议题至少 4 个字')
 				if (this.content.trim().length < 10) return toast('请把背景和建议写清楚一些')
 				this.submitting = true
-				hxPost('Topic&met=propose', { region_id: this.regionId, title: this.title, content: this.content, images: JSON.stringify(this.images) }).then(() => {
+				hxSubscribe(['TOPIC']).then(() => hxPost('Topic&met=propose', { region_id: this.regionId, title: this.title, content: this.content, images: JSON.stringify(this.images) })).then(() => {
 					uni.showModal({
 						title: '提交成功',
 						content: '村委审核通过后会发布，并通过站内信通知您。',

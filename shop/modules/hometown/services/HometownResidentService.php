@@ -190,6 +190,7 @@ class HometownResidentService
         {
             throw new HometownException('未知操作', 'BAD_ACTION');
         }
+        $done = array('approve' => '已通过', 'reject' => '已驳回', 'revoke' => '已撤销');
         HometownDb::update('hx_resident', $data, '`id`=' . intval($r['id']) . ' AND `status`=' . HometownDb::str($r['status']));
         if (HometownDb::affectedRows() < 1)
         {
@@ -199,7 +200,7 @@ class HometownResidentService
         $logOld = array('status' => $r['status'], 'real_name' => self::maskName($r['real_name']));
         HometownAdminLogService::write($adminId, 'RESIDENT', strtoupper($key), $r['id'], $r['region_id'], $logOld, array('status' => $data['status'], 'remark' => $remark));
         HometownNotify::site($r['user_id'], '【家乡】' . $msg);
-        $done = array('approve' => '已通过', 'reject' => '已驳回', 'revoke' => '已撤销');
+        HometownNotify::push($r['user_id'], 'RESIDENT', array('title' => $regionName . '村民认证', 'status' => $done[$key], 'remark' => $remark !== '' ? $remark : $msg, 'name' => $regionName));
         return $done[$key];
     }
 

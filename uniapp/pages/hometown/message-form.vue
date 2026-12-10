@@ -61,7 +61,7 @@
 </template>
 
 <script>
-	import { hxPost, hxUpload, needLogin, askBindMobile, openPage, toast } from '@/common/hometown.js'
+	import { hxPost, hxUpload, needLogin, askBindMobile, openPage, toast, hxLoadTemplates, hxSubscribe } from '@/common/hometown.js'
 
 	const META = {
 		MESSAGE: { title: '在线留言', tip: '有建议、诉求或想咨询的事，留言给村干部，办理进度会通知您。' },
@@ -84,6 +84,7 @@
 			}
 		},
 		onLoad(e) {
+			hxLoadTemplates()
 			e = e || {}
 			this.regionId = parseInt(e.region_id || 0) || 0
 			this.channel = META[e.channel] ? e.channel : 'MESSAGE'
@@ -113,11 +114,11 @@
 				if (this.content.trim().length < 5) return toast('请把情况写清楚一些')
 				if (this.mobile && !/^1\d{10}$/.test(this.mobile)) return toast('联系电话格式不正确')
 				this.submitting = true
-				hxPost('Message&met=create', {
+				hxSubscribe(['GUEST']).then(() => hxPost('Message&met=create', {
 					region_id: this.regionId, channel: this.channel, category: this.category,
 					title: (this.channel === 'REPORT' ? '【' + this.reportType + '】' : '') + this.title.trim(), content: this.content, images: JSON.stringify(this.images),
 					contact_mobile: this.mobile, is_anonymous: this.anonymous ? 1 : 0, is_public: this.isPublic ? 1 : 0
-				}).then(() => {
+				})).then(() => {
 					uni.showModal({
 						title: '提交成功',
 						content: this.channel === 'REPORT' ? '已交镇街办理，可在「我的留言」查看进度。' : '村干部会尽快办理，办理进度会通知您。',
