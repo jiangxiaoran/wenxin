@@ -33,11 +33,13 @@ class HometownBootstrap
         require_once $base . '/lib/HometownCache.php';
         require_once $base . '/lib/HometownHtml.php';
         require_once $base . '/lib/HometownAuth.php';
+        require_once $base . '/lib/HometownMember.php';
         require_once $base . '/services/HometownRegionService.php';
         require_once $base . '/services/HometownContentService.php';
         require_once $base . '/services/HometownPageService.php';
         require_once $base . '/services/HometownSearchService.php';
         require_once $base . '/services/HometownUserHomeService.php';
+        require_once $base . '/services/HometownBoardService.php';
         require_once $base . '/services/HometownAdminLogService.php';
         require_once $base . '/services/HometownAdminSchema.php';
         require_once $base . '/services/HometownAdminCrudService.php';

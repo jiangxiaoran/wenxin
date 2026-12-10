@@ -33,7 +33,13 @@ trait HometownCtlTrait
 
     protected function hxUid()
     {
-        return intval(Zero_Perm::getUserId());
+        $uid = intval(Zero_Perm::getUserId());
+        if ($uid <= 0 && Zero_Perm::checkUserPerm())
+        {
+            // 父类只在统计插件开启时解析登录态，这里显式校验 perm_id/perm_key（或 Cookie）
+            $uid = intval(Zero_Perm::getUserId());
+        }
+        return $uid;
     }
 
     protected function hxRequireLogin()

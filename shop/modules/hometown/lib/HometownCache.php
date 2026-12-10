@@ -196,4 +196,42 @@ class HometownCache
             return true;
         }
     }
+
+    /** 配额计数：只读当前值（不累加），配合 quotaAdd 实现「成功后才计数」 */
+    public static function quotaUsed($bucket)
+    {
+        $r = self::redis();
+        if (!$r)
+        {
+            return 0;
+        }
+        try
+        {
+            return intval($r->get(self::PREFIX . 'q:' . $bucket));
+        }
+        catch (Exception $e)
+        {
+            return 0;
+        }
+    }
+
+    public static function quotaAdd($bucket, $window)
+    {
+        $r = self::redis();
+        if (!$r)
+        {
+            return;
+        }
+        try
+        {
+            $k = self::PREFIX . 'q:' . $bucket;
+            if (intval($r->incr($k)) === 1)
+            {
+                $r->expire($k, intval($window));
+            }
+        }
+        catch (Exception $e)
+        {
+        }
+    }
 }

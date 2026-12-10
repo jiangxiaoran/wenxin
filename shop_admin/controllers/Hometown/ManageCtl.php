@@ -96,6 +96,9 @@ class Hometown_ManageCtl extends AdminController
     public function tag()     { $this->page('tag'); }
     public function admin()   { $this->page('admin'); }
     public function log()     { $this->page('log'); }
+    public function board()   { $this->page('board'); }
+    public function candidate(){ $this->page('candidate'); }
+    public function vote()    { $this->page('vote'); }
 
     /** 新增/编辑弹窗 */
     public function edit()
@@ -190,6 +193,27 @@ class Hometown_ManageCtl extends AdminController
             $remark = isset($_REQUEST['remark']) && is_string($_REQUEST['remark']) ? $_REQUEST['remark'] : '';
             HometownAdminCrudService::auditContent($this->adminId(), i('id', 0), i('pass', 0) === 1, $remark);
             return $this->hxOk(array(), '审核完成');
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
+    /** 列表行按钮（榜单开始/结束/确认公示、候选人审核冻结、作废选票等） */
+    public function action()
+    {
+        try
+        {
+            $this->hxBoot();
+            $key = isset($_REQUEST['key']) && is_string($_REQUEST['key']) ? $_REQUEST['key'] : '';
+            $remark = isset($_REQUEST['remark']) && is_string($_REQUEST['remark']) ? $_REQUEST['remark'] : '';
+            if (!preg_match('/^[a-z]{2,20}$/', $key))
+            {
+                throw new HometownException('未知操作', 'BAD_ACTION');
+            }
+            $msg = HometownAdminCrudService::action($this->entity(), $this->adminId(), i('id', 0), $key, $remark);
+            return $this->hxOk(array(), $msg);
         }
         catch (Exception $e)
         {

@@ -278,7 +278,7 @@
 					<view v-else-if="b.type === 'BOARD_SLIDER'" class="hx-card">
 						<hx-title :title="b.title" />
 						<scroll-view scroll-x class="hx-hscroll hx-bleed" :show-scrollbar="false" @scroll="onBoardScroll">
-							<view class="hx-board" v-for="bd in b.data" :key="bd.id">
+							<view class="hx-board" v-for="bd in b.data" :key="bd.id" @click="openBoard(bd.id)">
 								<text class="hx-board-name">{{ bd.name }}</text>
 								<view class="hx-board-row" v-for="m in bd.top" :key="m.id">
 									<hx-img :src="m.avatar" width="60rpx" height="60rpx" round :text="m.name" />
@@ -299,7 +299,7 @@
 
 					<!-- 村级荣誉榜（Tab） -->
 					<view v-else-if="b.type === 'VILLAGE_BOARD'" class="hx-card">
-						<hx-title :title="b.title" />
+						<hx-title :title="b.title" more="查看全部" @more="openBoard(b.data[boardTab] && b.data[boardTab].id)" />
 						<view class="hx-vtabs">
 							<view v-for="(bd, i) in b.data" :key="bd.id" class="hx-vtab" :class="{ on: i === boardTab }" @click="boardTab = i">
 								<text>{{ bd.name }}</text>
@@ -307,7 +307,7 @@
 							</view>
 						</view>
 						<block v-if="b.data[boardTab]">
-							<view class="hx-vrow" v-for="m in b.data[boardTab].top" :key="m.id">
+							<view class="hx-vrow" v-for="m in b.data[boardTab].top" :key="m.id" @click="openBoard(b.data[boardTab].id)">
 								<hx-img :src="m.avatar" width="80rpx" height="80rpx" round :text="m.name" />
 								<view class="hx-board-info">
 									<text class="hx-vrow-name">{{ m.name }}</text>
@@ -383,6 +383,9 @@
 			if (this.regionId !== '' && this.regionId !== null) this.load()
 		},
 		methods: {
+			openBoard(id) {
+				if (id) openPage('/pages/hometown/board?id=' + id)
+			},
 			load() {
 				this.loading = true
 				this.error = ''

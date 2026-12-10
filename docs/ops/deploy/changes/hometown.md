@@ -71,10 +71,21 @@
   - `Content&met=lists` 返回新增 `banners`：取 `hx_banner.position = 栏目编码` 的头图（如 `CELEBRITY` 名人馆头图）。
 - **种子数据（004）**：按效果图校对文案：由来引文、鸟迹书段落、非遗三则故事（天雨粟/鬼夜哭/龙潜藏）+ 提示 + 三项保护、名人标签、大事记 7 条、村史村志小标题、名人馆头图。仍只用 INSERT，库里已有数据不会被覆盖。
 - **配图**：首批内容图片仍为空（显示绿色占位），上线前需在后台上传**有授权**的实拍图。效果图里的图片只在本机做演示用（`shop/data/upload/hometown-demo/`，已被 git 忽略，不上传、不上线）。
-- **本机预览工具**（不在仓库内）：`C:\Users\ammie	ools\hometown-preview`，`php -S 127.0.0.1:8099 router.php` 后打开 `/preview.html?page=pages/index/hometown`；改完页面先运行 `php build.php`。
+- **本机预览工具**（不在仓库内）：`C:\Users\ammie\tools\hometown-preview`，`php -S 127.0.0.1:8099 router.php` 后打开 `/preview.html?page=pages/index/hometown`；改完页面先运行 `php build.php`。
+## 第二期（P1 治理互动）
+
+### 1. 排行榜评选投票（设计 §4.5）
+- **前台接口** `shop/controllers/Hometown/BoardCtl.php`：`lists`（区域榜单+前三）、`detail`（排名+本人今日剩余票数）、`candidate`（事迹）、`vote`（仅 POST）。逻辑在 `services/HometownBoardService.php`。
+- **投票防刷**：须登录且绑定手机号；每人每榜每天 N 票、同一候选人每天 M 票（事务内锁本人当天投票行再判断，`hx_vote_log` 唯一键兜底）；同设备每天不超过 N 票、同 IP 每天不超过 N×20 票（Redis，只统计成功的票）；单候选人 10 分钟增票超过阈值自动冻结并写后台日志。
+- **阶段**：草稿 → 开始投票 → 到点自动截止（或手动结束）→ 后台「确认公示」写入最终名次（同票同名次，冻结者不排名）→ 归档。确认前前台只显示实时票数、不显示最终名次。认定型榜单（星级文明户等）无投票，直接「发布」。
+- **后台**：家乡 → 排行榜评选（菜单 93040–93043，SQL `006_p1_admin_menu.sql`）：榜单（开始/结束/重新计票/确认公示/发布/归档）、候选人（通过/驳回/冻结/解冻）、投票记录（按榜单/日期/IP/设备查，作废须填原因，票数按明细重算）。所有动作写 `hx_admin_log`。投票开始后不能改限票规则、不能新增或驳回候选人；有票的候选人不能删除。
+- **前端页面** `pages/hometown/board.vue`（按效果图「排行榜」）：同类榜单切换、领奖台前三、第 4 名起列表、投票按钮（已投/用完/核查中三态）、事迹弹层、评选规则；镇/村首页的榜单区块点击进入。
+- **登录态修正**：`HometownCtlTrait::hxUid()` 在父类未解析登录时显式调用 `Zero_Perm::checkUserPerm()`（原来只有开了统计插件才会解析 perm_id/perm_key，家乡需要登录的接口拿不到用户）。
+- **SQL**：本期无表结构变更（`hx_board/hx_candidate/hx_vote_log` 已在 001 建好）。上线只需执行 006（可重复执行）。本机演示数据 `local_p1_board_voting.sql` 在仓库外，**禁止在测站/生产执行**。
+
 ## 部署勾选（测站，待确认后执行）
 
-1. [ ] 备份库；按 001 → 004 执行 SQL（**不执行 005**）
+1. [ ] 备份库；按 001 → 004 执行 SQL（**不执行 005**），再执行 006（第二期后台菜单）
 2. [ ] 上传后端新增文件；`shop/modules/hometown/config/` 下按需放 `hometown.local.json`
 3. [ ] 用 HBuilderX 重新发行 H5（`wap/`）与微信小程序；发行前确认 `http.js` baseUrl
 4. [ ] 冒烟：家乡 Tab → 圣城街道首页 → 下辖村 → 三元朱村 → 村史村志/大事记；搜索「村」；选择家乡；后台「家乡」菜单增删改、村管理员只见本村、审核

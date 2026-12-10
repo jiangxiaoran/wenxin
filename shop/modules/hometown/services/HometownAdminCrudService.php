@@ -42,6 +42,11 @@ class HometownAdminCrudService
             {
                 $f['item_types'] = HometownConstants::itemTypes();
             }
+            elseif ($f['type'] === 'board')
+            {
+                $f['type'] = 'select';
+                $f['options'] = self::boardOptions($adminId);
+            }
             $fields[] = $f;
         }
         $filters = isset($def['filters']) ? $def['filters'] : array();
@@ -51,6 +56,11 @@ class HometownAdminCrudService
             {
                 $flt['type'] = 'select';
                 $flt['options'] = self::columnOptions();
+            }
+            elseif ($flt['type'] === 'board')
+            {
+                $flt['type'] = 'select';
+                $flt['options'] = self::boardOptions($adminId);
             }
         }
         unset($flt);
@@ -64,7 +74,8 @@ class HometownAdminCrudService
             'filters'       => $filters,
             'fields'        => $fields,
             'dialog'        => isset($def['dialog']) ? $def['dialog'] : array(560, 480),
-            'region_filter' => $def['scope'] === 'region' || $def['scope'] === 'self' || $entity === 'admin',
+            'actions'       => isset($def['actions']) ? $def['actions'] : array(),
+            'region_filter' => $def['scope'] === 'region' || $def['scope'] === 'self' || $def['scope'] === 'board' || $entity === 'admin',
             'regions'       => $regionOpts,
             'is_platform'   => $platform,
             'readonly'      => !empty($def['readonly']) || ($def['scope'] === 'platform' && !$platform),
@@ -137,6 +148,20 @@ class HometownAdminCrudService
         return $out;
     }
 
+    /** 可管理区域内的榜单（键为字符串，保持后台下拉顺序） */
+    public static function boardOptions($adminId)
+    {
+        $out = array();
+        foreach (HometownDb::fetchAll(
+            'SELECT b.`id`, b.`name`, b.`period_label`, r.`name` AS region_name FROM `hx_board` b LEFT JOIN `hx_region` r ON r.`id`=b.`region_id`'
+            . ' WHERE b.`deleted_at` IS NULL AND ' . HometownAuth::sqlFilter($adminId, 'b.`region_id`') . ' ORDER BY b.`region_id` ASC, b.`sort_order` ASC, b.`id` ASC LIMIT 500'
+        ) as $b)
+        {
+            $out[strval($b['id'])] = $b['region_name'] . ' · ' . $b['name'] . ($b['period_label'] !== '' ? '（' . $b['period_label'] . '）' : '');
+        }
+        return $out;
+    }
+
     public static function columnOptions()
     {
         $out = array();
@@ -184,6 +209,10 @@ class HometownAdminCrudService
             }
             $where[] = $f;
         }
+        elseif ($def['scope'] === 'board')
+        {
+            $where[] = "`biz_type`='BOARD' AND `biz_id` IN (SELECT `id` FROM `hx_board` WHERE " . HometownAuth::sqlFilter($adminId, '`region_id`') . ')';
+        }
         // 区域筛选
         $regionId = isset($params['region_id']) ? intval($params['region_id']) : 0;
         if ($regionId > 0)
@@ -191,6 +220,10 @@ class HometownAdminCrudService
             if ($def['scope'] === 'self')
             {
                 $where[] = '(`id`=' . $regionId . ' OR `parent_id`=' . $regionId . ')';
+            }
+            elseif ($def['scope'] === 'board')
+            {
+                $where[] = '`biz_id` IN (SELECT `id` FROM `hx_board` WHERE `region_id`=' . $regionId . ')';
             }
             else
             {
@@ -298,8 +331,13 @@ class HometownAdminCrudService
                 $accounts[intval($x['user_id'])] = $x['user_account'];
             }
         }
+        $boardInfo = self::boardEnrichData($entity, $list, $ids);
         foreach ($list as &$r)
         {
+            if ($boardInfo)
+            {
+                $r = self::boardEnrichRow($entity, $r, $boardInfo);
+            }
             if (isset($r['region_id']))
             {
                 $rid = intval($r['region_id']);
@@ -407,6 +445,11 @@ class HometownAdminCrudService
         if ($def['scope'] === 'self')
         {
             HometownAuth::assertRegion($adminId, $row['id']);
+            return;
+        }
+        if ($def['scope'] === 'board')
+        {
+            HometownAuth::assertRegion($adminId, intval(HometownDb::fetchValue('SELECT `region_id` FROM `hx_board` WHERE `id`=' . intval($row['biz_id']), 0)));
             return;
         }
         $rid = intval($row['region_id']);
@@ -1036,6 +1079,14 @@ class HometownAdminCrudService
         }
         $row = self::loadRow($def, $id);
         self::assertRowAccess($def, $adminId, $row, true);
+        if ($entity === 'board' && in_array(HometownBoardService::effectiveStage($row), array('VOTING', 'COUNTING'), true))
+        {
+            throw new HometownException('投票进行中或待确认的榜单不能删除', 'BAD_STAGE');
+        }
+        if ($entity === 'candidate' && HometownDb::count("SELECT COUNT(*) FROM `hx_vote_log` WHERE `biz_type`='BOARD' AND `target_id`=" . intval($id)) > 0)
+        {
+            throw new HometownException('该候选人已有投票记录，不能删除；如需取消请「冻结」或「驳回」', 'HAS_VOTES');
+        }
         if ($entity === 'region')
         {
             $kids = HometownDb::count('SELECT COUNT(*) FROM `hx_region` WHERE `parent_id`=' . intval($id) . ' AND `deleted_at` IS NULL');
@@ -1069,6 +1120,137 @@ class HometownAdminCrudService
         }
         HometownCache::bump();
         return true;
+    }
+
+    // ---------------------------------------------------------------- 排行榜（逻辑在 HometownBoardService）
+
+    private static function beforeBoard($adminId, $data, $old, $virtual)
+    {
+        if (isset($data['code']))
+        {
+            $data['code'] = strtoupper($data['code']);
+            if (!preg_match('/^[A-Z][A-Z0-9_]{1,31}$/', $data['code']))
+            {
+                throw new HometownException('编码只能用大写字母、数字和下划线，且以字母开头', 'BAD_CODE');
+            }
+        }
+        $rid = isset($data['region_id']) ? intval($data['region_id']) : ($old ? intval($old['region_id']) : 0);
+        $code = isset($data['code']) ? $data['code'] : ($old ? $old['code'] : '');
+        if (HometownDb::count(
+            'SELECT COUNT(*) FROM `hx_board` WHERE `region_id`=' . $rid . ' AND `code`=' . HometownDb::str($code)
+            . ' AND `deleted_at` IS NULL' . ($old ? ' AND `id`<>' . intval($old['id']) : '')
+        ) > 0)
+        {
+            throw new HometownException('该区域已有相同编码的榜单', 'DUPLICATE_CODE');
+        }
+        return HometownBoardService::beforeSaveBoard($adminId, $data, $old);
+    }
+
+    private static function beforeCandidate($adminId, $data, $old, $virtual)
+    {
+        return HometownBoardService::beforeSaveCandidate($adminId, $data, $old);
+    }
+
+    private static function boardEnrichData($entity, $list, $ids)
+    {
+        if ($entity === 'board')
+        {
+            $stat = array();
+            foreach (HometownDb::fetchAll(
+                "SELECT `board_id`, COUNT(*) AS c, SUM(IF(`status`='APPROVED' OR `status`='FROZEN', `vote_count`, 0)) AS v FROM `hx_candidate` WHERE `board_id` IN (" . HometownDb::ids($ids) . ') GROUP BY `board_id`'
+            ) as $x)
+            {
+                $stat[intval($x['board_id'])] = $x;
+            }
+            return array('stat' => $stat);
+        }
+        if ($entity === 'candidate' || $entity === 'vote')
+        {
+            $bids = array();
+            $cids = array();
+            foreach ($list as $r)
+            {
+                $bids[] = $entity === 'vote' ? $r['biz_id'] : $r['board_id'];
+                if ($entity === 'vote')
+                {
+                    $cids[] = $r['target_id'];
+                }
+            }
+            $boards = array();
+            foreach (HometownDb::fetchAll('SELECT `id`,`name`,`period_label` FROM `hx_board` WHERE `id` IN (' . HometownDb::ids($bids) . ')') as $x)
+            {
+                $boards[intval($x['id'])] = $x['name'] . ($x['period_label'] !== '' ? '（' . $x['period_label'] . '）' : '');
+            }
+            $cands = array();
+            if ($cids)
+            {
+                foreach (HometownDb::fetchAll('SELECT `id`,`name` FROM `hx_candidate` WHERE `id` IN (' . HometownDb::ids($cids) . ')') as $x)
+                {
+                    $cands[intval($x['id'])] = $x['name'];
+                }
+            }
+            return array('boards' => $boards, 'cands' => $cands);
+        }
+        return null;
+    }
+
+    private static function boardEnrichRow($entity, $r, $info)
+    {
+        if ($entity === 'board')
+        {
+            $st = isset($info['stat'][intval($r['id'])]) ? $info['stat'][intval($r['id'])] : null;
+            $r['candidate_count'] = $st ? intval($st['c']) : 0;
+            $r['vote_total'] = $r['board_type'] === 'VOTE' ? ($st ? intval($st['v']) : 0) : '-';
+            $r['stage_show'] = HometownBoardService::effectiveStage($r);
+            unset($r['rule_content']);
+        }
+        elseif ($entity === 'candidate')
+        {
+            $bid = intval($r['board_id']);
+            $r['board_name'] = isset($info['boards'][$bid]) ? $info['boards'][$bid] : ('#' . $bid);
+            unset($r['intro']);
+        }
+        elseif ($entity === 'vote')
+        {
+            $bid = intval($r['biz_id']);
+            $cid = intval($r['target_id']);
+            $r['board_name'] = isset($info['boards'][$bid]) ? $info['boards'][$bid] : ('#' . $bid);
+            $r['candidate_name'] = isset($info['cands'][$cid]) ? $info['cands'][$cid] : ('#' . $cid);
+            $r['is_void'] = strval(intval($r['is_void']));
+        }
+        return $r;
+    }
+
+    /** 列表行按钮（schema actions）统一入口 */
+    public static function action($entity, $adminId, $id, $key, $remark)
+    {
+        $def = HometownAdminSchema::get($entity);
+        $allowed = false;
+        foreach (isset($def['actions']) ? $def['actions'] : array() as $a)
+        {
+            if ($a['key'] === $key)
+            {
+                $allowed = true;
+                if (!empty($a['prompt']) && trim($remark) === '')
+                {
+                    throw new HometownException('请填写原因', 'REMARK_REQUIRED');
+                }
+            }
+        }
+        if (!$allowed)
+        {
+            throw new HometownException('未知操作', 'BAD_ACTION');
+        }
+        switch ($entity)
+        {
+            case 'board':
+                return HometownBoardService::boardAction($adminId, $id, $key);
+            case 'candidate':
+                return HometownBoardService::candidateAction($adminId, $id, $key, $remark);
+            case 'vote':
+                return HometownBoardService::voidVote($adminId, $id, $remark);
+        }
+        throw new HometownException('未知操作', 'BAD_ACTION');
     }
 
     public static function auditContent($adminId, $id, $pass, $remark)

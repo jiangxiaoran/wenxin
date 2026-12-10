@@ -84,10 +84,10 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z]/', '', $HX_ENTITY) : 'reg
             }
             var text = (col.map && col.map[v] !== undefined) ? col.map[v] : v;
             if (col.fmt === 'status') {
-                var ok = (v === 'ENABLED' || v === 'ONLINE' || v === 'PUBLISHED');
-                var warn = (v === 'PENDING' || v === 'DRAFT');
+                var ok = (v === 'ENABLED' || v === 'ONLINE' || v === 'PUBLISHED' || v === 'APPROVED' || v === 'VOTING' || v === '0');
+                var warn = (v === 'PENDING' || v === 'DRAFT' || v === 'COUNTING' || v === 'NOMINATING' || v === 'FROZEN');
                 var cls = ok ? 'label-success' : (warn ? 'label-warning' : 'label-default');
-                if (v === 'REJECTED') cls = 'label-danger';
+                if (v === 'REJECTED' || v === '1') cls = 'label-danger';
                 return '<span class="label ' + cls + '">' + esc(text) + '</span>';
             }
             return (text === null || text === undefined || text === '') ? '<span class="text-muted">-</span>' : esc(text);
@@ -133,10 +133,19 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z]/', '', $HX_ENTITY) : 'reg
         $.each(META.columns, function (_, c) {
             cols.push({field: c.field, title: c.title, align: c.align || 'center', width: c.width || undefined, formatter: fmt(c)});
         });
-        if (!META.readonly || ENTITY === 'content') {
-            cols.push({field: 'operate', title: '操作', align: 'center', width: 170, formatter: function (v, row) {
+        var ACTIONS = META.actions || [];
+        var actionOn = function (a, row) {
+            var ok = true;
+            $.each(a.when || {}, function (k, vals) { if ($.inArray(String(row[k]), vals) < 0) ok = false; });
+            return ok;
+        };
+        if (!META.readonly || ENTITY === 'content' || ACTIONS.length) {
+            cols.push({field: 'operate', title: '操作', align: 'center', width: ACTIONS.length ? 230 : 170, formatter: function (v, row) {
                 var h = '<div class="operating" data-id="' + row.id + '">';
                 if (!META.readonly) h += '<a href="javascript:;" class="btn-edit">编辑</a>';
+                $.each(ACTIONS, function (_, a) {
+                    if (actionOn(a, row)) h += '<a href="javascript:;" class="btn-act" data-key="' + esc(a.key) + '">' + esc(a.label) + '</a>';
+                });
                 if (ENTITY === 'content' && row.status === 'PENDING') {
                     h += '<a href="javascript:;" class="btn-pass">通过</a><a href="javascript:;" class="btn-reject">驳回</a>';
                 }
@@ -177,6 +186,26 @@ $HX_ENTITY = isset($HX_ENTITY) ? preg_replace('/[^a-z]/', '', $HX_ENTITY) : 'reg
                     else tip(res && res.msg, true);
                 });
             });
+        });
+        $grid.on('click', '.btn-act', function () {
+            var id = $(this).closest('.operating').data('id');
+            var key = $(this).data('key');
+            var a = null;
+            $.each(ACTIONS, function (_, x) { if (x.key === key) a = x; });
+            if (!a) return;
+            var send = function (remark) {
+                Public.ajaxPost(api('action'), {id: id, key: key, remark: remark || ''}, function (res) {
+                    if (res && res.status == 200) { tip(res.msg); $grid.bootstrapTable('refresh'); } else tip(res && res.msg, true);
+                });
+            };
+            if (a.prompt) {
+                var remark = window.prompt(a.prompt, '');
+                if (remark === null) return;
+                if ($.trim(remark) === '') { tip('请填写原因', true); return; }
+                send(remark);
+            } else {
+                $.dialog.confirm(a.confirm || ('确认' + a.label + '？'), function () { send(''); });
+            }
         });
         $grid.on('click', '.btn-pass', function () {
             var id = $(this).closest('.operating').data('id');

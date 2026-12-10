@@ -776,6 +776,16 @@
 					}
 				},
 				{
+					"path": "board",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "排行榜",
+						"backgroundColor": "#F2F1EE",
+						"enablePullDownRefresh": true
+					}
+				},
+				{
 					"path": "soon",
 					"style": {
 						"navigationStyle": "custom",

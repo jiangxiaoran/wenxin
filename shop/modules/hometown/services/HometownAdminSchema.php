@@ -11,6 +11,9 @@ if (!defined('ROOT_PATH'))
  *   self     —— 实体本身就是区域（hx_region），按自身 id 校验数据权限
  *   region   —— 表含 region_id，按 region_id 校验数据权限
  *   platform —— 全局数据，仅平台运营可写，所有管理员可读
+ *   board    —— 投票明细（hx_vote_log），按所属榜单的区域校验数据权限
+ * actions:
+ *   列表行按钮 {key,label,when:{字段:[值]},confirm|prompt}，提交到 Hometown_Manage&met=action，由 HometownAdminCrudService::action 分发
  * delete:
  *   soft —— 写 deleted_at；hard —— 物理删除（删除前完整快照写 hx_admin_log）；none —— 不允许删除
  *
@@ -368,6 +371,146 @@ class HometownAdminSchema
                 'dialog'  => array(500, 380),
             ),
 
+            // ------------------------------------------------------------------ 排行榜与评选（P1）
+            'board' => array(
+                'title'   => '榜单管理',
+                'table'   => 'hx_board',
+                'module'  => 'BOARD',
+                'scope'   => 'region',
+                'delete'  => 'soft',
+                'order'   => '`region_id` ASC, `category` ASC, `sort_order` ASC, `id` ASC',
+                'search'  => array('name', 'code'),
+                'tips'    => array(
+                    '评选投票型：草稿 → 录入候选人 → 「开始投票」→ 到期自动截止（或「结束投票」）→ 核查后「确认公示」，确认前前台不显示最终名次。',
+                    '认定型（如星级文明户、美丽庭院）：录入上榜人后直接「发布」，前台按排序展示，无投票。',
+                    '投票开始后不能修改限票规则与开始时间；单个候选人 10 分钟内增票超过「冻结阈值」会自动冻结并记入操作日志。',
+                ),
+                'filters' => array(
+                    array('name' => 'category', 'label' => '归类', 'type' => 'select', 'options' => HometownBoardService::categories()),
+                    array('name' => 'stage', 'label' => '阶段', 'type' => 'select', 'options' => HometownBoardService::stages()),
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '区域', 'width' => 100),
+                    array('field' => 'name', 'title' => '榜单名称', 'align' => 'left'),
+                    array('field' => 'category', 'title' => '归类', 'width' => 90, 'map' => HometownBoardService::categories()),
+                    array('field' => 'board_type', 'title' => '类型', 'width' => 80, 'map' => self::boardTypes()),
+                    array('field' => 'period_label', 'title' => '期次', 'width' => 80),
+                    array('field' => 'candidate_count', 'title' => '候选/上榜', 'width' => 80),
+                    array('field' => 'vote_total', 'title' => '有效票', 'width' => 70),
+                    array('field' => 'vote_end_at', 'title' => '投票截止', 'width' => 140),
+                    array('field' => 'stage_show', 'title' => '阶段', 'width' => 90, 'fmt' => 'status', 'map' => HometownBoardService::stages()),
+                ),
+                'actions' => array(
+                    array('key' => 'start', 'label' => '开始投票', 'when' => array('board_type' => array('VOTE'), 'stage' => array('DRAFT', 'NOMINATING')), 'confirm' => '开始投票后不能再修改限票规则、不能新增候选人，确认开始？'),
+                    array('key' => 'stop', 'label' => '结束投票', 'when' => array('stage_show' => array('VOTING')), 'confirm' => '立即结束投票？结束后需「确认公示」才会显示最终名次。'),
+                    array('key' => 'recount', 'label' => '重新计票', 'when' => array('board_type' => array('VOTE'), 'stage_show' => array('VOTING', 'COUNTING')), 'confirm' => '按投票明细（不含作废票）重新汇总各候选人票数？'),
+                    array('key' => 'confirm', 'label' => '确认公示', 'when' => array('board_type' => array('VOTE'), 'stage_show' => array('COUNTING')), 'confirm' => '确认后按票数写入最终名次并在前台公示，冻结中的候选人不参与排名。确认公示？'),
+                    array('key' => 'publish', 'label' => '发布', 'when' => array('board_type' => array('CERTIFY'), 'stage' => array('DRAFT', 'NOMINATING', 'ARCHIVED')), 'confirm' => '发布后前台立即展示，确认发布？'),
+                    array('key' => 'archive', 'label' => '归档', 'when' => array('stage' => array('PUBLISHED')), 'confirm' => '归档后前台作为往期结果展示，确认归档？'),
+                ),
+                'fields'  => array(
+                    array('name' => 'region_id', 'label' => '区域', 'type' => 'region', 'required' => 1),
+                    array('name' => 'name', 'label' => '榜单名称', 'type' => 'text', 'required' => 1, 'max' => 20, 'help' => '如：农人榜、好人榜、星级文明户'),
+                    array('name' => 'code', 'label' => '编码', 'type' => 'text', 'required' => 1, 'max' => 32, 'help' => '同一区域唯一，如 FARMER、GOOD_PERSON、STAR_FAMILY'),
+                    array('name' => 'category', 'label' => '展示归类', 'type' => 'select', 'required' => 1, 'options' => HometownBoardService::categories(), 'default' => 'TOWN_RANK'),
+                    array('name' => 'board_type', 'label' => '类型', 'type' => 'select', 'required' => 1, 'options' => self::boardTypes(), 'default' => 'VOTE'),
+                    array('name' => 'period_label', 'label' => '期次', 'type' => 'text', 'max' => 20, 'help' => '如：2026年度'),
+                    array('name' => 'cover_icon', 'label' => '榜单图标', 'type' => 'image'),
+                    array('name' => 'vote_start_at', 'label' => '投票开始', 'type' => 'datetime', 'nullable' => 1, 'help' => '留空则点「开始投票」时立即开始'),
+                    array('name' => 'vote_end_at', 'label' => '投票截止', 'type' => 'datetime', 'nullable' => 1, 'help' => '评选投票型必填，到点自动截止'),
+                    array('name' => 'daily_votes', 'label' => '每人每天票数', 'type' => 'number', 'default' => 3, 'help' => '1–50'),
+                    array('name' => 'per_candidate_daily', 'label' => '同一人每天限投', 'type' => 'number', 'default' => 1, 'help' => '1–10'),
+                    array('name' => 'freeze_threshold', 'label' => '冻结阈值', 'type' => 'number', 'default' => 200, 'help' => '单个候选人 10 分钟增票超过该值自动冻结；0 为不检测'),
+                    array('name' => 'rule_content', 'label' => '评选规则', 'type' => 'rich'),
+                    array('name' => 'sort_order', 'label' => '排序', 'type' => 'number'),
+                ),
+                'dialog'  => array(760, 620),
+            ),
+
+            'candidate' => array(
+                'title'   => '候选人/上榜人',
+                'table'   => 'hx_candidate',
+                'module'  => 'BOARD',
+                'scope'   => 'region',
+                'delete'  => 'hard',
+                'order'   => '`board_id` DESC, `vote_count` DESC, `sort_order` ASC, `id` ASC',
+                'search'  => array('name', 'title'),
+                'tips'    => array(
+                    '上榜人员须本人授权（肖像与事迹），请在「授权材料」上传签字件；村管理员推荐的候选人需镇街审核通过后才能参评。',
+                    '投票开始后不能新增或驳回候选人；发现刷票请「冻结」后到「投票记录」作废可疑票，核查无误再「解冻」。',
+                ),
+                'filters' => array(
+                    array('name' => 'board_id', 'label' => '榜单', 'type' => 'board'),
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => self::candidateStatuses()),
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'board_name', 'title' => '榜单', 'width' => 130),
+                    array('field' => 'avatar', 'title' => '照片', 'width' => 60, 'fmt' => 'image'),
+                    array('field' => 'name', 'title' => '姓名/家庭', 'width' => 100),
+                    array('field' => 'title', 'title' => '称号', 'width' => 100),
+                    array('field' => 'region_name', 'title' => '所属', 'width' => 100),
+                    array('field' => 'star_level', 'title' => '星级', 'width' => 60),
+                    array('field' => 'vote_count', 'title' => '有效票', 'width' => 70),
+                    array('field' => 'rank_no', 'title' => '名次', 'width' => 60),
+                    array('field' => 'status', 'title' => '状态', 'width' => 80, 'fmt' => 'status', 'map' => self::candidateStatuses()),
+                ),
+                'actions' => array(
+                    array('key' => 'approve', 'label' => '通过', 'when' => array('status' => array('PENDING', 'REJECTED')), 'confirm' => '确认审核通过？'),
+                    array('key' => 'reject', 'label' => '驳回', 'when' => array('status' => array('PENDING', 'APPROVED')), 'prompt' => '请填写驳回原因（必填）'),
+                    array('key' => 'freeze', 'label' => '冻结', 'when' => array('status' => array('APPROVED')), 'prompt' => '请填写冻结原因（必填，冻结期间暂停投票）'),
+                    array('key' => 'unfreeze', 'label' => '解冻', 'when' => array('status' => array('FROZEN')), 'confirm' => '核查无误，恢复投票？'),
+                ),
+                'fields'  => array(
+                    array('name' => 'board_id', 'label' => '榜单', 'type' => 'board', 'required' => 1, 'create_only' => 1),
+                    array('name' => 'region_id', 'label' => '所属村/镇', 'type' => 'region', 'required' => 1, 'help' => '须为榜单所在镇街或其下辖村'),
+                    array('name' => 'name', 'label' => '姓名/家庭名', 'type' => 'text', 'required' => 1, 'max' => 30),
+                    array('name' => 'title', 'label' => '称号/事迹标签', 'type' => 'text', 'max' => 30, 'help' => '如：种植能手、孝老爱亲'),
+                    array('name' => 'avatar', 'label' => '照片', 'type' => 'image'),
+                    array('name' => 'intro', 'label' => '事迹介绍', 'type' => 'rich'),
+                    array('name' => 'star_level', 'label' => '星级', 'type' => 'number', 'help' => '星级文明户用，0–5'),
+                    array('name' => 'consent_file', 'label' => '授权材料', 'type' => 'image', 'help' => '本人签字的肖像/事迹公开授权书照片，仅后台可见'),
+                    array('name' => 'sort_order', 'label' => '排序', 'type' => 'number', 'help' => '认定型榜单按此排序'),
+                ),
+                'dialog'  => array(760, 600),
+            ),
+
+            'vote' => array(
+                'title'    => '投票记录',
+                'table'    => 'hx_vote_log',
+                'module'   => 'BOARD',
+                'scope'    => 'board',
+                'readonly' => 1,
+                'delete'   => 'none',
+                'order'    => '`id` DESC',
+                'search'   => array('client_ip', 'device_id'),
+                'tips'     => array(
+                    '每张票都有明细（会员、日期、IP、设备），作废须填写原因，作废后候选人票数自动按明细重算，结果公示后不能再作废。',
+                    '关键词可按 IP 或设备号查找同一来源的集中投票。',
+                ),
+                'filters'  => array(
+                    array('name' => 'biz_id', 'label' => '榜单', 'type' => 'board'),
+                    array('name' => 'is_void', 'label' => '有效性', 'type' => 'select', 'options' => array('0' => '有效', '1' => '已作废')),
+                    array('name' => 'vote_date', 'label' => '日期', 'type' => 'select', 'options' => self::recentDates(15)),
+                ),
+                'columns'  => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 70),
+                    array('field' => 'created_at', 'title' => '投票时间', 'width' => 150),
+                    array('field' => 'board_name', 'title' => '榜单', 'width' => 120),
+                    array('field' => 'candidate_name', 'title' => '候选人', 'width' => 90),
+                    array('field' => 'user_id', 'title' => '会员ID', 'width' => 80),
+                    array('field' => 'client_ip', 'title' => 'IP', 'width' => 120),
+                    array('field' => 'device_id', 'title' => '设备', 'width' => 120),
+                    array('field' => 'is_void', 'title' => '有效性', 'width' => 70, 'fmt' => 'status', 'map' => array('0' => '有效', '1' => '已作废')),
+                    array('field' => 'void_reason', 'title' => '作废原因', 'align' => 'left'),
+                ),
+                'actions'  => array(
+                    array('key' => 'void', 'label' => '作废', 'when' => array('is_void' => array('0')), 'prompt' => '请填写作废原因（必填，将记入操作日志）'),
+                ),
+                'fields'   => array(),
+            ),
+
             // ------------------------------------------------------------------ 字典（平台）
             'column' => array(
                 'title'   => '内容栏目',
@@ -443,7 +586,7 @@ class HometownAdminSchema
                 'order'    => '`id` DESC',
                 'search'   => array('module', 'action'),
                 'filters'  => array(
-                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限')),
+                    array('name' => 'module', 'label' => '模块', 'type' => 'select', 'options' => array('REGION' => '区域', 'CONTENT' => '内容', 'CONFIG' => '配置', 'AUTH' => '权限', 'BOARD' => '排行榜')),
                     array('name' => 'action', 'label' => '动作', 'type' => 'select', 'options' => array('CREATE' => '新增', 'UPDATE' => '修改', 'DELETE' => '删除', 'AUDIT' => '审核')),
                 ),
                 'columns'  => array(
@@ -526,6 +669,28 @@ class HometownAdminSchema
     public static function industryKinds()
     {
         return array('PILLAR' => '支柱产业', 'TRACK' => '重点发展赛道', 'MAIN' => '本村主要产业', 'SLOGAN' => '产业口号');
+    }
+
+    public static function boardTypes()
+    {
+        return array('VOTE' => '评选投票型', 'CERTIFY' => '认定型');
+    }
+
+    public static function candidateStatuses()
+    {
+        return array('PENDING' => '待审核', 'APPROVED' => '已通过', 'REJECTED' => '已驳回', 'FROZEN' => '冻结核查');
+    }
+
+    /** 最近 N 天（投票记录按日期筛选） */
+    public static function recentDates($n)
+    {
+        $out = array();
+        for ($i = 0; $i < $n; $i++)
+        {
+            $d = date('Y-m-d', strtotime('-' . $i . ' day'));
+            $out[$d] = $d;
+        }
+        return $out;
     }
 
     public static function honorLevels()

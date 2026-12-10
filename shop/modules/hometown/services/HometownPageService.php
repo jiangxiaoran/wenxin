@@ -300,44 +300,9 @@ class HometownPageService
         return $out;
     }
 
-    /** 已公示榜单（只读展示；评选投票在 P1） */
+    /** 首页榜单区块：已公示 + 投票中的榜单摘要（排名规则见 HometownBoardService） */
     public static function boards($regionId, $category, $top)
     {
-        $boards = HometownDb::fetchAll(
-            'SELECT `id`,`code`,`name`,`board_type`,`period_label` FROM `hx_board` WHERE `region_id`=' . intval($regionId)
-            . ' AND `category`=' . HometownDb::str($category)
-            . " AND `stage` IN ('PUBLISHED','ARCHIVED') AND `deleted_at` IS NULL ORDER BY `sort_order` ASC, `id` ASC LIMIT 6"
-        );
-        if (!$boards)
-        {
-            return array();
-        }
-        $out = array();
-        foreach ($boards as $b)
-        {
-            $cands = HometownDb::fetchAll(
-                'SELECT `id`,`name`,`avatar`,`title`,`star_level`,`vote_count`,`rank_no` FROM `hx_candidate`'
-                . ' WHERE `board_id`=' . intval($b['id']) . " AND `status`='APPROVED'"
-                . ' ORDER BY (`rank_no`=0) ASC, `rank_no` ASC, `sort_order` ASC, `vote_count` DESC, `id` ASC LIMIT ' . intval($top)
-            );
-            $i = 0;
-            foreach ($cands as &$c)
-            {
-                $i++;
-                $c['rank'] = intval($c['rank_no']) > 0 ? intval($c['rank_no']) : $i;
-                unset($c['rank_no']);
-                $c['id'] = intval($c['id']);
-                $c['vote_count'] = intval($c['vote_count']);
-            }
-            unset($c);
-            $out[] = array(
-                'id'           => intval($b['id']),
-                'name'         => $b['name'],
-                'board_type'   => $b['board_type'],
-                'period_label' => $b['period_label'],
-                'top'          => $cands,
-            );
-        }
-        return $out;
+        return HometownBoardService::summaries($regionId, $category, $top);
     }
 }
