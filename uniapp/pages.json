@@ -951,6 +951,16 @@
 					}
 				},
 				{
+					"path": "service",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "便民服务",
+						"enablePullDownRefresh": true,
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "map",
 					"style": {
 						"navigationStyle": "custom",

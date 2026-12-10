@@ -104,6 +104,10 @@ export function openLink(vm, type, value, needLogin) {
 			break
 		case 'MINIAPP': {
 			const parts = value.split('|')
+			if (!parts[0]) {
+				uni.showToast({ title: '该服务暂未开通，敬请期待', icon: 'none' })
+				break
+			}
 			// #ifdef MP-WEIXIN
 			uni.navigateToMiniProgram({ appId: parts[0], path: parts[1] || '' })
 			// #endif
@@ -145,7 +149,7 @@ export function openCrumb(item) {
 
 /** 频道（P0 只开放「我的家乡」） */
 /** 已开放的频道页（其余提示即将开放） */
-const CHANNEL_PAGES = { GOODS: '/pages/hometown/goods', INVEST: '/pages/hometown/invest' }
+const CHANNEL_PAGES = { GOODS: '/pages/hometown/goods', INVEST: '/pages/hometown/invest', CONVENIENCE: '/pages/hometown/service' }
 
 export function openChannel(ch) {
 	if (!ch || ch.code === 'HOME') return

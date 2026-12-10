@@ -1,6 +1,6 @@
 <template>
 	<view class="hx-page">
-		<hx-nav title="预约面谈" />
+		<hx-nav :title="bizType === 'AFFAIR' ? '预约办事' : '预约面谈'" />
 		<view class="hx-body">
 			<view class="ap-tip">选择时间后提交，村干部确认后会通知您，请按时到村委会。</view>
 
@@ -46,11 +46,13 @@
 
 	export default {
 		data() {
-			return { regionId: 0, days: [], dayIndex: 0, slotId: 0, name: '', mobile: '', subject: '', loading: false, submitting: false, error: '' }
+			return { regionId: 0, bizType: 'TALK', days: [], dayIndex: 0, slotId: 0, name: '', mobile: '', subject: '', loading: false, submitting: false, error: '' }
 		},
 		onLoad(e) {
 			hxLoadTemplates()
 			this.regionId = parseInt((e && e.region_id) || 0) || 0
+			this.bizType = (e && e.type) === 'AFFAIR' ? 'AFFAIR' : 'TALK'
+			if (this.bizType === 'AFFAIR') uni.setNavigationBarTitle({ title: '预约办事' })
 			const info = this.$state.userInfo || {}
 			this.name = info.user_nickname && !/^\d+$/.test(info.user_nickname) ? info.user_nickname : ''
 			this.load()
@@ -59,7 +61,7 @@
 			load() {
 				this.loading = true
 				this.error = ''
-				return hxGet('Appointment&met=slots', { region_id: this.regionId, biz_type: 'TALK' }).then(d => {
+				return hxGet('Appointment&met=slots', { region_id: this.regionId, biz_type: this.bizType }).then(d => {
 					this.days = d.days || []
 					this.dayIndex = 0
 					this.slotId = 0

@@ -58,7 +58,7 @@
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
 		{ code: 'INVEST', name: '产业招商', open: true },
-		{ code: 'CONVENIENCE', name: '便民服务', open: false },
+		{ code: 'CONVENIENCE', name: '便民服务', open: true },
 		{ code: 'GOODS', name: '好物直达', open: true },
 		{ code: 'AGRI', name: '农技在线', open: false }
 	]

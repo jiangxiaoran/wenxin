@@ -68,7 +68,7 @@
 	const CHANNELS = [
 		{ code: 'HOME', name: '我的家乡', open: true },
 		{ code: 'INVEST', name: '产业招商', open: true },
-		{ code: 'CONVENIENCE', name: '便民服务', open: false },
+		{ code: 'CONVENIENCE', name: '便民服务', open: true },
 		{ code: 'GOODS', name: '好物直达', open: true },
 		{ code: 'AGRI', name: '农技在线', open: false }
 	]
@@ -77,7 +77,7 @@
 	export default {
 		data() {
 			return {
-				regionId: 0, column: '', title: '', channels: CHANNELS, crumbs: [],
+				regionId: 0, column: '', title: '', withParent: 0, channels: CHANNELS, crumbs: [],
 				template: '', banner: null, subTabs: [], subTab: '', items: [], page: 0, total: 1, loading: false, error: ''
 			}
 		},
@@ -86,6 +86,8 @@
 			this.regionId = parseInt(e.region_id || 0) || 0
 			this.column = String(e.column || '').toUpperCase()
 			this.title = e.title ? decodeURIComponent(e.title) : ''
+			// 村里同时看所属镇发布的（便民类栏目）
+			this.withParent = e.with_parent === '1' ? 1 : 0
 			this.reload()
 		},
 		onPullDownRefresh() {
@@ -104,7 +106,7 @@
 			fetch(p) {
 				this.loading = true
 				this.error = ''
-				return hxGet('Content&met=lists', { region_id: this.regionId, column: this.column, sub_tab: this.subTab, page: p, rows: 20 }).then(d => {
+				return hxGet('Content&met=lists', { region_id: this.regionId, column: this.column, sub_tab: this.subTab, with_parent: this.withParent, page: p, rows: 20 }).then(d => {
 					this.items = p === 1 ? d.items : this.items.concat(d.items)
 					this.page = d.page
 					this.total = d.total
