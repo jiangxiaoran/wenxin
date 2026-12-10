@@ -79,11 +79,11 @@ class Hometown_InvestCtl extends PlatformController
             $uid = $this->hxRequireLogin();
             $this->hxRateLimit('invest_lead', 5);
             $in = array();
-            foreach (array('type', 'company', 'contact_name', 'mobile', 'remark', 'industry', 'visit_date', 'invest_range', 'land_need') as $k)
+            foreach (array('type', 'company', 'contact_name', 'mobile', 'remark', 'industry', 'visit_date', 'invest_range', 'land_need', 'quantity', 'deliver', 'house_type', 'package', 'address') as $k)
             {
                 $in[$k] = s($k, '');
             }
-            foreach (array('region_id', 'ref_id', 'people', 'share_uid') as $k)
+            foreach (array('region_id', 'ref_id', 'people', 'share_uid', 'area') as $k)
             {
                 $in[$k] = i($k, 0);
             }

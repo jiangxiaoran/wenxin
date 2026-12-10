@@ -151,7 +151,7 @@ class HometownInvestService
     public static function formMeta($type, $regionId, $refId, $uid = 0)
     {
         $types = self::leadTypes();
-        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG', 'BULK_PURCHASE'), true))
+        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG', 'BULK_PURCHASE', 'DECORATION'), true))
         {
             throw new HometownException('表单类型无效', 'BAD_TYPE');
         }
@@ -168,6 +168,16 @@ class HometownInvestService
             $out['project'] = array('id' => $b['product_id'], 'title' => $b['name'], 'region_name' => $b['region_name']);
             $out['bulk_unit'] = $b['unit'];
             return $out;
+        }
+        if ($type === 'DECORATION')
+        {
+            $out['title'] = '预约免费量房';
+            $out['house_types'] = HometownDecorService::houseTypes();
+            $out['packages'] = array();
+            foreach (HometownDecorService::packages($regionId) as $p)
+            {
+                $out['packages'][] = $p['name'];
+            }
         }
         $town = self::scopeTown($regionId);
         if ($town)
@@ -193,7 +203,7 @@ class HometownInvestService
     {
         $uid = intval($uid);
         $type = isset($in['type']) ? strval($in['type']) : '';
-        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG', 'BULK_PURCHASE'), true))
+        if (!in_array($type, array('VISIT', 'INTENT', 'PROJECT_MSG', 'BULK_PURCHASE', 'DECORATION'), true))
         {
             throw new HometownException('表单类型无效', 'BAD_TYPE');
         }
@@ -240,6 +250,37 @@ class HometownInvestService
             $form['product'] = $b['name'];
             $form['quantity'] = $qty;
             $form['deliver'] = self::clip(isset($in['deliver']) ? $in['deliver'] : '', 30);
+        }
+        elseif ($type === 'DECORATION')
+        {
+            if ($uid <= 0)
+            {
+                throw new HometownException('请先登录，量房后的报价会发到您的账户', 'UNAUTHORIZED');
+            }
+            $address = self::clip(isset($in['address']) ? $in['address'] : '', 100);
+            if (mb_strlen($address, 'UTF-8') < 4)
+            {
+                throw new HometownException('请填写房屋地址（村/小区、门牌）', 'ADDRESS_REQUIRED');
+            }
+            $area = intval(isset($in['area']) ? $in['area'] : 0);
+            if ($area < 5 || $area > 2000)
+            {
+                throw new HometownException('请填写房屋面积（5–2000㎡）', 'BAD_AREA');
+            }
+            $ht = strval(isset($in['house_type']) ? $in['house_type'] : '');
+            $form['house_type'] = in_array($ht, HometownDecorService::houseTypes(), true) ? $ht : '新房装修';
+            $form['area'] = $area;
+            $form['package'] = self::clip(isset($in['package']) ? $in['package'] : '', 20);
+            $form['address'] = $address;
+            $date = trim(strval(isset($in['visit_date']) ? $in['visit_date'] : ''));
+            if ($date !== '')
+            {
+                if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $date) || strtotime($date) < strtotime(date('Y-m-d')))
+                {
+                    throw new HometownException('量房日期要选今天以后', 'BAD_DATE');
+                }
+                $form['visit_date'] = $date;
+            }
         }
         elseif ($type === 'VISIT')
         {
@@ -290,7 +331,7 @@ class HometownInvestService
         );
         if ($dup)
         {
-            throw new HometownException('您已提交过，招商人员会尽快与您联系', 'DUPLICATE_LEAD');
+            throw new HometownException($type === 'DECORATION' ? '您已预约过，平台会尽快电话联系您约量房时间' : '您已提交过，我们会尽快与您联系', 'DUPLICATE_LEAD');
         }
         $now = HometownDb::now();
         $id = HometownDb::insert('hx_lead', array(
@@ -300,8 +341,8 @@ class HometownInvestService
             'next_follow_at' => null, 'created_at' => $now, 'updated_at' => $now,
         ));
         $types = self::leadTypes();
-        self::notifyStaff($regionId, '【家乡】收到一条新的' . $types[$type] . '线索（' . ($company !== '' ? $company : $name) . '），请到后台「产业招商 → 线索池」跟进。', $type === 'BULK_PURCHASE');
-        return array('id' => intval($id), 'msg' => $type === 'BULK_PURCHASE' ? '询价已提交，村里和平台运营会尽快联系您报价' : '提交成功，招商人员会在 1–2 个工作日内与您联系');
+        self::notifyStaff($regionId, '【家乡】收到一条新的' . $types[$type] . '线索（' . ($company !== '' ? $company : $name) . '），请到后台「产业招商 → 线索池」跟进。', $type === 'BULK_PURCHASE' || $type === 'DECORATION');
+        return array('id' => intval($id), 'msg' => $type === 'BULK_PURCHASE' ? '询价已提交，村里和平台运营会尽快联系您报价' : ($type === 'DECORATION' ? '已预约，平台会在 1–2 个工作日内电话联系您约量房时间' : '提交成功，招商人员会在 1–2 个工作日内与您联系'));
     }
 
     /** 询价用：本村大宗产品（须是已关联的大宗产品） */
@@ -479,7 +520,7 @@ class HometownInvestService
         {
             $names[intval($a['user_id'])] = $a['n'];
         }
-        $labels = array('industry' => '意向产业', 'visit_date' => '考察日期', 'people' => '人数', 'invest_range' => '投资额', 'land_need' => '用地需求', 'remark' => '说明', 'project' => '项目', 'product' => '产品', 'quantity' => '采购量', 'deliver' => '交付时间');
+        $labels = array('industry' => '意向产业', 'visit_date' => '考察日期', 'people' => '人数', 'invest_range' => '投资额', 'land_need' => '用地需求', 'remark' => '说明', 'project' => '项目', 'product' => '产品', 'quantity' => '采购量', 'deliver' => '交付时间', 'house_type' => '类型', 'area' => '面积㎡', 'package' => '套餐', 'address' => '地址');
         foreach ($list as &$r)
         {
             $form = json_decode(strval($r['form_json']), true);
@@ -500,7 +541,7 @@ class HometownInvestService
             $r['overdue'] = ($r['next_follow_at'] && !in_array($r['status'], array('SIGNED', 'INVALID'), true) && $r['next_follow_at'] < HometownDb::now()) ? 1 : 0;
         }
         unset($r);
-        return $list;
+        return HometownDecorService::enrichLeads($list);
     }
 
     /** 项目保存前：发布时记发布时间 */

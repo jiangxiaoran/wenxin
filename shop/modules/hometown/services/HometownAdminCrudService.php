@@ -396,6 +396,10 @@ class HometownAdminCrudService
         {
             $list = HometownCivilGoodsService::enrich($list);
         }
+        if ($entity === 'decor_package')
+        {
+            $list = HometownDecorService::enrichPackages($list);
+        }
         foreach ($list as &$r)
         {
             if ($boardInfo)
@@ -1880,6 +1884,8 @@ class HometownAdminCrudService
                 return HometownTopicService::commentAction($adminId, $id, $key, $remark);
             case 'resident':
                 return HometownResidentService::adminAction($adminId, $id, $key, $remark);
+            case 'lead':
+                return HometownDecorService::quote($adminId, $id, $remark);
             case 'bulk_apply':
                 return $key === 'publish' ? HometownBulkService::publish($adminId, $id) : HometownBulkService::reject($adminId, $id, $remark);
         }

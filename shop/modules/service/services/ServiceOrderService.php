@@ -178,6 +178,90 @@ class ServiceOrderService
     }
 
     /**
+     * 按报价下单（家乡「装修整装」等先量房后报价的服务）：金额由后台报价决定，不按服务项目单价计算。
+     * 仅服务端调用（不开放给前端接口）；服务项目只需未删除、未停用（可为下架状态，避免出现在普通服务列表里被直接预约）。
+     * 之后的支付、派单、履约、完工确认、结算与普通订单完全一致。
+     *
+     * @param array $payload contact_name, contact_mobile, address(array, detail 必填), appointment_date(Y-m-d), appointment_time_slot, user_remark, quote_title
+     */
+    public static function createQuoted($userId, $serviceId, $amountFen, $payload, $operatorType = 'ADMIN', $operatorId = 0)
+    {
+        $userId = intval($userId);
+        $amountFen = intval($amountFen);
+        $item = ServiceCatalogService::getItem($serviceId, false);
+        if ($userId <= 0 || !$item || $item['status'] === ServiceConstants::ITEM_DISABLED)
+        {
+            throw new ServiceException('报价服务项目无效', 'INVALID_ARGUMENT');
+        }
+        if ($amountFen <= 0)
+        {
+            throw new ServiceException('报价金额无效', 'INVALID_AMOUNT');
+        }
+        $contactName = trim(isset($payload['contact_name']) ? strval($payload['contact_name']) : '');
+        $contactMobile = trim(isset($payload['contact_mobile']) ? strval($payload['contact_mobile']) : '');
+        $address = isset($payload['address']) ? $payload['address'] : array();
+        if ($contactName === '' || $contactMobile === '' || !is_array($address) || empty($address['detail']))
+        {
+            throw new ServiceException('联系人、手机号、服务地址必填', 'INVALID_ARGUMENT');
+        }
+        $apptDate = isset($payload['appointment_date']) ? strval($payload['appointment_date']) : '';
+        if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $apptDate))
+        {
+            $apptDate = date('Y-m-d', time() + 86400);
+        }
+        $apptSlot = isset($payload['appointment_time_slot']) && $payload['appointment_time_slot'] !== '' ? strval($payload['appointment_time_slot']) : '全天';
+        $title = isset($payload['quote_title']) && $payload['quote_title'] !== '' ? strval($payload['quote_title']) : $item['service_name'];
+
+        $now = ServiceDb::now();
+        $orderNo = self::genOrderNo();
+        $serviceSnapshot = array(
+            'id' => intval($item['id']), 'service_code' => $item['service_code'], 'service_name' => $item['service_name'],
+            'pricing_type' => 'QUOTED', 'base_price' => $amountFen, 'quote_title' => $title,
+        );
+        $pricingSnapshot = array('unit_price' => $amountFen, 'quantity' => 1, 'pay_amount' => $amountFen, 'currency' => 'CNY_FEN', 'quoted' => true);
+
+        ServiceDb::begin();
+        try
+        {
+            $orderId = ServiceDb::insert('svc_order', array(
+                'order_no'              => $orderNo,
+                'user_id'               => $userId,
+                'service_id'            => intval($item['id']),
+                'service_name_snapshot' => $title,
+                'service_snapshot'      => json_encode($serviceSnapshot, JSON_UNESCAPED_UNICODE),
+                'pricing_snapshot'      => json_encode($pricingSnapshot, JSON_UNESCAPED_UNICODE),
+                'address_snapshot'      => json_encode($address, JSON_UNESCAPED_UNICODE),
+                'contact_name'          => $contactName,
+                'contact_mobile'        => $contactMobile,
+                'appointment_date'      => $apptDate,
+                'appointment_time_slot' => $apptSlot,
+                'quantity'              => 1,
+                'price_amount'          => $amountFen,
+                'discount_amount'       => 0,
+                'pay_amount'            => $amountFen,
+                'paid_amount'           => 0,
+                'order_status'          => ServiceConstants::ORDER_PENDING_PAYMENT,
+                'pay_status'            => ServiceConstants::PAY_UNPAID,
+                'fulfillment_status'    => ServiceConstants::FULFILL_NOT_STARTED,
+                'dispatch_mode'         => ServiceConstants::DISPATCH_MANUAL,
+                'user_remark'           => isset($payload['user_remark']) ? strval($payload['user_remark']) : null,
+                'created_at'            => $now,
+                'updated_at'            => $now,
+            ));
+            ServiceLogService::status($orderId, 'order_status', null, ServiceConstants::ORDER_PENDING_PAYMENT, $operatorType, intval($operatorId), 'create_quoted');
+            ServiceLogService::op('order', $orderId, 'CREATE_QUOTED', $operatorType, intval($operatorId), array('pay_amount' => $amountFen, 'user_id' => $userId));
+            $payment = ServicePaymentAdapter::createPayment($orderId, $userId, $amountFen, ServiceConstants::PAY_TYPE_ORDER);
+            ServiceDb::commit();
+            return array('order' => self::getById($orderId), 'payment' => $payment);
+        }
+        catch (Exception $e)
+        {
+            ServiceDb::rollback();
+            throw $e;
+        }
+    }
+
+    /**
      * 简单时段容量：同服务 + 同日 + 同时段，未取消订单数不超过配置上限。
      */
     public static function assertSlotCapacity($serviceId, $apptDate, $apptSlot)

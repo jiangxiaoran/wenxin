@@ -48,7 +48,7 @@ class HometownConvenienceService
             'region'  => $region ? array('id' => $rid, 'name' => $region['name'], 'level' => intval($region['level'])) : null,
             'banners' => $banners,
             'entries' => self::entries($chain, $rid, 'CONVENIENCE', 8),
-            'decor'   => null,
+            'decor'   => HometownDecorService::card($rid),
             'notices' => array('items' => $noticeList, 'more' => intval($notices['records']) > count($noticeList)),
             'common'  => self::entries($chain, $rid, 'COMMON', 10),
         );

@@ -118,6 +118,7 @@ class Hometown_ManageCtl extends AdminController
     public function product_region() { $this->page('product_region'); }
     public function civil_exchange() { $this->page('civil_exchange'); }
     public function civil_goods() { $this->page('civil_goods'); }
+    public function decor_package() { $this->page('decor_package'); }
 
     /** 新增/编辑弹窗 */
     public function edit()

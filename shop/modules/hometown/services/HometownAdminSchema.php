@@ -929,7 +929,7 @@ class HometownAdminSchema
                 'search'          => array('company', 'contact_name', 'mobile'),
                 'summary_handler' => array('HometownInvestService', 'leadSummary'),
                 'tips'            => array(
-                    '前台「预约考察」「对接意向」「项目留言对接」提交的都在这里。点「跟进」分配跟进人、改状态、写跟进记录（必填），每次都会留痕。',
+                    '前台「预约考察」「对接意向」「项目留言对接」「大宗采购询价」「装修咨询（预约免费量房）」提交的都在这里。装修咨询量房后由平台运营点「报价下单」生成上门服务订单。点「跟进」分配跟进人、改状态、写跟进记录（必填），每次都会留痕。',
                     '新线索会站内信提醒本镇的招商专员（没有招商专员时提醒镇管理员）；分配给他人时也会提醒对方。联系人手机号仅用于招商对接，不得外传。',
                 ),
                 'filters'         => array(
@@ -958,7 +958,45 @@ class HometownAdminSchema
                     array('name' => 'follow_note', 'label' => '跟进记录', 'type' => 'textarea', 'required' => 1, 'max' => 500, 'virtual' => 1, 'help' => '如：已电话联系，约下周三到镇里考察'),
                 ),
                 'edit_label'      => '跟进',
+                'actions'         => array(
+                    array('key' => 'quote', 'label' => '报价下单', 'when' => array('quote_state' => array('NONE', 'CANCELLED')),
+                        'prompt' => '装修报价下单（仅平台运营）：请填写「报价金额（元） 说明」，如：85000 品质整装 三室两厅 105㎡。确认后生成上门服务订单并通知客户在线一次性支付。'),
+                ),
                 'dialog'          => array(560, 440),
+            ),
+
+            'decor_package' => array(
+                'title'   => '装修套餐',
+                'table'   => 'hx_decor_package',
+                'module'  => 'INVEST',
+                'scope'   => 'platform',
+                'delete'  => 'hard',
+                'order'   => '`region_id` ASC, `sort_order` ASC, `id` ASC',
+                'search'  => array('name'),
+                'tips'    => array(
+                    '便民服务页「装修整装」卡片里的套餐，价格是每平方米参考价，仅展示；实际金额以量房后在「线索池」报价下单的金额为准。',
+                    '镇/村可单独配置套餐（最多显示 4 个），没配的用全局默认（区域留空）。所有套餐都下架时卡片不显示。',
+                ),
+                'columns' => array(
+                    array('field' => 'id', 'title' => 'ID', 'width' => 60),
+                    array('field' => 'region_name', 'title' => '镇/村', 'width' => 110),
+                    array('field' => 'name', 'title' => '套餐', 'width' => 120),
+                    array('field' => 'price_text', 'title' => '参考价', 'width' => 110),
+                    array('field' => 'is_hot', 'title' => '热销角标', 'width' => 80, 'map' => array(0 => '', 1 => '热销')),
+                    array('field' => 'features', 'title' => '套餐要点', 'align' => 'left'),
+                    array('field' => 'status', 'title' => '状态', 'width' => 70, 'fmt' => 'status', 'map' => HometownDecorService::statuses()),
+                    array('field' => 'sort_order', 'title' => '排序', 'width' => 60),
+                ),
+                'fields'  => array(
+                    array('name' => 'region_id', 'label' => '镇/村', 'type' => 'region', 'levels' => array(4, 5), 'help' => '留空为全局默认', 'empty' => '（全局默认）'),
+                    array('name' => 'name', 'label' => '套餐名', 'type' => 'text', 'required' => 1, 'max' => 20),
+                    array('name' => 'price', 'label' => '参考价（元/㎡）', 'type' => 'decimal', 'required' => 1),
+                    array('name' => 'features', 'label' => '套餐要点', 'type' => 'textarea', 'max' => 500, 'help' => '一行一条，最多显示 4 条'),
+                    array('name' => 'is_hot', 'label' => '热销角标', 'type' => 'select', 'options' => array(0 => '不显示', 1 => '显示')),
+                    array('name' => 'sort_order', 'label' => '排序', 'type' => 'number'),
+                    array('name' => 'status', 'label' => '状态', 'type' => 'select', 'options' => HometownDecorService::statuses(), 'default' => 'ONLINE'),
+                ),
+                'dialog'  => array(560, 520),
             ),
 
             'lead_follow' => array(

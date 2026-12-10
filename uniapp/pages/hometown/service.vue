@@ -52,6 +52,33 @@
 					</view>
 				</view>
 
+				<!-- 装修整装（接入上门服务：量房 → 报价下单 → 一次性支付 → 派单施工） -->
+				<view class="hx-card dc" v-if="d.decor">
+					<view class="sv-head">
+						<hx-title :title="d.decor.title" small />
+						<text class="sv-more" @click="goSvcOrders">我的装修单 ›</text>
+					</view>
+					<view class="dc-steps">
+						<view class="dc-step" v-for="(s, i) in d.decor.steps" :key="i">
+							<text class="dc-no">{{ i + 1 }}</text>
+							<text class="dc-step-name">{{ s }}</text>
+						</view>
+					</view>
+					<view class="dc-pkgs">
+						<view class="dc-pkg" :class="{ hot: p.hot }" v-for="p in d.decor.packages" :key="p.id" @click="goDecor(p.name)">
+							<text class="dc-hot" v-if="p.hot">热销</text>
+							<text class="dc-pkg-name">{{ p.name }}</text>
+							<view class="dc-price"><text class="dc-yen">¥</text><text class="dc-num">{{ p.price }}</text><text class="dc-unit">/{{ p.unit }}</text></view>
+							<text class="dc-feat" v-for="(t, k) in p.features.slice(0, 4)" :key="k">{{ t }}</text>
+						</view>
+					</view>
+					<view class="dc-tags">
+						<text class="dc-tag" v-for="(t, i) in d.decor.tags" :key="i">✓ {{ t }}</text>
+					</view>
+					<text class="dc-note">{{ d.decor.note }}</text>
+					<view class="dc-btn" @click="goDecor('')">预约免费量房</view>
+				</view>
+
 				<!-- 常用服务 -->
 				<view class="hx-card" v-if="d.common.length">
 					<hx-title title="常用服务" small />
@@ -83,7 +110,7 @@
 	const FALLBACK = ['ent-shield', 'ent-shop', 'ent-building', 'ent-doc', 'ent-calendar', 'ent-people', 'ent-chat', 'ent-megaphone']
 	const BGS = ['#3F79C7', '#E8833A', '#2EA353', '#5B5FC7', '#2EA353', '#DF583A', '#3F79C7', '#2EA353']
 
-	/** 便民服务（设计 §4.11，效果图 3）：头图、八宫格、便民公告、常用服务；装修整装卡在后续接入上门服务后显示 */
+	/** 便民服务（设计 §4.11，效果图 3）：头图、八宫格、便民公告、常用服务、装修整装（量房预约进线索池，平台报价后生成上门服务订单一次性支付） */
 	export default {
 		data() {
 			return { regionId: 0, d: null, error: '' }
@@ -119,6 +146,12 @@
 			},
 			goContent(id) {
 				uni.navigateTo({ url: contentUrl(id, '便民公告') })
+			},
+			goDecor(pkg) {
+				uni.navigateTo({ url: '/pages/hometown/invest-form?type=DECORATION&region_id=' + this.regionId + (pkg ? '&package=' + encodeURIComponent(pkg) : '') })
+			},
+			goSvcOrders() {
+				uni.navigateTo({ url: '/pages/service/orders' })
 			},
 			goNotice() {
 				uni.navigateTo({ url: listUrl(this.regionId, 'NOTICE', '便民公告') + '&with_parent=1' })
@@ -319,5 +352,134 @@
 	.sv-row-arrow {
 		font-size: 36rpx;
 		color: $hx-text-3;
+	}
+
+	.dc-steps {
+		display: flex;
+		justify-content: space-between;
+		margin: 8rpx 0 24rpx;
+	}
+
+	.dc-step {
+		flex: 1;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+	}
+
+	.dc-no {
+		width: 44rpx;
+		height: 44rpx;
+		line-height: 44rpx;
+		border-radius: 50%;
+		text-align: center;
+		font-size: $hx-fs-caption;
+		color: #fff;
+		background: $hx-green-dark;
+	}
+
+	.dc-step-name {
+		margin-top: 8rpx;
+		font-size: $hx-fs-caption;
+		color: $hx-text-2;
+	}
+
+	.dc-pkgs {
+		display: flex;
+		gap: 16rpx;
+	}
+
+	.dc-pkg {
+		position: relative;
+		flex: 1;
+		min-width: 0;
+		padding: 28rpx 12rpx 20rpx;
+		border-radius: 16rpx;
+		border: 2rpx solid #E3E7E0;
+		background: #F8FAF6;
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+
+		&.hot {
+			border-color: $hx-orange;
+			background: #FFF8F1;
+		}
+	}
+
+	.dc-hot {
+		position: absolute;
+		top: -2rpx;
+		right: -2rpx;
+		padding: 2rpx 12rpx;
+		border-radius: 0 16rpx 0 16rpx;
+		font-size: $hx-fs-caption;
+		color: #fff;
+		background: $hx-orange;
+	}
+
+	.dc-pkg-name {
+		font-size: $hx-fs-body;
+		font-weight: bold;
+		color: $hx-text-1;
+	}
+
+	.dc-price {
+		margin-top: 8rpx;
+		color: $hx-orange;
+		white-space: nowrap;
+	}
+
+	.dc-yen {
+		font-size: $hx-fs-caption;
+	}
+
+	.dc-num {
+		font-size: 40rpx;
+		font-weight: bold;
+	}
+
+	.dc-unit {
+		font-size: $hx-fs-caption;
+		color: $hx-text-3;
+	}
+
+	.dc-feat {
+		margin-top: 6rpx;
+		font-size: $hx-fs-caption;
+		color: $hx-text-2;
+		text-align: center;
+	}
+
+	.dc-tags {
+		display: flex;
+		flex-wrap: wrap;
+		margin-top: 20rpx;
+	}
+
+	.dc-tag {
+		width: 33.33%;
+		padding: 8rpx 0;
+		font-size: $hx-fs-caption;
+		color: $hx-green-text;
+	}
+
+	.dc-note {
+		display: block;
+		margin-top: 12rpx;
+		font-size: $hx-fs-caption;
+		line-height: 1.6;
+		color: $hx-text-3;
+	}
+
+	.dc-btn {
+		margin-top: 20rpx;
+		height: 80rpx;
+		line-height: 80rpx;
+		border-radius: 40rpx;
+		text-align: center;
+		font-size: $hx-fs-body;
+		color: #fff;
+		background: linear-gradient(90deg, $hx-nav-start, $hx-nav-end);
 	}
 </style>

@@ -16,7 +16,7 @@
 				</view>
 
 				<view class="hx-card">
-					<view class="if-row">
+					<view class="if-row" v-if="type !== 'DECORATION'">
 						<text class="if-label">公司名称<text class="if-req" v-if="companyRequired">*</text></text>
 						<input class="if-input" v-model="f.company" maxlength="100" :placeholder="companyRequired ? '公司或机构全称' : '个人可不填'" />
 					</view>
@@ -26,7 +26,7 @@
 					</view>
 					<view class="if-row">
 						<text class="if-label">手机号<text class="if-req">*</text></text>
-						<input class="if-input" v-model="f.mobile" type="number" maxlength="11" placeholder="招商人员会通过此号码联系您" />
+						<input class="if-input" v-model="f.mobile" type="number" maxlength="11" :placeholder="type === 'DECORATION' ? '用于约量房时间' : '招商人员会通过此号码联系您'" />
 					</view>
 
 					<block v-if="type === 'BULK_PURCHASE'">
@@ -37,6 +37,35 @@
 						<view class="if-row">
 							<text class="if-label">交付时间</text>
 							<input class="if-input" v-model="f.deliver" maxlength="30" placeholder="如 12月下旬、长期供货" />
+						</view>
+					</block>
+
+					<block v-if="type === 'DECORATION'">
+						<view class="if-row">
+							<text class="if-label">装修类型</text>
+							<picker class="if-input if-pick" :range="meta.house_types" @change="pickHouse">
+								<text>{{ f.house_type }}</text>
+							</picker>
+						</view>
+						<view class="if-row">
+							<text class="if-label">房屋面积<text class="if-req">*</text></text>
+							<input class="if-input" v-model="f.area" type="number" maxlength="4" placeholder="建筑面积，单位㎡" />
+						</view>
+						<view class="if-row" v-if="meta.packages.length">
+							<text class="if-label">意向套餐</text>
+							<picker class="if-input if-pick" :range="pkgRange" @change="pickPkg">
+								<text :class="{ ph: !f.package }">{{ f.package || '还没想好' }}</text>
+							</picker>
+						</view>
+						<view class="if-row">
+							<text class="if-label">房屋地址<text class="if-req">*</text></text>
+							<input class="if-input" v-model="f.address" maxlength="100" placeholder="村/小区、门牌号" />
+						</view>
+						<view class="if-row">
+							<text class="if-label">量房日期</text>
+							<picker class="if-input if-pick" mode="date" :start="today" @change="pickDate">
+								<text :class="{ ph: !f.visit_date }">{{ f.visit_date || '选填，平台电话确认' }}</text>
+							</picker>
 						</view>
 					</block>
 
@@ -91,7 +120,7 @@
 				</view>
 
 				<view class="if-submit" :class="{ off: submitting }" @click="submit">{{ submitting ? '提交中…' : '提交' }}</view>
-				<view class="if-privacy">您填写的信息仅用于{{ type === 'BULK_PURCHASE' ? '采购' : '招商' }}对接，不会公开。</view>
+				<view class="if-privacy">您填写的信息仅用于{{ type === 'BULK_PURCHASE' ? '采购对接' : (type === 'DECORATION' ? '量房和装修服务' : '招商对接') }}，不会公开。</view>
 			</block>
 		</view>
 	</view>
@@ -104,7 +133,8 @@
 		VISIT: '留下考察时间和人数，招商人员会联系您确认行程。',
 		INTENT: '说说您的投资方向和用地需求，我们帮您匹配合适的项目和载体。',
 		PROJECT_MSG: '留言会直接送到项目所在地的招商人员。',
-		BULK_PURCHASE: '说明采购量和交付时间，村里和平台运营会联系您单独报价。'
+		BULK_PURCHASE: '说明采购量和交付时间，村里和平台运营会联系您单独报价。',
+		DECORATION: '免费上门量房，量房后出报价；报价发到「我的 → 上门服务订单」，确认后在线一次性支付，由平台合作装修公司施工。'
 	}
 
 	/** 招商表单：预约考察 / 对接意向 / 项目留言对接（提交后进后台线索池） */
@@ -112,7 +142,7 @@
 		data() {
 			return {
 				type: 'INTENT', regionId: 0, refId: 0, meta: null, error: '', submitting: false, regionIdx: 0,
-				f: { company: '', contact_name: '', mobile: '', quantity: '', deliver: '', industry: '', visit_date: '', people: '', invest_range: '', land_need: '', remark: '' }
+				f: { company: '', contact_name: '', mobile: '', quantity: '', deliver: '', house_type: '新房装修', area: '', package: '', address: '', industry: '', visit_date: '', people: '', invest_range: '', land_need: '', remark: '' }
 			}
 		},
 		computed: {
@@ -127,6 +157,9 @@
 				const p = n => (n < 10 ? '0' : '') + n
 				return d.getFullYear() + '-' + p(d.getMonth() + 1) + '-' + p(d.getDate())
 			},
+			pkgRange() {
+				return this.meta ? ['还没想好'].concat(this.meta.packages) : []
+			},
 			industryRange() {
 				return this.meta ? this.meta.industries.concat(['其他']) : []
 			},
@@ -138,6 +171,7 @@
 			this.type = (e && e.type) || 'INTENT'
 			this.regionId = parseInt((e && e.region_id) || 0) || 0
 			this.refId = parseInt((e && e.ref_id) || 0) || 0
+			if (e && e.package) this.f.package = decodeURIComponent(e.package)
 			if (needLogin(this)) this.load()
 		},
 		methods: {
@@ -158,6 +192,13 @@
 			pickDate(e) {
 				this.f.visit_date = e.detail.value
 			},
+			pickHouse(e) {
+				this.f.house_type = this.meta.house_types[e.detail.value]
+			},
+			pickPkg(e) {
+				const v = parseInt(e.detail.value)
+				this.f.package = v > 0 ? this.pkgRange[v] : ''
+			},
 			pickRange(e) {
 				this.f.invest_range = this.meta.invest_ranges[e.detail.value]
 			},
@@ -176,6 +217,11 @@
 				}
 				if (this.type === 'PROJECT_MSG' && !f.remark.trim()) return toast('请填写留言内容')
 				if (this.type === 'BULK_PURCHASE' && !f.quantity.trim()) return toast('请填写采购量')
+				if (this.type === 'DECORATION') {
+					const a = parseInt(f.area)
+					if (!(a >= 5 && a <= 2000)) return toast('请填写房屋面积（5–2000㎡）')
+					if (f.address.trim().length < 4) return toast('请填写房屋地址')
+				}
 				const region = this.meta.regions[this.regionIdx]
 				this.submitting = true
 				hxPost('Invest&met=submit', Object.assign({}, f, {
@@ -183,7 +229,7 @@
 					region_id: this.type === 'INTENT' && region ? region.id : this.regionId
 				})).then(r => {
 					uni.showModal({
-						title: '已提交', content: (r && r.msg) || '招商人员会尽快与您联系', showCancel: false, confirmColor: '#2F7436',
+						title: '已提交', content: (r && r.msg) || '已提交，我们会尽快与您联系', showCancel: false, confirmColor: '#2F7436',
 						success: () => uni.navigateBack()
 					})
 				}).catch(err => toast((err && err.msg) || '提交失败')).finally(() => {
