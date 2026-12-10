@@ -163,7 +163,8 @@ class Order_BaseModel extends Zero_Model
 
 
         //判断积分支付的积分是否足够，不够则提示。 使用第一种资源扩展字段。
-        if (isset($cart_data['orderSelPointsAmount']))
+        // 只有真的选了积分（>0）才走积分扣减；普通下单也会带 orderSelPointsAmount=0，此时 points(0) 返回 false 会误报「积分总换操作失败」
+        if (isset($cart_data['orderSelPointsAmount']) && floatval($cart_data['orderSelPointsAmount']) > 0)
         {
             //
             $order_resource_ext1 = $cart_data['orderSelPointsAmount'];

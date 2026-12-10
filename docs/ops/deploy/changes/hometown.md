@@ -252,7 +252,7 @@
 - **上线时**：执行 013；在「村级店铺与兑换设置」确认村已绑定店铺（兑换商品不要求填商城积分比例）；在「兑换商品」上架商品；定时任务已有，不用另加。
 - **上线前请核对（本机发现，与家乡模块无关）**：
   1. 本机库 `shop_order_base` 缺少 `channel_id` 列，而下单代码从最初导入起就会写这一列，导致本机任何下单都失败；本机已补列。请在生产库确认这一列存在（`SHOW COLUMNS FROM shop_order_base LIKE 'channel_id'`）。
-  2. 提交 26c3ec6 里 `User_ResourceModel::points()` 改成「积分为 0 时返回 false」，而 `addOrder()` 只要购物车数据里带了 `orderSelPointsAmount`（普通下单也带，值为 0）就会调用两次 `points()` 并检查返回值，结果抛出「积分总换操作失败!」。也就是说，**按仓库当前代码，商城普通下单会失败**。家乡兑换已绕开；商城本身需要修（建议 `addOrder()` 里改成 `orderSelPointsAmount > 0` 才走积分分支），修之前不要把这个版本的 `ResourceModel.php` 发到生产。
+  2. 提交 26c3ec6 里 `User_ResourceModel::points()` 改成「积分为 0 时返回 false」，而 `addOrder()` 只要购物车数据里带了 `orderSelPointsAmount`（普通下单也带，值为 0）就会调用两次 `points()` 并检查返回值，结果抛出「积分总换操作失败!」。也就是说，按 26c3ec6 的代码商城普通下单会失败。**已修**（2026-12-10，用户确认）：`addOrder()` 改成 `orderSelPointsAmount > 0` 才走积分分支，本机普通下单已验证能生成待付款订单。上线时 `ResourceModel.php` 和 `BaseModel.php` 要一起发。
 
 ### 7. 装修整装（设计 §4.11、§9.3；第三期只做「首期一次性报价支付」）
 
@@ -291,7 +291,7 @@
 |---|---|---|
 | `account/modules/pay/models/PointsTypeModel.php` | 加积分类型 20「文明积分兑换」常量 | 1 兑换商城积分 |
 | `shop/models/User/PointsHistoryModel.php` | `fixPointType` 加显示名 | 1 兑换商城积分 |
-| `shop/models/Order/BaseModel.php` | `addOrder()` 识别 `hx_civil_exchange_id`，应付置 0、店铺优惠记全额（约 9 行） | 6 兑换商品 |
+| `shop/models/Order/BaseModel.php` | `addOrder()` 识别 `hx_civil_exchange_id`，应付置 0、店铺优惠记全额（约 9 行）；积分分支改为 `orderSelPointsAmount > 0` 才进入（修普通下单失败） | 6 兑换商品 |
 | `shop/modules/service/services/ServiceOrderService.php` | 新增 `createQuoted()`（只加不改） | 7 装修整装 |
 | `uniapp/pages.json` | 新增第三期页面路由 | 各块 |
 | `uniapp/components/hx-nav/hx-nav.vue` | 记下分享链接里的分享人 | 8 订单来源 |
@@ -299,7 +299,7 @@
 ### 上线前需要准备 / 确认
 1. **按顺序执行 SQL**：008 → 015（005 只在本机，不执行）。每个脚本都能重复执行。
 2. **商城积分与兑换**：在「村级店铺与兑换设置」给各村绑店铺、填商城积分比例和每月成本上限；在「兑换商品」上架商品。
-3. **商城普通下单问题（与家乡无关，必须先处理）**：生产库确认 `shop_order_base.channel_id` 存在；`User_ResourceModel::points()` 对 0 分返回 false 会让商城普通下单失败（见第 6 节），修好之前不要发那个版本的 `ResourceModel.php`。
+3. **商城下单**：生产库确认 `shop_order_base.channel_id` 存在；`User_ResourceModel::points()` 对 0 分返回 false 导致普通下单失败的问题已在 `Order/BaseModel.php` 修好（见第 6 节），这两个文件要一起发。
 4. **政务小程序 AppID**：医保社保、惠农缴费、数字书屋的 AppID 要由运营向对方确认后在后台「宫格入口」填写，没填前台提示「暂未开通」。
 5. **上门服务**：装修整装依赖上门服务真实支付，生产 `mvp.json` 必须 `mock_pay=false`；合作装修公司在上门服务里建档并配「装修整装」技能；资金走平台再结算有「二清」风险，请和支付通道确认。
 6. **内容**：各镇村录入招商项目、落地案例、便民公告/办事指南/服务网点、主要产业/产量/头部企业、装修套餐（不配用全局默认 3 档）。
