@@ -62,6 +62,19 @@ class Hometown_RegionCtl extends PlatformController
         }
     }
 
+    /** 地图模式：kind=VILLAGES 下辖村庄 / SCENE 本村风貌 */
+    public function map()
+    {
+        try
+        {
+            return $this->hxOk(HometownRegionService::mapData(i('region_id', 0), s('kind', 'VILLAGES')));
+        }
+        catch (Exception $e)
+        {
+            return $this->hxFail($e);
+        }
+    }
+
     /** 我的家乡；未登录或未设置时返回默认区域，前端据此落到镇/村首页 */
     public function myHome()
     {

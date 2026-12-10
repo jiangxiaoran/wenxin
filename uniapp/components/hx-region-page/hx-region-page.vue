@@ -56,7 +56,7 @@
 							<view class="hx-mode">
 								<text class="on">列表模式</text>
 								<text class="sep"></text>
-								<text @click="mapSoon">地图模式</text>
+								<text @click="goMap('VILLAGES', b.data.map_open)">地图模式</text>
 							</view>
 						</hx-title>
 						<view class="hx-mini-search" v-if="b.data.items.length > 0">
@@ -193,7 +193,7 @@
 						<hx-title :title="b.title">
 							<view class="hx-mode tabs">
 								<text class="on">列表模式</text>
-								<text @click="mapSoon">地图模式</text>
+								<text @click="goMap('SCENE', b.data.map_open)">地图模式</text>
 							</view>
 						</hx-title>
 						<view class="hx-grid2">
@@ -423,8 +423,9 @@
 			tapLink(type, value, needLogin) {
 				openLink(this, type, value, needLogin)
 			},
-			mapSoon() {
-				toast('地图模式即将开放')
+			goMap(kind, open) {
+				if (open === false) return toast('地图模式即将开放')
+				openPage('/pages/hometown/map?region_id=' + this.page.region.id + '&kind=' + kind)
 			},
 			filterVillages(list) {
 				const kw = (this.villageKw || '').trim()

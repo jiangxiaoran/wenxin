@@ -901,6 +901,15 @@
 					}
 				},
 				{
+					"path": "map",
+					"style": {
+						"navigationStyle": "custom",
+						"navigationBarTextStyle": "white",
+						"navigationBarTitleText": "地图模式",
+						"backgroundColor": "#F2F1EE"
+					}
+				},
+				{
 					"path": "soon",
 					"style": {
 						"navigationStyle": "custom",

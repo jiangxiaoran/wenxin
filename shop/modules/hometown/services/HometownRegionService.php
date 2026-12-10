@@ -172,6 +172,96 @@ class HometownRegionService
         return $out;
     }
 
+    /**
+     * 地图模式（设计 §4.15）：VILLAGES 镇街下辖村庄，SCENE 村的本村风貌点位。
+     * 坐标用 GCJ-02（腾讯/高德）；没录坐标的点放在 unplaced 里，前端在地图下方列出。
+     */
+    public static function mapData($regionId, $kind)
+    {
+        $region = self::mustOnline($regionId);
+        $kind = $kind === 'SCENE' ? 'SCENE' : 'VILLAGES';
+        $points = array();
+        $unplaced = array();
+        if ($kind === 'VILLAGES')
+        {
+            foreach (self::children($region['id']) as $v)
+            {
+                $p = array(
+                    'id' => $v['id'], 'name' => $v['name'], 'image' => $v['cover_image'], 'address' => $v['address'],
+                    'tag' => $v['tags'] ? $v['tags'][0] : null, 'url' => '/pages/hometown/region?region_id=' . $v['id'],
+                    'lng' => $v['lng'], 'lat' => $v['lat'],
+                );
+                if (self::validCoord($p['lng'], $p['lat']))
+                {
+                    $points[] = $p;
+                }
+                else
+                {
+                    $unplaced[] = $p;
+                }
+            }
+        }
+        else
+        {
+            $res = HometownContentService::listByColumn($region['id'], HometownConstants::COL_SCENE, array('rows' => 50));
+            foreach ($res['items'] as $c)
+            {
+                $tag = $c['sub_tab'] !== '' ? self::tagByName('SCENE', $c['sub_tab']) : null;
+                $p = array(
+                    'id' => $c['id'], 'name' => $c['title'], 'image' => $c['cover_image'], 'address' => $c['address'],
+                    'tag' => $tag, 'url' => '/pages/hometown/content?id=' . $c['id'],
+                    'lng' => $c['lng'], 'lat' => $c['lat'],
+                );
+                if (self::validCoord($p['lng'], $p['lat']))
+                {
+                    $points[] = $p;
+                }
+                else
+                {
+                    $unplaced[] = $p;
+                }
+            }
+        }
+        // 中心点：本区域坐标；没有就取点位平均值
+        $center = null;
+        if (self::validCoord($region['lng'], $region['lat']))
+        {
+            $center = array('lng' => floatval($region['lng']), 'lat' => floatval($region['lat']));
+        }
+        elseif ($points)
+        {
+            $sx = 0;
+            $sy = 0;
+            foreach ($points as $p)
+            {
+                $sx += $p['lng'];
+                $sy += $p['lat'];
+            }
+            $center = array('lng' => round($sx / count($points), 7), 'lat' => round($sy / count($points), 7));
+        }
+        return array(
+            'region'     => array('id' => intval($region['id']), 'name' => $region['name'], 'level' => intval($region['level'])),
+            'breadcrumb' => self::breadcrumb($region),
+            'kind'       => $kind,
+            'title'      => $kind === 'SCENE' ? '本村风貌' : '下辖村庄',
+            'center'     => $center,
+            'points'     => $points,
+            'unplaced'   => $unplaced,
+        );
+    }
+
+    /** 中国境内大致范围，排除 0,0 和录反的经纬度 */
+    private static function validCoord($lng, $lat)
+    {
+        if ($lng === null || $lat === null || $lng === '' || $lat === '')
+        {
+            return false;
+        }
+        $lng = floatval($lng);
+        $lat = floatval($lat);
+        return $lng > 73 && $lng < 136 && $lat > 3 && $lat < 54;
+    }
+
     /** shop_base_district 由县向上回溯：[省, 市, 县] */
     public static function districtChain($districtId)
     {

@@ -119,7 +119,7 @@ class HometownPageService
 
             case 'SUB_REGIONS':
                 $list = HometownRegionService::children($rid);
-                return $list ? array('items' => $list, 'map_open' => false) : false;
+                return $list ? array('items' => $list, 'map_open' => true) : false;
 
             case 'CULTURE':
                 return self::cultureData($rid, $cfg);
@@ -162,7 +162,7 @@ class HometownPageService
                     $it['tag'] = $it['sub_tab'] !== '' ? HometownRegionService::tagByName('SCENE', $it['sub_tab']) : null;
                 }
                 unset($it);
-                return array('items' => $res['items'], 'map_open' => false);
+                return array('items' => $res['items'], 'map_open' => true);
 
             case 'HONOR':
                 $rows = HometownDb::fetchAll(
